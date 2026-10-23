@@ -1,7 +1,7 @@
 import { Router } from "express";
 
 import { spawn } from "child_process";
-import { executePython } from "../services/codeExecution.service.js";
+import { executePython } from "../services/pythonExecution.service.js";
 
 const router = Router();
 

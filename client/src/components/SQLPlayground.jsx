@@ -22,6 +22,7 @@ const SQLPlayground = () => {
     } catch (error) {
       setRows([]);
 
+      console.log(error.response);
       setError(
         error.response?.data?.message ||
           "Something went wrong while executing the query.",

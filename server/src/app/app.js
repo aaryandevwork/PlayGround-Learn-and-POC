@@ -1,5 +1,5 @@
 import express from "express"
-import codeRouter from "../routes/code.routes.js"
+import pythonRouter from "../routes/python.routes.js"
 import sqlRouter from "../routes/sql.routes.js"
 import cors from 'cors';
 
@@ -10,7 +10,7 @@ app.use(cors({
     origin: 'http://localhost:5173'
 }));
 
-app.use("/api/code", codeRouter)
+app.use("/api/code", pythonRouter)
 app.use("/api/code", sqlRouter)
 
 export default app;
