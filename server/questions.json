@@ -1,0 +1,221 @@
+
+[
+  {
+    "title": "Sum of Two Numbers",
+    "type": "python",
+    "difficulty": "easy",
+    "description": "Read two integers from separate lines and print their sum.",
+    "examples": [
+      {
+        "input": "10\n20",
+        "output": "30",
+        "explanation": "Add both numbers."
+      }
+    ],
+    "constraints": [
+      "Both inputs are integers.",
+      "Each integer is between -1000000 and 1000000."
+    ],
+    "starterCode": "a = int(input())\nb = int(input())\n# Print the sum",
+    "testCases": [
+      {
+        "input": "10\n20",
+        "expectedOutput": "30"
+      },
+      {
+        "input": "5\n7",
+        "expectedOutput": "12"
+      },
+      {
+        "input": "-3\n8",
+        "expectedOutput": "5"
+      }
+    ],
+    "isPublished": true
+  },
+  {
+    "title": "Even or Odd",
+    "type": "python",
+    "difficulty": "easy",
+    "description": "Read an integer and print Even if it is divisible by 2; otherwise, print Odd.",
+    "examples": [
+      {
+        "input": "7",
+        "output": "Odd",
+        "explanation": "Seven is not divisible by 2."
+      }
+    ],
+    "constraints": [
+      "The input is an integer between -1000000 and 1000000."
+    ],
+    "starterCode": "n = int(input())\n# Check whether n is even or odd",
+    "testCases": [
+      {
+        "input": "7",
+        "expectedOutput": "Odd"
+      },
+      {
+        "input": "8",
+        "expectedOutput": "Even"
+      },
+      {
+        "input": "0",
+        "expectedOutput": "Even"
+      },
+      {
+        "input": "-4",
+        "expectedOutput": "Even"
+      }
+    ],
+    "isPublished": true
+  },
+  {
+    "title": "Largest of Three Numbers",
+    "type": "python",
+    "difficulty": "easy",
+    "description": "Read three integers from separate lines and print the largest number.",
+    "examples": [
+      {
+        "input": "12\n25\n18",
+        "output": "25",
+        "explanation": "25 is greater than both 12 and 18."
+      }
+    ],
+    "constraints": [
+      "The three inputs are integers.",
+      "Each integer is between -1000000 and 1000000."
+    ],
+    "starterCode": "a = int(input())\nb = int(input())\nc = int(input())\n# Print the largest number",
+    "testCases": [
+      {
+        "input": "12\n25\n18",
+        "expectedOutput": "25"
+      },
+      {
+        "input": "9\n4\n2",
+        "expectedOutput": "9"
+      },
+      {
+        "input": "-5\n-2\n-9",
+        "expectedOutput": "-2"
+      },
+      {
+        "input": "6\n6\n3",
+        "expectedOutput": "6"
+      }
+    ],
+    "isPublished": true
+  },
+  {
+    "title": "Factorial of a Number",
+    "type": "python",
+    "difficulty": "medium",
+    "description": "Read a non-negative integer n and print its factorial. The factorial of 0 is 1.",
+    "examples": [
+      {
+        "input": "5",
+        "output": "120",
+        "explanation": "5 factorial is 5 multiplied by 4, 3, 2 and 1."
+      }
+    ],
+    "constraints": [
+      "0 <= n <= 20"
+    ],
+    "starterCode": "n = int(input())\n# Calculate and print the factorial",
+    "testCases": [
+      {
+        "input": "5",
+        "expectedOutput": "120"
+      },
+      {
+        "input": "0",
+        "expectedOutput": "1"
+      },
+      {
+        "input": "1",
+        "expectedOutput": "1"
+      },
+      {
+        "input": "6",
+        "expectedOutput": "720"
+      }
+    ],
+    "isPublished": true
+  },
+  {
+    "title": "Select All Employees",
+    "type": "sql",
+    "difficulty": "easy",
+    "description": "Retrieve the id, name and salary columns for all employees from the employees table.",
+    "examples": [
+      {
+        "input": "Use the existing employees table.",
+        "output": "All employee records with id, name and salary.",
+        "explanation": "Select the requested columns from employees."
+      }
+    ],
+    "constraints": [
+      "Use the employees table.",
+      "Return the id, name and salary columns."
+    ],
+    "setupSql": "",
+    "isPublished": true
+  },
+  {
+    "title": "High Salary Employees",
+    "type": "sql",
+    "difficulty": "easy",
+    "description": "Retrieve the id, name and salary of employees whose salary is greater than 50000.",
+    "examples": [
+      {
+        "input": "Use the existing employees table.",
+        "output": "Vikas | 60000\nSumeet | 75000",
+        "explanation": "Only employees earning more than 50000 should be returned."
+      }
+    ],
+    "constraints": [
+      "Use the employees table.",
+      "Salary must be strictly greater than 50000."
+    ],
+    "setupSql": "",
+    "isPublished": true
+  },
+  {
+    "title": "Sort Employees by Salary",
+    "type": "sql",
+    "difficulty": "easy",
+    "description": "Retrieve all employees and sort them by salary in descending order. Return id, name and salary.",
+    "examples": [
+      {
+        "input": "Use the existing employees table.",
+        "output": "Sumeet | 75000\nVikas | 60000\nAman | 45000",
+        "explanation": "The highest salary should appear first."
+      }
+    ],
+    "constraints": [
+      "Use the employees table.",
+      "Sort salary in descending order."
+    ],
+    "setupSql": "",
+    "isPublished": true
+  },
+  {
+    "title": "Average Salary",
+    "type": "sql",
+    "difficulty": "medium",
+    "description": "Calculate the average salary of all employees. Return the result in a column named average_salary.",
+    "examples": [
+      {
+        "input": "Use the existing employees table.",
+        "output": "60000",
+        "explanation": "The salaries are 45000, 60000 and 75000."
+      }
+    ],
+    "constraints": [
+      "Use the employees table.",
+      "The result column must be named average_salary."
+    ],
+    "setupSql": "",
+    "isPublished": true
+  }
+]
