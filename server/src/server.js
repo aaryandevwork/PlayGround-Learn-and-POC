@@ -1,8 +1,15 @@
 import app from "./app/app.js";
 import connectDB from "./config/mongodb.db.js";
 
-await connectDB();
+const PORT = 3000;
 
-app.listen(3000, () => {
-    console.log("server running at port 3000");
-})
+try {
+  await connectDB();
+
+  app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+  });
+} catch (error) {
+  console.error("Server startup failed:", error.message);
+  process.exit(1);
+}
