@@ -102,18 +102,11 @@ export const submitPythonController = async (req, res) => {
 
       // 5. Handle runtime errors
       if (!result.success) {
-        console.error("Runtime error on test case:", i + 1);
-        console.error("Execution result:", result);
-
         return res.status(200).json({
           success: true,
           verdict: "RUNTIME_ERROR",
           totalTestCases: testCases.length,
           passedTestCases,
-          debug: {
-            testCaseNumber: i + 1,
-            error: result.output || result.message,
-          },
         });
       }
 
