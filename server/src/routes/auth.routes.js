@@ -1,6 +1,6 @@
 import express from 'express';
-import { registerValidator } from '../validators/auth.validator.js';
-import { registerUserController } from '../controllers/auth.controller.js';
+import { loginValidator, registerValidator } from '../validators/auth.validator.js';
+import { loginUserController, registerUserController } from '../controllers/auth.controller.js';
 
 const router = express.Router();
 
@@ -18,5 +18,14 @@ router.get("/",(req, res) => {
  */
 
 router.post("/register", registerValidator, registerUserController)
+
+/**
+ * @POST /api/auth/login
+ * @param req
+ * @param req.body = {email,password}
+ * res.status = 200
+ */
+
+router.post("/login", loginValidator, loginUserController)
 
 export default router;
