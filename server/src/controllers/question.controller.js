@@ -1,23 +1,56 @@
+import { matchedData } from "express-validator";
 import Question from "../models/question.model.js";
-
 
 export const createQuestions = async (req, res) => {
   try {
-    const question = await Question.create(req.body);
+    const data = matchedData(req, {
+      locations: ["body"],
+    });
+
+    const existingQuestion = await Question.findOne({
+      title: data.title,
+      type: data.type,
+    });
+
+    if (existingQuestion) {
+      return res.status(409).json({
+        success: false,
+        message: "Question with this title and type already exists",
+      });
+    }
+
+    const question = await Question.create(data);
 
     return res.status(201).json({
       success: true,
       message: "Question created successfully",
-      data: question,
+      data: {
+        _id: question._id,
+        title: question.title,
+        type: question.type,
+        difficulty: question.difficulty,
+        description: question.description,
+        isPublished: question.isPublished,
+        createdAt: question.createdAt,
+      },
     });
   } catch (error) {
-    return res.status(400).json({
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: "Question validation failed",
+        errors: Object.values(error.errors).map((item) => item.message),
+      });
+    }
+
+    console.error("Create question error:", error);
+
+    return res.status(500).json({
       success: false,
-      message: error.message,
+      message: "Failed to create question",
     });
   }
 };
-
 
 // export const getQuestions = async (req, res) => {
 //   try {
@@ -41,20 +74,18 @@ export const createQuestions = async (req, res) => {
 
 export const getQuestions = async (req, res) => {
   try {
-    const {
-      type,
-      difficulty,
-      page = 1,
-      limit = 10,
-    } = req.query;
+    const { type, difficulty, page = 1, limit = 10 } = req.query;
 
     const pageNumber = Math.max(1, Number(page) || 1);
-    const pageSize = Math.min(
-      50,
-      Math.max(1, Number(limit) || 10)
-    );
+    const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
 
     const filter = {};
+
+    // Students can see only published questions.
+    // Admins can see both published and unpublished questions.
+    if (req.user.role !== "admin") {
+      filter.isPublished = true;
+    }
 
     if (type) {
       filter.type = type;
@@ -83,9 +114,12 @@ export const getQuestions = async (req, res) => {
       data: questions,
     });
   } catch (error) {
+    console.error("Get questions error:", error);
+
     return res.status(500).json({
       success: false,
       message: "Failed to fetch questions",
     });
   }
 };
+
