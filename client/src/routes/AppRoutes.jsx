@@ -1,26 +1,35 @@
-import {createBrowserRouter, RouterProvider} from "react-router"
-import HomePage from "../pages/HomePage"
-import PythonEditorPage from "../pages/PythonEditorPage"
-import SqlEditorPage from "../pages/SqlEditorPage"
+import { createBrowserRouter, RouterProvider } from "react-router";
+import HomePage from "../pages/HomePage";
+import PythonEditorPage from "../pages/PythonEditorPage";
+import SqlEditorPage from "../pages/SqlEditorPage";
+import QuestionsPage from "../pages/QuestionsPage";
+import QuestionDetailsPage from "../pages/QuestionDetailsPage";
 
 const AppRoutes = () => {
+  const router = createBrowserRouter([
+    {
+      path: "/",
+      element: <HomePage />,
+    },
+    {
+      path: "/questions",
+      element: <QuestionsPage />,
+    },
+    {
+      path: "/python",
+      element: <PythonEditorPage />,
+    },
+    {
+      path: "/sql",
+      element: <SqlEditorPage />,
+    },
+    {
+      path: "/questions/:id",
+      element: <QuestionDetailsPage />,
+    },
+  ]);
 
-    const router = createBrowserRouter([
-        {
-            path : "/",
-            element : <HomePage />
-        },
-        {
-            path : "/python",
-            element : <PythonEditorPage />
-        },
-        {
-            path : "/sql",
-            element : <SqlEditorPage />
-        }
-    ])
-
-    return <RouterProvider router={router} />
-}
+  return <RouterProvider router={router} />;
+};
 
 export default AppRoutes;

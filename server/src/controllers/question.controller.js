@@ -1,5 +1,6 @@
 import { matchedData } from "express-validator";
 import Question from "../models/question.model.js";
+import mongoose from "mongoose";
 
 export const createQuestions = async (req, res) => {
   try {
@@ -123,3 +124,96 @@ export const getQuestions = async (req, res) => {
   }
 };
 
+
+export const updateQuestionPublishStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isPublished } = req.body;
+
+    if (typeof isPublished !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "isPublished must be a boolean",
+      });
+    }
+
+    const question = await Question.findByIdAndUpdate(
+      id,
+      { isPublished },
+      { new: true, runValidators: true }
+    ).select("_id title type difficulty isPublished");
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        message: "Question not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: isPublished
+        ? "Question published successfully"
+        : "Question unpublished successfully",
+      data: question,
+    });
+  } catch (error) {
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid question ID",
+      });
+    }
+
+    console.error("Update publish status error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update question publish status",
+    });
+  }
+};
+
+
+export const getQuestionById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid question ID",
+      });
+    }
+
+    const question = await Question.findById(id).select(
+      "-testCases -setupSql"
+    );
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        message: "Question not found",
+      });
+    }
+
+    if (req.user.role !== "admin" && !question.isPublished) {
+      return res.status(404).json({
+        success: false,
+        message: "Question not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: question,
+    });
+  } catch (error) {
+    console.error("getQuestionById error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
