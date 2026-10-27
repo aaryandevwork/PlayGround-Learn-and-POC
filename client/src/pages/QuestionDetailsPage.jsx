@@ -20,7 +20,7 @@ const QuestionDetailsPage = () => {
 
         console.log("first ");
         const response = await axiosInstance.get(`/questions/${id}`);
-        console.log(response);
+        
         setQuestion(response.data.data);
       } catch (err) {
         console.log(err);
