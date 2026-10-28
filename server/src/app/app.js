@@ -3,6 +3,7 @@ import pythonRouter from "../routes/python.routes.js"
 import sqlRouter from "../routes/sql.routes.js"
 import questionRouter from '../routes/questions.routes.js'
 import authRouter from "../routes/auth.routes.js"
+import submissionRouter from "../routes/submission.routes.js";
 import cors from 'cors';
 import cookieParser from "cookie-parser";
 
@@ -19,5 +20,6 @@ app.use("/api/code", pythonRouter)
 app.use("/api/code", sqlRouter)
 app.use("/api/questions", questionRouter);
 app.use("/api/auth", authRouter)
+app.use("/api/submission",submissionRouter)
 
 export default app;

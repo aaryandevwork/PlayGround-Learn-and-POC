@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import Question from "../models/question.model.js";
 import { executePython } from "../services/pythonExecution.service.js";
+import Submission from "../models/submission.model.js";
 
 // Existing: Run Code
 export const executePythonController = async (req, res) => {
@@ -51,7 +52,17 @@ export const submitPythonController = async (req, res) => {
       });
     }
 
-    // 2. Fetch the published Python question and hidden test cases
+    // Authentication middleware must populate req.user.
+    const userId = req.user?.userId;
+
+    if (!userId || !mongoose.isValidObjectId(userId)) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    // 2. Fetch published question and hidden test cases
     const question = await Question.findOne({
       _id: questionId,
       type: "python",
@@ -75,14 +86,16 @@ export const submitPythonController = async (req, res) => {
     }
 
     let passedTestCases = 0;
+    let verdict = "ACCEPTED";
 
-    // 3. Run test cases one by one
-    for (let i = 0; i < testCases.length; i++) {
-      const testCase = testCases[i];
+    const normalizeOutput = (value) =>
+      String(value).replace(/\r\n/g, "\n").trim();
 
+    // 3. Evaluate code against hidden test cases
+    for (const testCase of testCases) {
       const result = await executePython(code, testCase.input ?? "");
 
-      // Infrastructure/system failure is not a user verdict
+      // Infrastructure failure is not a student verdict.
       if (result.type === "SYSTEM_ERROR") {
         return res.status(500).json({
           success: false,
@@ -90,49 +103,45 @@ export const submitPythonController = async (req, res) => {
         });
       }
 
-      // 4. Handle timeout
       if (result.type === "TIMEOUT") {
-        return res.status(200).json({
-          success: true,
-          verdict: "TIME_LIMIT_EXCEEDED",
-          totalTestCases: testCases.length,
-          passedTestCases,
-        });
+        verdict = "TIME_LIMIT_EXCEEDED";
+        break;
       }
 
-      // 5. Handle runtime errors
       if (!result.success) {
-        return res.status(200).json({
-          success: true,
-          verdict: "RUNTIME_ERROR",
-          totalTestCases: testCases.length,
-          passedTestCases,
-        });
+        verdict = "RUNTIME_ERROR";
+        break;
       }
-
-      // 6. Compare actual output with expected output
-      const normalizeOutput = (value) =>
-        String(value).replace(/\r\n/g, "\n").trim();
 
       const actualOutput = normalizeOutput(result.output ?? "");
-      const expectedOutput = normalizeOutput(testCase.expectedOutput ?? "");
+      const expectedOutput = normalizeOutput(
+        testCase.expectedOutput ?? ""
+      );
 
       if (actualOutput !== expectedOutput) {
-        return res.status(200).json({
-          success: true,
-          verdict: "WRONG_ANSWER",
-          totalTestCases: testCases.length,
-          passedTestCases,
-        });
+        verdict = "WRONG_ANSWER";
+        break;
       }
 
       passedTestCases++;
     }
 
-    // 7. All test cases passed
+    // 4. Save submission in MongoDB
+    const submission = await Submission.create({
+      user: userId,
+      question: question._id,
+      language: "python",
+      code,
+      verdict,
+      passedTestCases,
+      totalTestCases: testCases.length,
+    });
+
+    // 5. Return verdict without exposing hidden test cases
     return res.status(200).json({
       success: true,
-      verdict: "ACCEPTED",
+      submissionId: submission._id,
+      verdict,
       totalTestCases: testCases.length,
       passedTestCases,
     });
@@ -141,7 +150,7 @@ export const submitPythonController = async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Failed to evaluate submission",
+      message: "Failed to evaluate or save submission",
     });
   }
 };

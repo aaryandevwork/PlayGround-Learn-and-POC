@@ -65,6 +65,6 @@ const questionSchema = new mongoose.Schema(
   }
 );
 
-const Question = mongoose.model("Question", questionSchema);
+const Question = mongoose.model("Questions", questionSchema);
 
 export default Question;

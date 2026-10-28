@@ -1,0 +1,59 @@
+import mongoose from "mongoose";
+
+const submissionSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Users",
+      required: true,
+      index: true,
+    },
+
+    question: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Questions",
+      required: true,
+      index: true,
+    },
+
+    language: {
+      type: String,
+      enum: ["python", "sql"],
+      default: "python",
+      required: true,
+    },
+
+    code: {
+      type: String,
+      required: true,
+    },
+
+    verdict: {
+      type: String,
+      enum: [
+        "ACCEPTED",
+        "WRONG_ANSWER",
+        "RUNTIME_ERROR",
+        "TIME_LIMIT_EXCEEDED",
+      ],
+      required: true,
+    },
+
+    passedTestCases: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
+    totalTestCases: {
+      type: Number,
+      required: true,
+      min: 1,
+    },
+  },
+  { timestamps: true }
+);
+
+const Submission = mongoose.model("Submissions", submissionSchema);
+
+export default Submission;
