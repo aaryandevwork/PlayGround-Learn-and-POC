@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { useSearchParams, useNavigate } from "react-router";
 import Editor from "@monaco-editor/react";
 import { axiosInstance } from "../config/axiosInstance";
 
 const PythonEditorPage = () => {
   const [searchParams] = useSearchParams();
   const questionId = searchParams.get("questionId");
+  const navigate = useNavigate();
 
   const [question, setQuestion] = useState(null);
   const [questionsLoading, setQuestionsLoading] = useState(true);
@@ -182,6 +183,17 @@ print(a + b)`);
           </div>
 
           <div className="flex flex-wrap gap-3">
+            <button
+             className="rounded-lg bg-green-700 px-5 py-2.5 font-medium hover:bg-green-600 disabled:cursor-not-allowed disabled:bg-slate-700"
+              onClick={() => {
+                if (questionId) {
+                  navigate(`/submissions?questionId=${questionId}`);
+                }
+              }}
+              disabled={!questionId}
+            >
+              My Submissions
+            </button>
             <button
               onClick={runCode}
               disabled={isBusy || questionsLoading}

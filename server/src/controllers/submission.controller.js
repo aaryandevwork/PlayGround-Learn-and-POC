@@ -12,13 +12,30 @@ export const getMySubmissions = async (req, res) => {
       });
     }
 
+    const { questionId } = req.query;
+
+    // Validate questionId only when provided
+    if (questionId && !mongoose.isValidObjectId(questionId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid questionId",
+      });
+    }
+
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+
     const limit = Math.min(
       50,
-      Math.max(1, Number.parseInt(req.query.limit, 10) || 10)
+      Math.max(1, Number.parseInt(req.query.limit, 10) || 10),
     );
 
+    // Always restrict results to the authenticated user
     const filter = { user: userId };
+
+    // Optional question-specific filter
+    if (questionId) {
+      filter.question = questionId;
+    }
 
     const [submissions, total] = await Promise.all([
       Submission.find(filter)
