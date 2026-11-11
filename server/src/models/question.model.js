@@ -1,4 +1,3 @@
-
 import mongoose from "mongoose";
 
 const questionSchema = new mongoose.Schema(
@@ -49,11 +48,27 @@ const questionSchema = new mongoose.Schema(
       },
     ],
 
-    // SQL questions ke liye initial database setup
-    setupSql: {
-      type: String,
-      default: "",
-    },
+    // SQL hidden test cases
+    sqlTestCases: [
+      {
+        setupSql: {
+          type: String,
+          required: true,
+        },
+        expectedColumns: {
+          type: [String],
+          required: true,
+        },
+        expectedRows: {
+          type: [[mongoose.Schema.Types.Mixed]],
+          required: true,
+        },
+        orderMatters: {
+          type: Boolean,
+          default: false,
+        },
+      },
+    ],
 
     isPublished: {
       type: Boolean,
@@ -62,7 +77,7 @@ const questionSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const Question = mongoose.model("Questions", questionSchema);
