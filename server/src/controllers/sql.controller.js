@@ -7,6 +7,17 @@ import Workspace from "../models/workspace.model.js";
 import { decrypt } from "../utils/encryption.util.js";
 import dotenv_config from "../config/dotenv.config.js";
 
+import Question from "../models/question.model.js";
+import Submission from "../models/submission.model.js";
+
+import {
+  cleanupSqlEvaluationEnvironment,
+  createSqlEvaluationEnvironment,
+} from "../services/sqlEvaluationEnvironment.service.js";
+
+import { executeStudentQuery } from "../services/sqlExecution.service.js";
+import { compareSqlResults } from "../services/sqlJudge.service.js";
+
 const MAX_ROWS = 1000;
 const BATCH_SIZE = 25;
 
@@ -84,11 +95,11 @@ export const executeSQL = async (req, res) => {
 
     console.log("Authenticated User ID:", userId);
 
-console.log("Workspace User ID:", workspace?.user?.toString());
+    console.log("Workspace User ID:", workspace?.user?.toString());
 
-console.log("Workspace Schema:", workspace?.schemaName);
+    console.log("Workspace Schema:", workspace?.schemaName);
 
-console.log("Workspace DB Username:", workspace?.dbUsername);
+    console.log("Workspace DB Username:", workspace?.dbUsername);
 
     if (!workspace) {
       return res.status(404).json({
@@ -271,5 +282,153 @@ console.log("Workspace DB Username:", workspace?.dbUsername);
         console.error("PostgreSQL connection cleanup error:", error);
       });
     }
+  }
+};
+
+export const submitSQL = async (req, res) => {
+  try {
+    // 1. Validate authenticated user
+    const userId = req.user?.userId;
+
+    if (!userId || !mongoose.isValidObjectId(userId)) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    // 2. Validate request body
+    const { questionId, query } = req.body;
+
+    if (!mongoose.isValidObjectId(questionId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid question ID is required",
+      });
+    }
+
+    if (typeof query !== "string" || !query.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "SQL query is required",
+      });
+    }
+
+    if (query.length > 10000) {
+      return res.status(400).json({
+        success: false,
+        message: "SQL query is too large",
+      });
+    }
+
+    // 3. Find published SQL question
+    const question = await Question.findOne({
+      _id: questionId,
+      type: "sql",
+      isPublished: true,
+    })
+      .select("sqlTestCases")
+      .lean();
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        message: "SQL question not found",
+      });
+    }
+
+    const testCases = question.sqlTestCases;
+
+    if (!Array.isArray(testCases) || testCases.length === 0) {
+      return res.status(500).json({
+        success: false,
+        message: "Question has no valid test cases",
+      });
+    }
+
+    // 4. Evaluate student query against hidden test cases
+    let passedTestCases = 0;
+    let verdict = "ACCEPTED";
+
+    for (const testCase of testCases) {
+      let environment;
+
+      try {
+        // Create a fresh environment for this test case
+        environment = await createSqlEvaluationEnvironment(testCase.setupSql);
+
+        let actualResult;
+
+        try {
+          // Execute query using the restricted PostgreSQL role
+          actualResult = await executeStudentQuery({
+            query,
+            connectionConfig: environment.connectionConfig,
+            schemaName: environment.schemaName,
+          });
+        } catch (error) {
+          console.error("Student SQL execution failed:", error);
+
+          if (error.code === "57014") {
+            verdict = "TIME_LIMIT_EXCEEDED";
+          } else {
+            verdict = "RUNTIME_ERROR";
+          }
+
+          break;
+        }
+
+        // MVP currently evaluates SELECT queries only
+        if (actualResult.command !== "SELECT") {
+          verdict = "WRONG_ANSWER";
+          break;
+        }
+
+        // Compare actual result with expected result
+        const comparison = compareSqlResults(actualResult, testCase);
+
+        if (!comparison.passed) {
+          verdict = "WRONG_ANSWER";
+          break;
+        }
+
+        passedTestCases++;
+      } finally {
+        // Always remove the temporary environment
+        if (environment) {
+          await cleanupSqlEvaluationEnvironment(environment);
+        }
+      }
+    }
+
+    // 5. Save submission
+    const submission = await Submission.create({
+      user: userId,
+      question: questionId,
+      language: "sql",
+      code: query,
+      verdict,
+      passedTestCases,
+      totalTestCases: testCases.length,
+    });
+
+    // 6. Return evaluation result
+    return res.status(201).json({
+      success: true,
+      message: "SQL submission evaluated successfully",
+      data: {
+        submissionId: submission._id,
+        verdict,
+        passedTestCases,
+        totalTestCases: testCases.length,
+      },
+    });
+  } catch (error) {
+    console.error("SQL submission error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to evaluate SQL submission",
+    });
   }
 };

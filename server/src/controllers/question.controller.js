@@ -98,7 +98,7 @@ export const getQuestions = async (req, res) => {
 
     const [questions, totalQuestions] = await Promise.all([
       Question.find(filter)
-        .select("-testCases -setupSql")
+        .select("-testCases -sqlTestCases")
         .sort({ createdAt: -1 })
         .skip((pageNumber - 1) * pageSize)
         .limit(pageSize),
@@ -187,7 +187,7 @@ export const getQuestionById = async (req, res) => {
     }
 
     const question = await Question.findById(id).select(
-      "-testCases -setupSql"
+      "-testCases -sqlTestCases"
     );
 
     if (!question) {
