@@ -68,3 +68,44 @@ export const getMySubmissions = async (req, res) => {
     });
   }
 };
+
+export const getSubmissionById = async (req, res) => {
+  try {
+    const userId = req.user?.userId;
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid submission ID",
+      });
+    }
+
+    const submission = await Submission.findOne({
+      _id: id,
+      user: userId,
+    })
+      .populate("question", "title type difficulty description examples")
+      .select("-__v")
+      .lean();
+
+    if (!submission) {
+      return res.status(404).json({
+        success: false,
+        message: "Submission not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: submission,
+    });
+  } catch (error) {
+    console.error("getSubmissionById error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch submission",
+    });
+  }
+};

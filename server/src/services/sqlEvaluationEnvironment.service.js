@@ -110,23 +110,21 @@ export const createSqlEvaluationEnvironment = async (setupSql) => {
     console.error("SQL evaluation environment creation failed:", error);
 
     // Clean up partially created resources.
+    if (roleCreated) {
+      await client
+        .query(`DROP OWNED BY ${roleIdentifier}`)
+        .catch(console.error);
+    }
+
     if (schemaCreated) {
       await client
-        .query(
-          `
-        DROP SCHEMA IF EXISTS ${schemaIdentifier} CASCADE
-      `,
-        )
+        .query(`DROP SCHEMA IF EXISTS ${schemaIdentifier} CASCADE`)
         .catch(console.error);
     }
 
     if (roleCreated) {
       await client
-        .query(
-          `
-        DROP ROLE IF EXISTS ${roleIdentifier}
-      `,
-        )
+        .query(`DROP ROLE IF EXISTS ${roleIdentifier}`)
         .catch(console.error);
     }
 
@@ -162,9 +160,7 @@ export const cleanupSqlEvaluationEnvironment = async ({
     await client.query(`
       DROP ROLE IF EXISTS ${roleIdentifier}
     `);
-
   } finally {
     client.release();
   }
 };
-

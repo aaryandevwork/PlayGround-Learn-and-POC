@@ -371,6 +371,8 @@ export const submitSQL = async (req, res) => {
 
           if (error.code === "57014") {
             verdict = "TIME_LIMIT_EXCEEDED";
+            } else if (error.code === "OUTPUT_LIMIT_EXCEEDED") {
+            verdict = "OUTPUT_LIMIT_EXCEEDED";
           } else {
             verdict = "RUNTIME_ERROR";
           }

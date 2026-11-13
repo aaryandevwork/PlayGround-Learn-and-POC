@@ -35,6 +35,7 @@ const submissionSchema = new mongoose.Schema(
         "WRONG_ANSWER",
         "RUNTIME_ERROR",
         "TIME_LIMIT_EXCEEDED",
+        "OUTPUT_LIMIT_EXCEEDED",
       ],
       required: true,
     },

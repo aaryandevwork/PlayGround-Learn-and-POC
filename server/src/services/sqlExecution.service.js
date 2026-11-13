@@ -1,11 +1,40 @@
 
 import crypto from "node:crypto";
 import pg from "pg";
+import Cursor from "pg-cursor";
 
 const { Client } = pg;
 
+const MAX_ROWS = 1000;
+const BATCH_SIZE = 100;
+const MAX_ROWS_BYTES = 900 * 1024;
+
 const quoteIdentifier = (value) =>
   `"${value.replaceAll('"', '""')}"`;
+
+const readCursor = (cursor, count) => {
+  return new Promise((resolve, reject) => {
+    cursor.read(count, (error, rows, result) => {
+      if (error) {
+        reject(error);
+        return;
+      }
+
+      resolve({ rows, result });
+    });
+  });
+};
+
+const closeCursor = (cursor) => {
+  return new Promise((resolve) => {
+    cursor.close((error) => {
+      if (error) {
+        console.error("SQL Judge cursor cleanup error:", error);
+      }
+      resolve();
+    });
+  });
+};
 
 export const executeStudentQuery = async ({
   query,
@@ -29,36 +58,106 @@ export const executeStudentQuery = async ({
   });
 
   let connected = false;
+  let cursor;
 
   try {
-    // 1. Connect using the restricted student role.
     await client.connect();
     connected = true;
 
-    // 2. Set the evaluation schema as the search path.
     await client.query(
       `SET search_path TO ${quoteIdentifier(schemaName)}`
     );
 
-    // 3. Execute the student's query.
-    // A unique prepared statement name makes PostgreSQL use
-    // the extended query protocol, which rejects multiple statements.
-    const result = await client.query({
-      name: `evaluation_${crypto.randomUUID().replaceAll("-", "")}`,
-      text: query,
-      values: [],
-    });
+    cursor = client.query(
+      new Cursor(query)
+    );
 
-    // 4. Return the execution result.
+    const rows = [];
+    let columns = [];
+
+    let rowsBytes = 0;
+    let outputLimitExceeded = false;
+
+    while (true) {
+      const remainingRows = MAX_ROWS - rows.length;
+
+      // Check whether more than MAX_ROWS exist.
+      if (remainingRows === 0) {
+        const probe = await readCursor(cursor, 1);
+
+        if (probe.rows.length > 0) {
+          outputLimitExceeded = true;
+        }
+
+        break;
+      }
+
+      const currentBatchSize = Math.min(
+        BATCH_SIZE,
+        remainingRows
+      );
+
+      const { rows: batchRows, result } =
+        await readCursor(cursor, currentBatchSize);
+
+      if (result?.fields) {
+        columns = result.fields.map(
+          (field) => field.name
+        );
+      }
+
+      if (batchRows.length === 0) {
+        break;
+      }
+
+      for (const row of batchRows) {
+        const serializedRow = JSON.stringify(row);
+        const rowBytes = Buffer.byteLength(
+          serializedRow,
+          "utf8"
+        );
+
+        const separatorBytes = rows.length > 0 ? 1 : 0;
+
+        if (
+          rowsBytes + rowBytes + separatorBytes >
+          MAX_ROWS_BYTES
+        ) {
+          outputLimitExceeded = true;
+          break;
+        }
+
+        rows.push(row);
+        rowsBytes += rowBytes + separatorBytes;
+      }
+
+      if (outputLimitExceeded) {
+        break;
+      }
+
+      if (batchRows.length < currentBatchSize) {
+        break;
+      }
+    }
+
+    if (outputLimitExceeded) {
+      const error = new Error("SQL output limit exceeded");
+      error.code = "OUTPUT_LIMIT_EXCEEDED";
+      throw error;
+    }
+
     return {
-      fields: result.fields,
-      rows: result.rows,
-      rowCount: result.rowCount,
-      command: result.command,
+      fields: columns.map((name) => ({ name })),
+      rows,
+      rowCount: rows.length,
+      command: "SELECT",
     };
 
   } finally {
-    // 5. Close the student's database connection.
+    if (cursor) {
+      await closeCursor(cursor);
+    }
+
     if (connected) {
       await client.end();
     }
