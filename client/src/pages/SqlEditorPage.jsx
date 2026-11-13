@@ -1,64 +1,92 @@
+
 import { useState } from "react";
 import Editor from "@monaco-editor/react";
 import axios from "axios";
+import {
+  Play,
+  Clock,
+  Database,
+  Table2,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
 
 const SqlEditorPage = () => {
+  const [query, setQuery] = useState(
+    "SELECT table_name\nFROM information_schema.tables\nWHERE table_schema = 'public'\nORDER BY table_name;"
+  );
 
- const [query, setQuery] = useState("SELECT * FROM employees;");
-
-  const [rows, setRows] = useState([]);
+  const [result, setResult] = useState(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const executeSQL = async () => {
+    if (!query.trim()) {
+      setError("Please enter a SQL query.");
+      return;
+    }
+
     try {
       setLoading(true);
       setError("");
+      setResult(null);
 
-      const response = await axios.post("http://localhost:3000/api/code/sql", {
-        query,
-      });
+      const token = localStorage.getItem("accessToken");
 
-      setRows(response.data.rows);
-    } catch (error) {
-      setRows([]);
+      const response = await axios.post(
+        "http://localhost:3000/api/code/sql",
+        { query },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-      console.log(error.response);
+      // Backend response: { success: true, data: {...} }
+      setResult(response.data.data);
+    } catch (err) {
+      console.error("SQL Error:", err.response?.data || err);
+
       setError(
-        error.response?.data?.message ||
-          "Something went wrong while executing the query.",
+        err.response?.data?.message ||
+          err.response?.data?.error ||
+          err.message ||
+          "Something went wrong while executing the query."
       );
     } finally {
       setLoading(false);
     }
   };
 
+  const rows = result?.rows ?? [];
+  const columns = result?.columns ?? [];
 
-    return (
-        <div className="min-h-screen bg-slate-950 text-slate-200">
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200">
       {/* Header */}
       <header className="border-b border-slate-800 bg-slate-900">
         <div className="flex items-center justify-between px-6 py-4">
           <div>
-            <h1 className="text-xl font-semibold text-white">SQL Playground</h1>
-
+            <h1 className="text-xl font-semibold text-white">
+              SQL Playground
+            </h1>
             <p className="mt-1 text-sm text-slate-400">
-              Write and execute SQL queries
+              Write and execute PostgreSQL queries
             </p>
           </div>
 
           <div className="flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-3 py-1.5">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
-
             <span className="text-xs font-medium text-emerald-400">
-              PostgreSQL Connected
+              PostgreSQL
             </span>
           </div>
         </div>
       </header>
 
-      {/* Main */}
-      <main className="grid min-h-[calc(100vh-81px)] grid-cols-1 lg:grid-cols-[280px_1fr]">
+      <main className="grid min-h-[calc(100vh-81px)] grid-cols-1 lg:grid-cols-[250px_1fr]">
         {/* Sidebar */}
         <aside className="border-b border-slate-800 bg-slate-900 lg:border-b-0 lg:border-r">
           <div className="p-5">
@@ -66,61 +94,40 @@ const SqlEditorPage = () => {
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Database
               </p>
-
-              <h2 className="mt-2 text-base font-semibold text-white">
-                Employee Database
-              </h2>
-
-              <p className="mt-1 text-sm text-slate-400">coding_platform</p>
+              <div className="mt-3 flex items-center gap-2">
+                <Database size={17} className="text-emerald-400" />
+                <h2 className="text-base font-semibold text-white">
+                  coding_platform
+                </h2>
+              </div>
+              <p className="mt-1 text-xs text-slate-500">
+                PostgreSQL Database
+              </p>
             </div>
 
-            {/* Table */}
-            <div className="rounded-lg border border-slate-800 bg-slate-950">
-              <div className="border-b border-slate-800 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-sm">▾</span>
-
-                  <span className="text-sm font-medium text-white">
-                    employees
-                  </span>
-                </div>
-              </div>
-
-              {/* Columns */}
-              <div className="p-3">
-                <div className="flex items-center justify-between rounded-md px-2 py-2 hover:bg-slate-900">
-                  <span className="text-sm text-slate-300">id</span>
-
-                  <span className="text-xs text-slate-500">INTEGER</span>
-                </div>
-
-                <div className="flex items-center justify-between rounded-md px-2 py-2 hover:bg-slate-900">
-                  <span className="text-sm text-slate-300">name</span>
-
-                  <span className="text-xs text-slate-500">VARCHAR</span>
-                </div>
-
-                <div className="flex items-center justify-between rounded-md px-2 py-2 hover:bg-slate-900">
-                  <span className="text-sm text-slate-300">salary</span>
-
-                  <span className="text-xs text-slate-500">INTEGER</span>
-                </div>
-              </div>
+            <div className="mb-3 flex items-center gap-2">
+              <Table2 size={15} className="text-slate-400" />
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Tables
+              </p>
             </div>
+
+            <p className="text-xs leading-5 text-slate-500">
+              Run the information_schema query to view available tables.
+            </p>
           </div>
         </aside>
 
         {/* Workspace */}
         <section className="flex min-w-0 flex-col">
-          {/* Editor Section */}
+          {/* Editor */}
           <div className="border-b border-slate-800">
             <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-5 py-3">
-              <div className="flex items-center gap-2">
+              <div>
                 <span className="text-sm font-medium text-white">
                   SQL Editor
                 </span>
-
-                <span className="rounded bg-slate-800 px-2 py-0.5 text-xs text-slate-400">
+                <span className="ml-3 rounded bg-slate-800 px-2 py-1 text-xs text-slate-400">
                   PostgreSQL
                 </span>
               </div>
@@ -128,13 +135,17 @@ const SqlEditorPage = () => {
               <button
                 onClick={executeSQL}
                 disabled={loading}
-                className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
+                className="flex items-center gap-2 rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-500 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {loading ? "Running..." : "▶ Run SQL"}
+                {loading ? (
+                  <Loader2 size={15} className="animate-spin" />
+                ) : (
+                  <Play size={15} />
+                )}
+                {loading ? "Running..." : "Run SQL"}
               </button>
             </div>
 
-            {/* Monaco */}
             <div className="bg-[#1e1e1e]">
               <Editor
                 height="360px"
@@ -143,61 +154,92 @@ const SqlEditorPage = () => {
                 value={query}
                 onChange={(value) => setQuery(value || "")}
                 options={{
-                  minimap: {
-                    enabled: false,
-                  },
-
+                  minimap: { enabled: false },
                   fontSize: 14,
-
-                  padding: {
-                    top: 16,
-                  },
-
+                  padding: { top: 16 },
                   scrollBeyondLastLine: false,
-
                   automaticLayout: true,
-
                   tabSize: 2,
                 }}
               />
             </div>
           </div>
 
-          {/* Result Section */}
+          {/* Results */}
           <div className="flex-1 bg-slate-950">
-            <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-5 py-3">
-              <div className="flex items-center gap-3">
-                <span className="text-sm font-medium text-white">
-                  Query Result
-                </span>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 bg-slate-900 px-5 py-3">
+              <span className="text-sm font-medium text-white">
+                Query Result
+              </span>
 
-                {rows.length > 0 && (
-                  <span className="rounded-full bg-slate-800 px-2 py-0.5 text-xs text-slate-400">
-                    {rows.length} rows
+              {result && (
+                <div className="flex flex-wrap items-center gap-3 text-xs text-slate-400">
+                  <span className="rounded bg-slate-800 px-2 py-1">
+                    {result.command || "SQL"}
                   </span>
-                )}
-              </div>
+                  <span>
+                    {result.rowCount ?? rows.length} rows
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <Clock size={13} />
+                    {result.executionTime ?? 0} ms
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* Error */}
             {error && (
-              <div className="m-5 rounded-lg border border-red-500/20 bg-red-500/10 p-4">
-                <p className="text-xs font-semibold uppercase tracking-wider text-red-400">
-                  Query Error
-                </p>
-
-                <p className="mt-2 text-sm text-red-300">{error}</p>
+              <div className="m-5 flex gap-3 rounded-lg border border-red-500/20 bg-red-500/10 p-4">
+                <AlertCircle
+                  size={18}
+                  className="mt-0.5 shrink-0 text-red-400"
+                />
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider text-red-400">
+                    Query Error
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm text-red-300">
+                    {error}
+                  </p>
+                </div>
               </div>
             )}
 
-            {/* Empty */}
-            {!error && rows.length === 0 && !loading && (
+            {/* Loading */}
+            {loading && (
+              <div className="flex min-h-[200px] items-center justify-center gap-2 text-sm text-slate-400">
+                <Loader2 size={18} className="animate-spin" />
+                Executing query...
+              </div>
+            )}
+
+            {/* No result */}
+            {!error && !loading && result && rows.length === 0 && (
+              <div className="flex min-h-[220px] flex-col items-center justify-center gap-3">
+                <CheckCircle2 size={30} className="text-emerald-400" />
+                <p className="text-sm font-medium text-white">
+                  Query executed successfully
+                </p>
+                <p className="text-xs text-slate-500">
+                  {result.command === "SELECT"
+                    ? "No rows found."
+                    : `${result.command || "Query"} completed successfully.`}
+                </p>
+              </div>
+            )}
+
+            {/* Initial state */}
+            {!error && !loading && !result && (
               <div className="flex min-h-[220px] items-center justify-center">
                 <div className="text-center">
+                  <Database
+                    size={30}
+                    className="mx-auto mb-3 text-slate-600"
+                  />
                   <p className="text-sm font-medium text-slate-400">
                     No results yet
                   </p>
-
                   <p className="mt-1 text-xs text-slate-600">
                     Write a query and click Run SQL
                   </p>
@@ -205,14 +247,14 @@ const SqlEditorPage = () => {
               </div>
             )}
 
-            {/* Result Table */}
-            {!error && rows.length > 0 && (
+            {/* Dynamic Result Table */}
+            {!error && !loading && result && rows.length > 0 && (
               <div className="overflow-x-auto p-5">
                 <div className="overflow-hidden rounded-lg border border-slate-800">
                   <table className="w-full text-left text-sm">
                     <thead className="bg-slate-900">
                       <tr>
-                        {Object.keys(rows[0]).map((column) => (
+                        {columns.map((column) => (
                           <th
                             key={column}
                             className="border-b border-slate-800 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-slate-400"
@@ -229,14 +271,14 @@ const SqlEditorPage = () => {
                           key={index}
                           className="border-b border-slate-800 last:border-b-0 hover:bg-slate-900/70"
                         >
-                          {Object.keys(row).map((column) => (
+                          {columns.map((column) => (
                             <td
                               key={column}
                               className="px-4 py-3 text-slate-300"
                             >
                               {row[column] === null
                                 ? "NULL"
-                                : String(row[column])}
+                                : String(row[column] ?? "")}
                             </td>
                           ))}
                         </tr>
@@ -250,7 +292,7 @@ const SqlEditorPage = () => {
         </section>
       </main>
     </div>
-    )
-}
+  );
+};
 
 export default SqlEditorPage;
