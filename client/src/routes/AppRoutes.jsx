@@ -5,6 +5,7 @@ import SqlEditorPage from "../pages/SqlEditorPage";
 import QuestionsPage from "../pages/QuestionsPage";
 import QuestionDetailsPage from "../pages/QuestionDetailsPage";
 import SubmissionsPage from "../pages/SubmissionsPage";
+import SQLQuestionEditor from "../pages/SQLQuestionEditor";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -32,6 +33,10 @@ const AppRoutes = () => {
       path: "/submissions",
       element: <SubmissionsPage />,
     },
+    {
+      path : "/sql/question",
+      element : <SQLQuestionEditor />
+    }
   ]);
 
   return <RouterProvider router={router} />;

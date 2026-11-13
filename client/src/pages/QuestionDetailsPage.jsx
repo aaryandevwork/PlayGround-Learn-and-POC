@@ -20,13 +20,13 @@ const QuestionDetailsPage = () => {
 
         console.log("first ");
         const response = await axiosInstance.get(`/questions/${id}`);
-        
+
         setQuestion(response.data.data);
       } catch (err) {
         console.log(err);
         setError(
           err.response?.data?.message ||
-            "Unable to load question. Please try again."
+            "Unable to load question. Please try again.",
         );
       } finally {
         setLoading(false);
@@ -39,8 +39,7 @@ const QuestionDetailsPage = () => {
   const handleSolve = () => {
     if (!question) return;
 
-    const editorPath =
-      question.type === "python" ? "/python" : "/sql";
+    const editorPath = question.type === "python" ? "/python" : "/sql/question";
 
     navigate(`${editorPath}?questionId=${question._id}`);
   };
@@ -113,9 +112,7 @@ const QuestionDetailsPage = () => {
                   {question.difficulty}
                 </span>
 
-                <span className="text-sm text-slate-500">
-                  Coding Challenge
-                </span>
+                <span className="text-sm text-slate-500">Coding Challenge</span>
               </div>
 
               <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -129,9 +126,7 @@ const QuestionDetailsPage = () => {
 
             {question.examples?.length > 0 && (
               <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <h2 className="text-lg font-bold text-slate-900">
-                  Examples
-                </h2>
+                <h2 className="text-lg font-bold text-slate-900">Examples</h2>
 
                 <div className="mt-5 space-y-5">
                   {question.examples.map((example, index) => (

@@ -1,5 +1,3 @@
-import CodeEditor from "./components/CodeEditor"
-import SQLPlayground from "./components/SQLPlayground"
 import AppRoutes from "./routes/AppRoutes"
 
 function App() {
