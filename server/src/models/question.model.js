@@ -70,6 +70,11 @@ const questionSchema = new mongoose.Schema(
       },
     ],
 
+    sampleSetupSql: {
+      type: String,
+      default: "",
+    },
+
     isPublished: {
       type: Boolean,
       default: false,

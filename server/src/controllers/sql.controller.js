@@ -434,3 +434,109 @@ export const submitSQL = async (req, res) => {
     });
   }
 };
+
+
+export const runSQL = async (req, res) => {
+  let environment;
+
+  try {
+    const userId = req.user?.userId;
+
+    if (!userId || !mongoose.isValidObjectId(userId)) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    const { questionId, query } = req.body;
+
+    // Validate question ID
+    if (!mongoose.isValidObjectId(questionId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid question ID is required",
+      });
+    }
+
+    // Validate SQL query
+    if (typeof query !== "string" || !query.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "SQL query is required",
+      });
+    }
+
+    if (query.length > 10000) {
+      return res.status(400).json({
+        success: false,
+        message: "SQL query is too large",
+      });
+    }
+
+    // Fetch published SQL question
+    const question = await Question.findOne({
+      _id: questionId,
+      type: "sql",
+      isPublished: true,
+    })
+      .select("sampleSetupSql")
+      .lean();
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        message: "SQL question not found",
+      });
+    }
+
+    if (!question.sampleSetupSql?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Sample SQL setup is not available",
+      });
+    }
+
+    // Create temporary environment
+    environment = await createSqlEvaluationEnvironment(
+      question.sampleSetupSql
+    );
+
+    // Execute student's query
+    const result = await executeStudentQuery({
+      query,
+      connectionConfig: environment.connectionConfig,
+      schemaName: environment.schemaName,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "SQL query executed successfully",
+      data: {
+        fields: result.fields,
+        rows: result.rows,
+        rowCount: result.rowCount,
+      },
+    });
+
+  } catch (error) {
+    console.error("SQL run error:", error);
+
+    return res.status(200).json({
+      success: false,
+      message: error.message || "SQL execution failed",
+    });
+
+  } finally {
+    if (environment) {
+      try {
+        await cleanupSqlEvaluationEnvironment(environment);
+      } catch (cleanupError) {
+        console.error(
+          "SQL environment cleanup failed:",
+          cleanupError
+        );
+      }
+    }
+  }
+};

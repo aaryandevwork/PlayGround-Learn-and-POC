@@ -58,6 +58,17 @@ export const createQuestionValidator = [
     .optional()
     .isString().withMessage("Starter code must be a string"),
 
+  body("sampleSetupSql")
+  .if((value, { req }) => req.body.type === "sql")
+  .exists()
+  .withMessage("Sample setup SQL is required")
+  .bail()
+  .isString()
+  .withMessage("Sample setup SQL must be a string")
+  .bail()
+  .notEmpty()
+  .withMessage("Sample setup SQL cannot be empty"),
+
   // Python test cases
   body("testCases")
     .if((value, { req }) => req.body.type === "python")

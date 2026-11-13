@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { executeSQL, submitSQL } from '../controllers/sql.controller.js';
+import { executeSQL, runSQL, submitSQL } from '../controllers/sql.controller.js';
 import { authenticate } from '../middlewares/auth.middleware.js';
 
 const router = Router();
@@ -9,5 +9,7 @@ router.post("/sql", authenticate ,executeSQL)
 
 // SQL Question: submit query for evaluation
 router.post("/sql/submit", authenticate, submitSQL);
+
+router.post("/sql/run", authenticate, runSQL);
 
 export default router;

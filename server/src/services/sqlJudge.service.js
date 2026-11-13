@@ -29,13 +29,31 @@ export const compareSqlResults = (actualResult, testCase) => {
     };
   }
 
-  // 4. Compare row values
+  // 4. Normalize values before comparison
+  const normalizeValue = (value) => {
+    if (
+      typeof value === "number" ||
+      (typeof value === "string" && value.trim() !== "" &&
+        Number.isFinite(Number(value)))
+    ) {
+      return Number(value);
+    }
+
+    return value;
+  };
+
+  const normalizeRows = (rows) =>
+    rows.map((row) =>
+      row.map(normalizeValue)
+    );
+
   const serializeRows = (rows) =>
-    rows.map((row) => JSON.stringify(row));
+    normalizeRows(rows).map((row) => JSON.stringify(row));
 
   const actual = serializeRows(actualRows);
   const expected = serializeRows(expectedRows);
 
+  // 5. Compare rows
   if (testCase.orderMatters) {
     const matched = actual.every(
       (row, index) => row === expected[index]
