@@ -49,6 +49,8 @@ const LoginPage = () => {
       password,
       rememberDevice,
     });
+
+    console.log("before feature based frontend restructuring");
   };
 
   return (
