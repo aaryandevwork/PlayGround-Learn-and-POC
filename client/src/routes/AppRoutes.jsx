@@ -1,47 +1,77 @@
 import { createBrowserRouter, RouterProvider } from "react-router";
-import HomePage from "../pages/HomePage";
-import PythonEditorPage from "../pages/PythonEditorPage";
-import SqlEditorPage from "../pages/SqlEditorPage";
-import QuestionsPage from "../pages/QuestionsPage";
-import QuestionDetailsPage from "../pages/QuestionDetailsPage";
-import SubmissionsPage from "../pages/SubmissionsPage";
-import SQLQuestionEditor from "../pages/SQLQuestionEditor";
-import LoginPage from "../pages/LoginPage";
+import LoginPage from "../features/auth/ui/pages/LoginPage";
+import StudentProtected from "./protected/StudentProtected";
+import StudentLayout from "../app/layouts/StudentLayout";
+import DashboardPage from "../features/dashboard/ui/pages/DashboardPage";
+import QuestionsPage from "../features/questions/ui/pages/QuestionsPage";
+import HomePage from "../shared/ui/pages/HomePage";
+import QuestionDetailsPage from "../features/questions/ui/pages/QuestionDetailsPage";
+import PythonEditorPage from "../features/python/ui/pages/PythonEditorPage";
+import SqlEditorPage from "../features/sql/ui/pages/SqlEditorPage";
+import SQLQuestionEditor from "../features/sql/ui/pages/SQLQuestionEditor";
+import SubmissionsPage from "../features/submissions/ui/pages/SubmissionsPage";
+import PublicProtected from "./protected/PublicProtected";
+import AuthLayout from "../app/layouts/AuthLayout";
 
 const AppRoutes = () => {
+
   const router = createBrowserRouter([
     {
       path: "/",
-      element: <HomePage />,
+      element: <PublicProtected />,
+      children: [
+        {
+          path: "",
+          element: <AuthLayout />,
+          children: [
+            {
+              path: "",
+              element: <LoginPage />,
+            },
+          ],
+        },
+      ],
     },
     {
-      path: "/questions",
-      element: <QuestionsPage />,
+      path: "/student",
+      element: <StudentProtected />,
+      children: [
+        {
+          path: "",
+          element: <StudentLayout />,
+          children: [
+            {
+              path: "",
+              element: <HomePage />,
+            },
+            {
+              path: "questions",
+              element: <QuestionsPage />,
+            },
+            {
+              path: "questions/:id",
+              element: <QuestionDetailsPage />,
+            },
+            {
+              path: "python",
+              element: <PythonEditorPage />,
+            },
+            {
+              path: "sql",
+              element: <SqlEditorPage />,
+            },
+            {
+              path: "sql/question",
+              element: <SQLQuestionEditor />,
+            },
+            {
+              path: "submissions",
+              element: <SubmissionsPage />,
+            },
+          ],
+        },
+      ],
     },
-    {
-      path: "/python",
-      element: <PythonEditorPage />,
-    },
-    {
-      path: "/sql",
-      element: <SqlEditorPage />,
-    },
-    {
-      path: "/questions/:id",
-      element: <QuestionDetailsPage />,
-    },
-    {
-      path: "/submissions",
-      element: <SubmissionsPage />,
-    },
-    {
-      path : "/sql/question",
-      element : <SQLQuestionEditor />
-    },
-    {
-      path : "login",
-      element : <LoginPage />
-    }
   ]);
 
   return <RouterProvider router={router} />;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router";
 import Editor from "@monaco-editor/react";
-import { axiosInstance } from "../config/axiosInstance";
+import { axiosInstance } from "../../../../config/axiosInstance";
 
 const PythonEditorPage = () => {
   const [searchParams] = useSearchParams();

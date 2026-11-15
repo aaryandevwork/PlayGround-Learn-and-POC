@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
-import { axiosInstance } from "../config/axiosInstance";
+import { axiosInstance } from "../../../../config/axiosInstance";
 
 const QuestionDetailsPage = () => {
   const { id } = useParams();

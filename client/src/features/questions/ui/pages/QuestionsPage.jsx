@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { axiosInstance } from "../config/axiosInstance";
+import { axiosInstance } from "../../../../config/axiosInstance";
 import { useNavigate } from "react-router";
 
 const filters = [

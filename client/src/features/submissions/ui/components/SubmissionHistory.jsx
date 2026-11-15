@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { axiosInstance } from "../config/axiosInstance"
+import { axiosInstance } from "../../../../config/axiosInstance"
 
 const verdictStyles = {
   ACCEPTED: "bg-green-100 text-green-700",
