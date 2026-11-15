@@ -17,6 +17,7 @@ import {
 
 import { executeStudentQuery } from "../services/sqlExecution.service.js";
 import { compareSqlResults } from "../services/sqlJudge.service.js";
+import { getSQLSchema } from "../services/sqlSchema.service.js";
 
 const MAX_ROWS = 1000;
 const BATCH_SIZE = 25;
@@ -534,6 +535,96 @@ export const runSQL = async (req, res) => {
       } catch (cleanupError) {
         console.error(
           "SQL environment cleanup failed:",
+          cleanupError
+        );
+      }
+    }
+  }
+};
+
+
+
+export const getSQLQuestionSchema = async (req, res) => {
+  let environment;
+
+  try {
+    // 1. Validate authenticated user
+    const userId = req.user?.userId;
+
+    if (!userId || !mongoose.isValidObjectId(userId)) {
+      return res.status(401).json({
+        success: false,
+        message: "Authentication required",
+      });
+    }
+
+    // 2. Validate question ID
+    const { questionId } = req.params;
+
+    if (!mongoose.isValidObjectId(questionId)) {
+      return res.status(400).json({
+        success: false,
+        message: "Valid question ID is required",
+      });
+    }
+
+    // 3. Find published SQL question
+    const question = await Question.findOne({
+      _id: questionId,
+      type: "sql",
+      isPublished: true,
+    })
+      .select("sampleSetupSql")
+      .lean();
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        message: "SQL question not found",
+      });
+    }
+
+    if (!question.sampleSetupSql?.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "Sample SQL setup is not available",
+      });
+    }
+
+    // 4. Create temporary PostgreSQL environment
+    environment = await createSqlEvaluationEnvironment(
+      question.sampleSetupSql
+    );
+
+    // 5. Fetch actual database schema
+    const schema = await getSQLSchema({
+      connectionConfig: environment.connectionConfig,
+      schemaName: environment.schemaName,
+    });
+
+    // 6. Return schema
+    return res.status(200).json({
+      success: true,
+      message: "Database schema fetched successfully",
+      data: schema,
+    });
+
+  } catch (error) {
+    console.error("SQL schema fetch error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch database schema",
+    });
+
+  } finally {
+    // 7. Always cleanup temporary environment
+    if (environment) {
+      try {
+        await cleanupSqlEvaluationEnvironment(environment);
+      } catch (cleanupError) {
+        console.error(
+          "SQL schema environment cleanup failed:",
           cleanupError
         );
       }
