@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 
 import {
@@ -15,7 +14,9 @@ import {
   Gauge,
   BadgeCheck,
   GraduationCap,
+  ShieldCheck,
 } from "lucide-react";
+import AuthNavBar from "../components/AuthNavBar";
 
 // Reusable Feature Card
 const FeatureCard = ({ icon: Icon, title, description }) => {
@@ -27,9 +28,7 @@ const FeatureCard = ({ icon: Icon, title, description }) => {
 
       <div className="font-semibold text-base">{title}</div>
 
-      <p className="text-sm leading-5 text-[#464555] mt-1">
-        {description}
-      </p>
+      <p className="text-sm leading-5 text-[#464555] mt-1">{description}</p>
     </div>
   );
 };
@@ -39,6 +38,7 @@ const LoginPage = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [rememberDevice, setRememberDevice] = useState(true);
+  const [accountType, setAccountType] = useState("student");
 
   const handleLogin = (e) => {
     e.preventDefault();
@@ -55,61 +55,47 @@ const LoginPage = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#faf8ff] text-[#131b2e] font-[Inter,sans-serif]">
-
       {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
-        <div className="max-w-[1440px] mx-auto h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-
-          <div className="flex items-center gap-4">
-            <span className="font-bold text-lg tracking-tight">
-              CodeLab
-            </span>
-
-            <span className="hidden sm:inline-block text-[11px] bg-[#eaedff] text-[#464555] px-2 py-1">
-              STUDENT PORTAL
-            </span>
-          </div>
-
-          <nav className="hidden md:flex items-center gap-8 text-sm">
-            <a
-              href="/login"
-              className="text-[#3525cd] font-semibold"
-            >
-              Sign In
-            </a>
-
-            <a
-              href="#"
-              className="text-[#464555] hover:text-[#131b2e] transition-colors"
-            >
-              Documentation
-            </a>
-
-            <a
-              href="#"
-              className="text-[#464555] hover:text-[#131b2e] transition-colors"
-            >
-              Student Community
-            </a>
-          </nav>
-
-          <div className="w-9 h-9 rounded-full bg-[#3525cd] flex items-center justify-center text-white">
-            <User size={20} />
-          </div>
-        </div>
-      </header>
+      <AuthNavBar />
 
       {/* Main */}
-      <main className="flex-1 w-full pt-16">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 min-h-[calc(100vh-8rem)] flex items-center">
-
+      <main className="flex-1 w-full pt-6">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-2 min-h-[calc(100vh-8rem)] flex items-center">
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-
             {/* LEFT: Login Form */}
+
             <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-center max-w-lg mx-auto lg:mx-0 w-full py-4">
+              
+              <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-indigo-100 bg-indigo-50 p-1 ">
+                <button
+                  type="button"
+                  onClick={() => setAccountType("student")}
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
+                    accountType === "student"
+                      ? "bg-white text-indigo-700 shadow-sm"
+                      : "text-slate-500 hover:text-indigo-700"
+                  }`}
+                >
+                  <GraduationCap size={17} />
+                  Student
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setAccountType("admin")}
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
+                    accountType === "admin"
+                      ? "bg-white text-indigo-700 shadow-sm"
+                      : "text-slate-500 hover:text-indigo-700"
+                  }`}
+                >
+                  <ShieldCheck size={17} />
+                  Admin
+                </button>
+              </div>
 
               {/* Live Status */}
-              <div className="flex items-center gap-3 mb-4 flex-wrap">
+              <div className="flex items-center gap-3 mb-4 flex-wrap mt-4">
                 <span className="inline-flex items-center gap-2 px-2 py-1 rounded bg-[#eaedff] text-[#3525cd] text-[11px] font-semibold uppercase tracking-wider">
                   <span className="w-2 h-2 rounded-full bg-[#3525cd] animate-pulse" />
                   Daily Challenge #142 Live
@@ -127,13 +113,12 @@ const LoginPage = () => {
               </h1>
 
               <p className="text-sm sm:text-base leading-6 text-[#464555] mt-2 mb-7">
-                Sign in to track your streaks, solve algorithmic challenges,
-                and execute unit tests in your sandboxed container.
+                Sign in to track your streaks, solve algorithmic challenges, and
+                execute unit tests in your sandboxed container.
               </p>
 
               {/* Social Login */}
               <div className="grid grid-cols-2 gap-4 mb-6">
-
                 {/* GitHub */}
                 <button
                   type="button"
@@ -147,9 +132,7 @@ const LoginPage = () => {
                     <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
                   </svg>
 
-                  <span className="text-sm font-medium">
-                    GitHub
-                  </span>
+                  <span className="text-sm font-medium">GitHub</span>
                 </button>
 
                 {/* Google */}
@@ -157,13 +140,9 @@ const LoginPage = () => {
                   type="button"
                   className="flex items-center justify-center gap-2 py-3 px-4 bg-white rounded shadow-sm hover:bg-[#f2f3ff] transition active:scale-[0.99]"
                 >
-                  <span className="font-bold text-lg text-[#4285F4]">
-                    G
-                  </span>
+                  <span className="font-bold text-lg text-[#4285F4]">G</span>
 
-                  <span className="text-sm font-medium">
-                    Google
-                  </span>
+                  <span className="text-sm font-medium">Google</span>
                 </button>
               </div>
 
@@ -180,7 +159,6 @@ const LoginPage = () => {
 
               {/* Login Form */}
               <form onSubmit={handleLogin} className="space-y-5">
-
                 {/* Email */}
                 <div>
                   <label
@@ -242,18 +220,12 @@ const LoginPage = () => {
                     <button
                       type="button"
                       aria-label={
-                        showPassword
-                          ? "Hide password"
-                          : "Show password"
+                        showPassword ? "Hide password" : "Show password"
                       }
                       onClick={() => setShowPassword(!showPassword)}
                       className="absolute right-3 top-3 text-[#464555] hover:text-[#131b2e]"
                     >
-                      {showPassword ? (
-                        <EyeOff size={20} />
-                      ) : (
-                        <Eye size={20} />
-                      )}
+                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                     </button>
                   </div>
                 </div>
@@ -264,12 +236,9 @@ const LoginPage = () => {
                     <input
                       type="checkbox"
                       checked={rememberDevice}
-                      onChange={(e) =>
-                        setRememberDevice(e.target.checked)
-                      }
+                      onChange={(e) => setRememberDevice(e.target.checked)}
                       className="w-4 h-4 accent-[#3525cd]"
                     />
-
                     Remember me for 30 days
                   </label>
 
@@ -284,7 +253,6 @@ const LoginPage = () => {
                   className="w-full flex items-center justify-center gap-2 py-3 px-6 bg-[#3525cd] hover:bg-[#3323cc] text-white rounded font-semibold shadow-md transition active:scale-[0.99] group"
                 >
                   Sign In to CodeLab
-
                   <ArrowRight
                     size={18}
                     className="group-hover:translate-x-1 transition-transform"
@@ -295,7 +263,6 @@ const LoginPage = () => {
               {/* Register */}
               <div className="mt-7 text-center text-sm text-[#464555]">
                 Don't have a student account?
-
                 <a
                   href="/register"
                   className="font-semibold text-[#3525cd] hover:underline ml-1"
@@ -306,10 +273,7 @@ const LoginPage = () => {
 
               {/* Institution Login */}
               <div className="mt-5 p-3 rounded bg-[#f2f3ff] flex items-center gap-2 text-sm text-[#464555]">
-                <GraduationCap
-                  size={20}
-                  className="text-[#3525cd] shrink-0"
-                />
+                <GraduationCap size={20} className="text-[#3525cd] shrink-0" />
 
                 <span>
                   Enrolled in a partner CS course?{" "}
@@ -326,10 +290,8 @@ const LoginPage = () => {
             {/* RIGHT: Visual Section */}
             <div className="lg:col-span-6 xl:col-span-7 flex flex-col items-center justify-center lg:pl-8">
               <div className="w-full max-w-xl flex flex-col items-center">
-
                 {/* Code Editor Card */}
                 <div className="w-full relative rounded-2xl bg-white p-4 sm:p-6 shadow-xl">
-
                   {/* Background Glow */}
                   <div className="absolute -inset-4 bg-gradient-to-tr from-[#e2dfff] to-[#e1e0ff] opacity-40 blur-2xl -z-10 rounded-full pointer-events-none" />
 
@@ -372,7 +334,6 @@ const LoginPage = () => {
                   {/* Code Editor Mock */}
                   <div className="bg-white rounded-lg p-3 sm:p-4 font-mono text-xs sm:text-[13px] leading-6 overflow-x-auto">
                     <div className="flex gap-5 min-w-[380px]">
-
                       {/* Line Numbers */}
                       <div className="text-[#c7c4d8] text-right select-none">
                         {Array.from({ length: 9 }, (_, i) => (
@@ -386,29 +347,22 @@ const LoginPage = () => {
                           <span className="text-[#3525cd] font-semibold">
                             def
                           </span>{" "}
-
                           <span className="text-[#4648d4] font-bold">
                             two_sum
                           </span>
-
                           (nums: list[int], target: int) -&gt; list[int]:
                         </div>
 
-                        <div className="pl-4 text-[#464555]">
-                          seen = {"{}"}
-                        </div>
+                        <div className="pl-4 text-[#464555]">seen = {"{}"}</div>
 
                         <div className="pl-4">
                           <span className="text-[#3525cd] font-semibold">
                             for
                           </span>{" "}
-
                           i, n{" "}
-
                           <span className="text-[#3525cd] font-semibold">
                             in
                           </span>{" "}
-
                           enumerate(nums):
                         </div>
 
@@ -420,13 +374,10 @@ const LoginPage = () => {
                           <span className="text-[#3525cd] font-semibold">
                             if
                           </span>{" "}
-
                           diff{" "}
-
                           <span className="text-[#3525cd] font-semibold">
                             in
                           </span>{" "}
-
                           seen:
                         </div>
 
@@ -434,13 +385,10 @@ const LoginPage = () => {
                           <span className="text-[#3525cd] font-semibold">
                             return
                           </span>{" "}
-
                           [seen[diff], i]
                         </div>
 
-                        <div className="pl-8 text-[#464555]">
-                          seen[n] = i
-                        </div>
+                        <div className="pl-8 text-[#464555]">seen[n] = i</div>
 
                         <div className="pl-4 text-[#005338] italic">
                           # Optimal linear runtime passed
@@ -450,7 +398,6 @@ const LoginPage = () => {
                           <span className="text-[#3525cd] font-semibold">
                             return
                           </span>{" "}
-
                           []
                         </div>
                       </div>
@@ -489,7 +436,6 @@ const LoginPage = () => {
 
                 {/* Feature Cards */}
                 <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-2 mt-12">
-
                   <FeatureCard
                     icon={Terminal}
                     title="450+ Labs"
@@ -507,7 +453,6 @@ const LoginPage = () => {
                     title="Peer Reviews"
                     description="Learn idiomatic patterns from top solutions."
                   />
-
                 </div>
 
                 {/* Testimonial */}
@@ -518,20 +463,17 @@ const LoginPage = () => {
 
                   <div className="min-w-0">
                     <p className="text-sm italic leading-6">
-                      “CodeLab made rigorous algorithmic prep feel natural.
-                      The isolated runtime and zero-fluff IDE helped me crack
-                      my L4 technical interviews.”
+                      “CodeLab made rigorous algorithmic prep feel natural. The
+                      isolated runtime and zero-fluff IDE helped me crack my L4
+                      technical interviews.”
                     </p>
 
                     <div className="text-[11px] text-[#464555] mt-1">
-                      <strong className="text-[#131b2e]">
-                        Maya K.
-                      </strong>{" "}
-                      • CS Junior @ CMU • Incoming SWE Intern
+                      <strong className="text-[#131b2e]">Maya K.</strong> • CS
+                      Junior @ CMU • Incoming SWE Intern
                     </div>
                   </div>
                 </div>
-
               </div>
             </div>
           </div>
@@ -541,11 +483,8 @@ const LoginPage = () => {
       {/* Footer */}
       <footer className="w-full bg-white shadow-[0_-1px_6px_rgba(0,0,0,0.02)]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#464555]">
-
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="font-bold text-[#3525cd]">
-              CodeLab
-            </span>
+            <span className="font-bold text-[#3525cd]">CodeLab</span>
 
             <span>
               © 2025 Education Runtime. Precise, distraction-free environment.

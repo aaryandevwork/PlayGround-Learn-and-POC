@@ -12,6 +12,7 @@ import SQLQuestionEditor from "../features/sql/ui/pages/SQLQuestionEditor";
 import SubmissionsPage from "../features/submissions/ui/pages/SubmissionsPage";
 import PublicProtected from "./protected/PublicProtected";
 import AuthLayout from "../app/layouts/AuthLayout";
+import RegisterPage from "../features/auth/ui/pages/RegisterPage";
 
 const AppRoutes = () => {
 
@@ -27,6 +28,10 @@ const AppRoutes = () => {
             {
               path: "",
               element: <LoginPage />,
+            },
+            {
+              path: "register",
+              element: <RegisterPage />,
             },
           ],
         },
