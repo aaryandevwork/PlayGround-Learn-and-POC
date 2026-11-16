@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import RightSideProductPanel from "../components/RightSideProductPanel";
 import AuthNavBar from "../components/AuthNavBar";
+import AuthFooter from "../components/AuthFooter";
 
 const initialForm = {
   fullName: "",
@@ -149,6 +150,7 @@ export default function RegisterPage() {
             🎓 Student coding & assessment platform
           </div>
 
+          {/* Create your account */}
           <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
               Create your account
@@ -170,7 +172,7 @@ export default function RegisterPage() {
             </div>
             <div
               title="Admin accounts are created by an authorized administrator."
-              className="flex flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-400"
+              className="flex flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-900"
             >
               <ShieldCheck size={16} />
               Admin Account
@@ -183,7 +185,7 @@ export default function RegisterPage() {
               type="button"
               disabled
               title="Github sign-in will be available later"
-              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-400"
+              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-900"
             >
               <Code2 size={17} />
               Continue with Github
@@ -192,9 +194,9 @@ export default function RegisterPage() {
               type="button"
               disabled
               title="Google sign-in will be available later"
-              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-400"
+              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-900"
             >
-              <span className="text-base font-bold text-slate-400">G</span>
+              <span className="text-base font-bold text-slate-900">G</span>
               Continue with Google
             </button>
           </div>
@@ -414,20 +416,8 @@ export default function RegisterPage() {
         <RightSideProductPanel />
       </main>
 
-      <footer className="border-t border-slate-100 bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-col gap-2 px-5 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-          <span>
-            <strong className="text-indigo-700">PlayGround</strong> © 2026 · Student Coding Platform
-          </span>
-          <div className="flex items-center gap-5">
-            <a href="#help" className="hover:text-indigo-700">Help Center</a>
-            <a href="#privacy" className="hover:text-indigo-700">Privacy & Terms</a>
-            <span className="rounded bg-indigo-50 px-2 py-1 font-mono text-[10px] text-indigo-700">
-              MVP
-            </span>
-          </div>
-        </div>
-      </footer>
+      {/* Footer */}
+      <AuthFooter />
     </div>
   );
 }
