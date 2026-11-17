@@ -1,7 +1,11 @@
-import { createBrowserRouter, RouterProvider } from "react-router";
+import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import LoginPage from "../features/auth/ui/pages/LoginPage";
 import StudentProtected from "./protected/StudentProtected";
+import PublicProtected from "./protected/PublicProtected";
+import AdminProtected from "./protected/AdminProtected";
 import StudentLayout from "../app/layouts/StudentLayout";
+import AuthLayout from "../app/layouts/AuthLayout";
+import AdminLayout from "../app/layouts/AdminLayout";
 import DashboardPage from "../features/dashboard/ui/pages/DashboardPage";
 import QuestionsPage from "../features/questions/ui/pages/QuestionsPage";
 import HomePage from "../shared/ui/pages/HomePage";
@@ -10,12 +14,9 @@ import PythonEditorPage from "../features/python/ui/pages/PythonEditorPage";
 import SqlEditorPage from "../features/sql/ui/pages/SqlEditorPage";
 import SQLQuestionEditor from "../features/sql/ui/pages/SQLQuestionEditor";
 import SubmissionsPage from "../features/submissions/ui/pages/SubmissionsPage";
-import PublicProtected from "./protected/PublicProtected";
-import AuthLayout from "../app/layouts/AuthLayout";
 import RegisterPage from "../features/auth/ui/pages/RegisterPage";
 
 const AppRoutes = () => {
-
   const router = createBrowserRouter([
     {
       path: "/",
@@ -76,6 +77,30 @@ const AppRoutes = () => {
           ],
         },
       ],
+    },
+    {
+      path: "/admin",
+      element: <AdminProtected />,
+      children: [
+        {
+          path: "",
+          element: <AdminLayout />,
+          children: [
+            {
+              path: "",
+              element: <DashboardPage />,
+            },
+            {
+              path: "dashboard",
+              element: <DashboardPage />,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      path: "*",
+      element: <Navigate to="/" replace />,
     },
   ]);
 
