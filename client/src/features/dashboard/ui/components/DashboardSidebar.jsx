@@ -110,11 +110,10 @@ export default function DashboardSidebar() {
               <Link
                 key={item.label}
                 to={item.path}
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  isActive
+                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive
                     ? "bg-[#eaedff] text-[#3525cd] font-semibold shadow-xs"
                     : "text-[#464555] hover:bg-[#f2f3ff] hover:text-[#131b2e]"
-                }`}
+                  }`}
               >
                 <Icon size={18} className={isActive ? "text-[#3525cd]" : "text-[#777587]"} />
                 <span>{item.label}</span>
@@ -135,11 +134,10 @@ export default function DashboardSidebar() {
               <Link
                 key={track.label}
                 to={track.path}
-                className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  isActive
+                className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive
                     ? "bg-[#eaedff] text-[#3525cd] font-semibold"
                     : "text-[#464555] hover:bg-[#f2f3ff] hover:text-[#131b2e]"
-                }`}
+                  }`}
               >
                 <div className="flex items-center gap-3">
                   <Icon size={18} className={track.iconColor} />
