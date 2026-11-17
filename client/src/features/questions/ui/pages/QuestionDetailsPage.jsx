@@ -26,7 +26,7 @@ const QuestionDetailsPage = () => {
         console.log(err);
         setError(
           err.response?.data?.message ||
-            "Unable to load question. Please try again.",
+          "Unable to load question. Please try again.",
         );
       } finally {
         setLoading(false);
@@ -41,7 +41,7 @@ const QuestionDetailsPage = () => {
 
     const editorPath = question.type === "python" ? "/python" : "/sql/question";
 
-    navigate(`${editorPath}?questionId=${question._id}`);
+    navigate(`/student/${editorPath}?questionId=${question._id}`);
   };
 
   if (loading) {
@@ -104,10 +104,9 @@ const QuestionDetailsPage = () => {
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                    difficultyStyles[question.difficulty] ||
+                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${difficultyStyles[question.difficulty] ||
                     "bg-slate-100 text-slate-700"
-                  }`}
+                    }`}
                 >
                   {question.difficulty}
                 </span>

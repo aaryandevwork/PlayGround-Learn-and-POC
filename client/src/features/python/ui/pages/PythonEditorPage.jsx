@@ -68,8 +68,8 @@ print(a + b)`);
           setQuestion(null);
           setQuestionsError(
             error.response?.data?.message ||
-              error.message ||
-              "Failed to load question.",
+            error.message ||
+            "Failed to load question.",
           );
         }
       } finally {
@@ -107,9 +107,9 @@ print(a + b)`);
 
       setOutput(
         data?.output ||
-          data?.message ||
-          error.message ||
-          "Could not execute code.",
+        data?.message ||
+        error.message ||
+        "Could not execute code.",
       );
     } finally {
       setIsRunning(false);
@@ -146,8 +146,8 @@ print(a + b)`);
     } catch (error) {
       setSubmissionError(
         error.response?.data?.message ||
-          error.message ||
-          "Could not submit solution.",
+        error.message ||
+        "Could not submit solution.",
       );
     } finally {
       setIsSubmitting(false);
@@ -184,10 +184,10 @@ print(a + b)`);
 
           <div className="flex flex-wrap gap-3">
             <button
-             className="rounded-lg bg-green-700 px-5 py-2.5 font-medium hover:bg-green-600 disabled:cursor-not-allowed disabled:bg-slate-700"
+              className="rounded-lg bg-green-700 px-5 py-2.5 font-medium hover:bg-green-600 disabled:cursor-not-allowed disabled:bg-slate-700"
               onClick={() => {
                 if (questionId) {
-                  navigate(`/submissions?questionId=${questionId}`);
+                  navigate(`/student/submissions?questionId=${questionId}`);
                 }
               }}
               disabled={!questionId}
@@ -352,10 +352,9 @@ print(a + b)`);
             </div>
           ) : (
             <div
-              className={`rounded-xl border p-5 ${
-                verdictStyles[submissionResult.verdict] ||
+              className={`rounded-xl border p-5 ${verdictStyles[submissionResult.verdict] ||
                 "border-slate-700 bg-slate-900 text-slate-200"
-              }`}
+                }`}
             >
               <h2 className="text-xl font-bold">
                 {verdictLabels[submissionResult.verdict] ||

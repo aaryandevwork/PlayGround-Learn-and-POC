@@ -94,8 +94,8 @@ const SQLQuestionEditor = () => {
 
           setQuestionsError(
             error.response?.data?.message ||
-              error.message ||
-              "Failed to load question.",
+            error.message ||
+            "Failed to load question.",
           );
         }
       } finally {
@@ -142,8 +142,8 @@ const SQLQuestionEditor = () => {
         if (!cancelled) {
           setSchemaError(
             error.response?.data?.message ||
-              error.message ||
-              "Failed to load database schema.",
+            error.message ||
+            "Failed to load database schema.",
           );
         }
       } finally {
@@ -190,8 +190,8 @@ const SQLQuestionEditor = () => {
 
       setExecutionError(
         error.response?.data?.message ||
-          error.message ||
-          "Could not execute SQL query.",
+        error.message ||
+        "Could not execute SQL query.",
       );
     } finally {
       setIsRunning(false);
@@ -215,8 +215,8 @@ const SQLQuestionEditor = () => {
     } catch (error) {
       setSubmissionError(
         error.response?.data?.message ||
-          error.message ||
-          "Could not submit SQL solution.",
+        error.message ||
+        "Could not submit SQL solution.",
       );
     } finally {
       setIsSubmitting(false);
@@ -236,7 +236,7 @@ const SQLQuestionEditor = () => {
           <button
             onClick={() => {
               if (questionId) {
-                navigate(`/submissions?questionId=${questionId}`);
+                navigate(`/student/submissions?questionId=${questionId}`);
               }
             }}
             disabled={!questionId}
@@ -288,11 +288,10 @@ const SQLQuestionEditor = () => {
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`whitespace-nowrap border-b-2 py-3 text-sm font-semibold capitalize transition ${
-                    activeTab === tab
-                      ? "border-indigo-600 text-indigo-600"
-                      : "border-transparent text-slate-500 hover:text-slate-800"
-                  }`}
+                  className={`whitespace-nowrap border-b-2 py-3 text-sm font-semibold capitalize transition ${activeTab === tab
+                    ? "border-indigo-600 text-indigo-600"
+                    : "border-transparent text-slate-500 hover:text-slate-800"
+                    }`}
                 >
                   {tab === "description" ? "Description" : "Database Schema"}
                 </button>
@@ -554,11 +553,10 @@ const SQLQuestionEditor = () => {
                       </h3>
 
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          submissionResult.verdict === "ACCEPTED"
-                            ? "bg-green-100 text-green-700"
-                            : "bg-red-100 text-red-700"
-                        }`}
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${submissionResult.verdict === "ACCEPTED"
+                          ? "bg-green-100 text-green-700"
+                          : "bg-red-100 text-red-700"
+                          }`}
                       >
                         {submissionResult.verdict}
                       </span>

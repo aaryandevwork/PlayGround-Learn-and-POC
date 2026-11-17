@@ -34,7 +34,7 @@ const QuestionsPage = () => {
       } catch (err) {
         setError(
           err.response?.data?.message ||
-            "Failed to load questions. Please try again."
+          "Failed to load questions. Please try again."
         );
       } finally {
         setLoading(false);
@@ -80,11 +80,10 @@ const QuestionsPage = () => {
                 type="button"
                 onClick={() => setType(filter.value)}
                 aria-pressed={type === filter.value}
-                className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors ${
-                  type === filter.value
-                    ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600"
-                }`}
+                className={`rounded-full border px-4 py-2.5 text-sm font-semibold transition-colors ${type === filter.value
+                  ? "border-indigo-600 bg-indigo-600 text-white shadow-sm"
+                  : "border-slate-200 bg-white text-slate-600 hover:border-indigo-300 hover:text-indigo-600"
+                  }`}
               >
                 {filter.label}
               </button>
@@ -160,7 +159,7 @@ const QuestionsPage = () => {
           >
             {questions.map((question, index) => (
               <article
-                onClick={() => navigate(`/questions/${question._id}`)}
+                onClick={() => navigate(`/student/questions/${question._id}`)}
                 key={question._id}
                 className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg sm:p-6"
               >
@@ -170,13 +169,12 @@ const QuestionsPage = () => {
                   </span>
 
                   <span
-                    className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${
-                      question.difficulty === "easy"
-                        ? "bg-emerald-50 text-emerald-700"
-                        : question.difficulty === "medium"
+                    className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${question.difficulty === "easy"
+                      ? "bg-emerald-50 text-emerald-700"
+                      : question.difficulty === "medium"
                         ? "bg-amber-50 text-amber-700"
                         : "bg-rose-50 text-rose-700"
-                    }`}
+                      }`}
                   >
                     {question.difficulty}
                   </span>
@@ -193,11 +191,10 @@ const QuestionsPage = () => {
                 <div className="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                   <span className="inline-flex items-center gap-2 text-xs font-extrabold tracking-wide text-slate-600">
                     <span
-                      className={`h-2 w-2 rounded-full ${
-                        question.type === "python"
-                          ? "bg-indigo-500"
-                          : "bg-amber-500"
-                      }`}
+                      className={`h-2 w-2 rounded-full ${question.type === "python"
+                        ? "bg-indigo-500"
+                        : "bg-amber-500"
+                        }`}
                     />
                     {question.type.toUpperCase()}
                   </span>

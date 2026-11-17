@@ -48,6 +48,14 @@ const AppRoutes = () => {
           children: [
             {
               path: "",
+              element: <DashboardPage />,
+            },
+            {
+              path: "dashboard",
+              element: <DashboardPage />,
+            },
+            {
+              path: "home",
               element: <HomePage />,
             },
             {
