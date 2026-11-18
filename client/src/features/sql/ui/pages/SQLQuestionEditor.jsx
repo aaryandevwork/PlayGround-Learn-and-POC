@@ -6,12 +6,8 @@ import { axiosInstance } from "../../../../config/axiosInstance";
 const formatSQLValue = (value) => {
   if (typeof value === "string" && /^-?\d+\.\d+$/.test(value)) {
     const number = Number(value);
-
-    if (Number.isFinite(number)) {
-      return number.toString();
-    }
+    if (Number.isFinite(number)) return number.toString();
   }
-
   return value === null ? "NULL" : String(value ?? "");
 };
 
@@ -39,7 +35,7 @@ const SQLQuestionEditor = () => {
 
   const [activeTab, setActiveTab] = useState("description");
 
-  // Database schema states
+  // Schema states
   const [schema, setSchema] = useState([]);
   const [schemaLoading, setSchemaLoading] = useState(false);
   const [schemaError, setSchemaError] = useState("");
@@ -60,21 +56,16 @@ const SQLQuestionEditor = () => {
         setQuestionsLoading(true);
         setQuestionsError("");
         setQuestion(null);
-
-        // Reset database schema states
         setSchema([]);
         setSchemaError("");
         setSchemaFetched(false);
-
         setRows([]);
         setColumns([]);
         setExecutionError("");
-
         setSubmissionResult(null);
         setSubmissionError("");
 
         const response = await axiosInstance.get(`/questions/${questionId}`);
-
         const fetchedQuestion = response.data.data;
 
         console.log("Fetched SQL Question:", fetchedQuestion);
@@ -85,53 +76,38 @@ const SQLQuestionEditor = () => {
 
         if (!cancelled) {
           setQuestion(fetchedQuestion);
-
           setQuery(fetchedQuestion.starterCode || "SELECT * FROM employees;");
         }
       } catch (error) {
         if (!cancelled) {
           setQuestion(null);
-
           setQuestionsError(
-            error.response?.data?.message ||
-            error.message ||
-            "Failed to load question.",
+            error.response?.data?.message || error.message || "Failed to load question."
           );
         }
       } finally {
-        if (!cancelled) {
-          setQuestionsLoading(false);
-        }
+        if (!cancelled) setQuestionsLoading(false);
       }
     };
 
     fetchQuestion();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [questionId]);
 
   useEffect(() => {
     let cancelled = false;
 
     const fetchSchema = async () => {
-      if (activeTab !== "schema" || !question?._id || schemaFetched) {
-        return;
-      }
+      if (activeTab !== "schema" || !question?._id || schemaFetched) return;
 
       try {
         setSchemaLoading(true);
         setSchemaError("");
 
-        const response = await axiosInstance.get(
-          `/code/sql/${question._id}/schema`,
-        );
+        const response = await axiosInstance.get(`/code/sql/${question._id}/schema`);
 
         if (!response.data.success) {
-          throw new Error(
-            response.data.message || "Failed to fetch database schema.",
-          );
+          throw new Error(response.data.message || "Failed to fetch database schema.");
         }
 
         if (!cancelled) {
@@ -141,23 +117,16 @@ const SQLQuestionEditor = () => {
       } catch (error) {
         if (!cancelled) {
           setSchemaError(
-            error.response?.data?.message ||
-            error.message ||
-            "Failed to load database schema.",
+            error.response?.data?.message || error.message || "Failed to load database schema."
           );
         }
       } finally {
-        if (!cancelled) {
-          setSchemaLoading(false);
-        }
+        if (!cancelled) setSchemaLoading(false);
       }
     };
 
     fetchSchema();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [activeTab, question?._id, schemaFetched]);
 
   const runSQL = async () => {
@@ -181,17 +150,13 @@ const SQLQuestionEditor = () => {
       }
 
       const data = response.data.data;
-
       setRows(data.rows || []);
       setColumns(data.fields?.map((field) => field.name) || []);
     } catch (error) {
       setRows([]);
       setColumns([]);
-
       setExecutionError(
-        error.response?.data?.message ||
-        error.message ||
-        "Could not execute SQL query.",
+        error.response?.data?.message || error.message || "Could not execute SQL query."
       );
     } finally {
       setIsRunning(false);
@@ -214,9 +179,7 @@ const SQLQuestionEditor = () => {
       setSubmissionResult(response.data.data);
     } catch (error) {
       setSubmissionError(
-        error.response?.data?.message ||
-        error.message ||
-        "Could not submit SQL solution.",
+        error.response?.data?.message || error.message || "Could not submit SQL solution."
       );
     } finally {
       setIsSubmitting(false);
@@ -224,94 +187,122 @@ const SQLQuestionEditor = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F6FA] p-3 text-slate-800 md:p-5">
+    <div
+      className="min-h-screen p-3 md:p-5"
+      style={{ background: "var(--bg-app)", color: "var(--text-primary)" }}
+    >
       <div className="mx-auto max-w-[1600px]">
-        {/* Header */}
-        <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
+
+        {/* ── Header ──────────────────────────────────────────────── */}
+        <header
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl px-5 py-3"
+          style={{
+            background: "var(--bg-surface)",
+            border: "1px solid var(--border-default)",
+            boxShadow: "var(--shadow-card)",
+          }}
+        >
           <div>
-            <h1 className="text-xl font-bold text-slate-900">PlayGround</h1>
-            <p className="text-xs text-slate-500">SQL Practice Environment</p>
+            <h1 className="text-xl font-bold">PlayGround</h1>
+            <p className="text-xs" style={{ color: "var(--text-muted)" }}>
+              SQL Practice Environment
+            </p>
           </div>
 
-          <nav className="hidden md:flex items-center gap-7">
-        
-            <button
-              onClick={() => navigate("/student/")}
-              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
-                
-            >
-              Features
-            </button>
-            <button
-              onClick={() => navigate("/student/questions")}
-              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
-            >
-              Problems
-            </button>
-            <button
-              onClick={() => navigate("/student/python")}
-              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
-            >
-              Python-IDE
-            </button>
-            <button
-              onClick={() => navigate("/student/sql/question")}
-              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
-            >
-              SQL-IDE
-            </button>
-            <button
-              onClick={() => navigate("/student/dashboard")}
-              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
-      
-            >
-              dashboard
-            </button>
+          <nav className="hidden md:flex items-center gap-6">
+            {[
+              { label: "Features", to: "/student/" },
+              { label: "Problems", to: "/student/questions" },
+              { label: "Python IDE", to: "/student/python" },
+              { label: "SQL IDE", to: "/student/sql/question" },
+              { label: "Dashboard", to: "/student/dashboard" },
+            ].map(({ label, to }) => (
+              <button
+                key={label}
+                onClick={() => navigate(to)}
+                className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none"
+                style={{ color: "var(--text-secondary)" }}
+                onMouseEnter={(e) => (e.currentTarget.style.color = "var(--color-primary)")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "var(--text-secondary)")}
+              >
+                {label}
+              </button>
+            ))}
           </nav>
 
           <button
             onClick={() => {
-              if (questionId) {
-                navigate(`/student/submissions?questionId=${questionId}`);
-              }
+              if (questionId) navigate(`/student/submissions?questionId=${questionId}`);
             }}
             disabled={!questionId}
-            className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+            className="rounded-lg px-4 py-2 text-sm font-medium transition disabled:opacity-50 cursor-pointer"
+            style={{
+              background: "var(--bg-surface)",
+              border: "1px solid var(--border-default)",
+              color: "var(--text-primary)",
+            }}
+            onMouseEnter={(e) => {
+              if (!e.currentTarget.disabled)
+                e.currentTarget.style.background = "var(--bg-hover)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "var(--bg-surface)";
+            }}
           >
             My Submissions
           </button>
         </header>
 
-        {/* Main Layout */}
+        {/* ── Main Layout ──────────────────────────────────────────── */}
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[40%_60%]">
+
           {/* LEFT PANEL */}
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+          <section
+            className="overflow-hidden rounded-xl"
+            style={{
+              background: "var(--bg-surface)",
+              border: "1px solid var(--border-default)",
+              boxShadow: "var(--shadow-card)",
+            }}
+          >
             {/* Question Header */}
-            <div className="border-b border-slate-200 p-5">
+            <div
+              className="p-5"
+              style={{ borderBottom: "1px solid var(--border-default)" }}
+            >
               {questionsLoading ? (
-                <p className="text-sm text-slate-500">Loading question...</p>
+                <p className="text-sm" style={{ color: "var(--text-muted)" }}>
+                  Loading question...
+                </p>
               ) : questionsError ? (
-                <div className="text-red-600">
+                <div style={{ color: "var(--color-danger)" }}>
                   <h2 className="font-semibold">Could not load question</h2>
                   <p className="mt-2 text-sm">{questionsError}</p>
                 </div>
               ) : question ? (
                 <>
                   <div className="mb-3 flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-indigo-50 px-2 py-1 text-xs font-semibold text-indigo-600">
+                    <span
+                      className="rounded px-2 py-1 text-xs font-semibold"
+                      style={{
+                        background: "var(--bg-muted)",
+                        color: "var(--color-primary)",
+                      }}
+                    >
                       SQL TRACK
                     </span>
-
-                    <span className="rounded bg-red-50 px-2 py-1 text-xs font-semibold uppercase text-red-600">
+                    <span
+                      className="rounded px-2 py-1 text-xs font-semibold uppercase"
+                      style={{
+                        background: "color-mix(in srgb, var(--color-warning) 15%, transparent)",
+                        color: "var(--color-warning)",
+                      }}
+                    >
                       {question.difficulty}
                     </span>
                   </div>
-
-                  <h2 className="text-xl font-bold text-slate-900">
-                    {question.title}
-                  </h2>
-
-                  <p className="mt-2 text-xs text-slate-500">
+                  <h2 className="text-xl font-bold">{question.title}</h2>
+                  <p className="mt-2 text-xs" style={{ color: "var(--text-muted)" }}>
                     Solve this SQL problem using PostgreSQL.
                   </p>
                 </>
@@ -319,34 +310,63 @@ const SQLQuestionEditor = () => {
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-6 overflow-x-auto border-b border-slate-200 px-5">
+            <div
+              className="flex gap-6 overflow-x-auto px-5"
+              style={{ borderBottom: "1px solid var(--border-default)" }}
+            >
               {["description", "schema"].map((tab) => (
                 <button
                   key={tab}
                   onClick={() => setActiveTab(tab)}
-                  className={`whitespace-nowrap border-b-2 py-3 text-sm font-semibold capitalize transition ${activeTab === tab
-                    ? "border-indigo-600 text-indigo-600"
-                    : "border-transparent text-slate-500 hover:text-slate-800"
-                    }`}
+                  className="whitespace-nowrap border-b-2 py-3 text-sm font-semibold capitalize transition cursor-pointer"
+                  style={
+                    activeTab === tab
+                      ? {
+                        borderColor: "var(--color-primary)",
+                        color: "var(--color-primary)",
+                      }
+                      : {
+                        borderColor: "transparent",
+                        color: "var(--text-muted)",
+                      }
+                  }
+                  onMouseEnter={(e) => {
+                    if (activeTab !== tab)
+                      e.currentTarget.style.color = "var(--text-primary)";
+                  }}
+                  onMouseLeave={(e) => {
+                    if (activeTab !== tab)
+                      e.currentTarget.style.color = "var(--text-muted)";
+                  }}
                 >
                   {tab === "description" ? "Description" : "Database Schema"}
                 </button>
               ))}
             </div>
 
-            {/* Left Panel Content */}
+            {/* Panel Content */}
             <div className="max-h-[calc(100vh-220px)] min-h-[450px] overflow-y-auto p-5">
               {activeTab === "description" ? (
                 question ? (
                   <>
                     {/* Description */}
-                    <div className="mb-6 rounded-lg border border-indigo-100 bg-[#F1F2FF] p-4">
-                      <h3 className="mb-3 flex items-center gap-2 font-semibold text-indigo-700">
-                        <span>▣</span>
-                        Problem Description
+                    <div
+                      className="mb-6 rounded-lg p-4"
+                      style={{
+                        background: "var(--bg-muted)",
+                        border: "1px solid var(--border-default)",
+                      }}
+                    >
+                      <h3
+                        className="mb-3 flex items-center gap-2 font-semibold"
+                        style={{ color: "var(--color-primary)" }}
+                      >
+                        <span>▣</span> Problem Description
                       </h3>
-
-                      <p className="whitespace-pre-wrap text-sm leading-7 text-slate-700">
+                      <p
+                        className="whitespace-pre-wrap text-sm leading-7"
+                        style={{ color: "var(--text-secondary)" }}
+                      >
                         {question.description}
                       </p>
                     </div>
@@ -354,18 +374,21 @@ const SQLQuestionEditor = () => {
                     {/* Constraints */}
                     {question.constraints?.length > 0 && (
                       <div className="mb-6">
-                        <h3 className="mb-3 flex items-center gap-2 font-semibold text-slate-800">
-                          <span className="text-indigo-600">☷</span>
+                        <h3
+                          className="mb-3 flex items-center gap-2 font-semibold"
+                          style={{ color: "var(--text-primary)" }}
+                        >
+                          <span style={{ color: "var(--color-primary)" }}>☷</span>
                           Constraints
                         </h3>
-
                         <ul className="space-y-2">
                           {question.constraints.map((constraint, index) => (
                             <li
                               key={index}
-                              className="flex gap-2 text-sm text-slate-600"
+                              className="flex gap-2 text-sm"
+                              style={{ color: "var(--text-secondary)" }}
                             >
-                              <span className="text-indigo-500">•</span>
+                              <span style={{ color: "var(--color-primary)" }}>•</span>
                               {constraint}
                             </li>
                           ))}
@@ -376,42 +399,72 @@ const SQLQuestionEditor = () => {
                     {/* Examples */}
                     {question.examples?.length > 0 && (
                       <div>
-                        <h3 className="mb-3 flex items-center gap-2 font-semibold text-slate-800">
-                          <span className="text-indigo-600">▤</span>
+                        <h3
+                          className="mb-3 flex items-center gap-2 font-semibold"
+                          style={{ color: "var(--text-primary)" }}
+                        >
+                          <span style={{ color: "var(--color-primary)" }}>▤</span>
                           Examples
                         </h3>
-
                         {question.examples.map((example, index) => (
                           <div
                             key={index}
-                            className="mb-4 rounded-lg border border-slate-200 bg-[#F8F9FF] p-4"
+                            className="mb-4 rounded-lg p-4"
+                            style={{
+                              background: "var(--bg-muted)",
+                              border: "1px solid var(--border-default)",
+                            }}
                           >
-                            <h4 className="mb-3 text-sm font-semibold text-indigo-600">
+                            <h4
+                              className="mb-3 text-sm font-semibold"
+                              style={{ color: "var(--color-primary)" }}
+                            >
                               Example {index + 1}
                             </h4>
 
                             <div className="mb-3">
-                              <span className="text-sm font-semibold text-slate-700">
+                              <span
+                                className="text-sm font-semibold"
+                                style={{ color: "var(--text-primary)" }}
+                              >
                                 Input:
                               </span>
-
-                              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-md border border-slate-200 bg-white p-3 text-sm text-slate-700">
+                              <pre
+                                className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-md p-3 text-sm"
+                                style={{
+                                  background: "var(--bg-surface)",
+                                  border: "1px solid var(--border-default)",
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
                                 {example.input}
                               </pre>
                             </div>
 
                             <div>
-                              <span className="text-sm font-semibold text-slate-700">
+                              <span
+                                className="text-sm font-semibold"
+                                style={{ color: "var(--text-primary)" }}
+                              >
                                 Output:
                               </span>
-
-                              <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-md border border-slate-200 bg-white p-3 text-sm text-slate-700">
+                              <pre
+                                className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-md p-3 text-sm"
+                                style={{
+                                  background: "var(--bg-surface)",
+                                  border: "1px solid var(--border-default)",
+                                  color: "var(--text-secondary)",
+                                }}
+                              >
                                 {example.output}
                               </pre>
                             </div>
 
                             {example.explanation && (
-                              <p className="mt-3 text-sm leading-6 text-slate-500">
+                              <p
+                                className="mt-3 text-sm leading-6"
+                                style={{ color: "var(--text-muted)" }}
+                              >
                                 {example.explanation}
                               </p>
                             )}
@@ -421,16 +474,26 @@ const SQLQuestionEditor = () => {
                     )}
                   </>
                 ) : (
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm" style={{ color: "var(--text-muted)" }}>
                     Question details are not available.
                   </p>
                 )
               ) : schemaLoading ? (
-                <div className="flex items-center justify-center py-10 text-slate-500">
+                <div
+                  className="flex items-center justify-center py-10"
+                  style={{ color: "var(--text-muted)" }}
+                >
                   Loading database schema...
                 </div>
               ) : schemaError ? (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                <div
+                  className="rounded-lg p-4 text-sm"
+                  style={{
+                    background: "color-mix(in srgb, var(--color-danger) 8%, transparent)",
+                    border: "1px solid color-mix(in srgb, var(--color-danger) 30%, transparent)",
+                    color: "var(--color-danger)",
+                  }}
+                >
                   {schemaError}
                 </div>
               ) : schema.length > 0 ? (
@@ -438,32 +501,35 @@ const SQLQuestionEditor = () => {
                   {schema.map((table) => (
                     <div
                       key={table.name}
-                      className="overflow-hidden rounded-lg border border-slate-200"
+                      className="overflow-hidden rounded-lg"
+                      style={{ border: "1px solid var(--border-default)" }}
                     >
-                      <div className="flex items-center justify-between bg-[#F8F9FF] px-4 py-3">
-                        <h3 className="font-semibold text-slate-800">
-                          {table.name}
-                        </h3>
-
-                        <span className="text-xs text-slate-500">
+                      {/* Table name bar */}
+                      <div
+                        className="flex items-center justify-between px-4 py-3"
+                        style={{ background: "var(--bg-muted)" }}
+                      >
+                        <h3 className="font-semibold">{table.name}</h3>
+                        <span className="text-xs" style={{ color: "var(--text-muted)" }}>
                           {table.columns.length} columns
                         </span>
                       </div>
 
-                      <div className="divide-y divide-slate-100">
+                      <div
+                        className="divide-y"
+                        style={{ borderColor: "var(--border-default)" }}
+                      >
                         {table.columns.map((column) => (
                           <div key={column.name} className="px-4 py-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
-                                <p className="text-sm font-medium text-slate-800">
-                                  {column.name}
-                                </p>
-
-                                <p className="mt-1 text-xs text-slate-500">
+                                <p className="text-sm font-medium">{column.name}</p>
+                                <p
+                                  className="mt-1 text-xs"
+                                  style={{ color: "var(--text-muted)" }}
+                                >
                                   {column.type}
-                                  {column.maxLength
-                                    ? `(${column.maxLength})`
-                                    : ""}
+                                  {column.maxLength ? `(${column.maxLength})` : ""}
                                 </p>
                               </div>
 
@@ -473,13 +539,11 @@ const SQLQuestionEditor = () => {
                                     PK
                                   </span>
                                 )}
-
                                 {column.isForeignKey && (
                                   <span className="rounded bg-purple-100 px-2 py-1 text-xs text-purple-700">
                                     FK
                                   </span>
                                 )}
-
                                 {!column.isNullable && (
                                   <span className="rounded bg-orange-100 px-2 py-1 text-xs text-orange-700">
                                     NOT NULL
@@ -489,7 +553,10 @@ const SQLQuestionEditor = () => {
                             </div>
 
                             {column.references?.length > 0 && (
-                              <p className="mt-2 text-xs text-slate-500">
+                              <p
+                                className="mt-2 text-xs"
+                                style={{ color: "var(--text-muted)" }}
+                              >
                                 References:{" "}
                                 {column.references
                                   .map((ref) => `${ref.table}.${ref.column}`)
@@ -503,7 +570,10 @@ const SQLQuestionEditor = () => {
                   ))}
                 </div>
               ) : (
-                <div className="py-10 text-center text-sm text-slate-500">
+                <div
+                  className="py-10 text-center text-sm"
+                  style={{ color: "var(--text-muted)" }}
+                >
                   No tables found in this database.
                 </div>
               )}
@@ -513,26 +583,28 @@ const SQLQuestionEditor = () => {
           {/* RIGHT PANEL */}
           <section className="flex min-w-0 flex-col gap-4">
             {/* SQL EDITOR */}
-            <div className="overflow-hidden rounded-xl border border-slate-700 bg-[#0D1117] shadow-sm">
-              {/* Editor Toolbar */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 bg-[#161B22] px-4 py-3">
+            <div className="overflow-hidden rounded-xl bg-[#0D1117]" style={{ border: "1px solid #30363D" }}>
+              {/* Editor Toolbar — dark chrome stays intentionally dark */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#30363D] bg-[#161B22] px-4 py-3">
                 <div className="flex items-center gap-2">
                   <span className="text-indigo-400">▤</span>
-
-                  <span className="text-sm font-semibold text-slate-100">
-                    PostgreSQL
-                  </span>
-
-                  <span className="rounded bg-slate-700 px-2 py-1 text-xs text-slate-300">
-                    SQL
-                  </span>
+                  <span className="text-sm font-semibold text-slate-100">PostgreSQL</span>
+                  <span className="rounded bg-slate-700 px-2 py-1 text-xs text-slate-300">SQL</span>
                 </div>
 
                 <div className="flex flex-wrap gap-2">
                   <button
                     onClick={runSQL}
                     disabled={isRunning || questionsLoading || !question}
-                    className="rounded-lg bg-green-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg px-4 py-2 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+                    style={{ background: "var(--color-tertiary)" }}
+                    onMouseEnter={(e) => {
+                      if (!e.currentTarget.disabled)
+                        e.currentTarget.style.filter = "brightness(1.1)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.filter = "none";
+                    }}
                   >
                     {isRunning ? "Running..." : "▶ Run"}
                   </button>
@@ -540,7 +612,15 @@ const SQLQuestionEditor = () => {
                   <button
                     onClick={submitSQL}
                     disabled={isSubmitting || questionsLoading || !question}
-                    className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg px-4 py-2 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+                    style={{ background: "var(--color-primary)" }}
+                    onMouseEnter={(e) => {
+                      if (!e.currentTarget.disabled)
+                        e.currentTarget.style.background = "var(--color-primary-hover)";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.background = "var(--color-primary)";
+                    }}
                   >
                     {isSubmitting ? "Submitting..." : "Submit"}
                   </button>
@@ -564,6 +644,7 @@ const SQLQuestionEditor = () => {
                   }}
                   options={{
                     fontSize: 15,
+                    fontFamily: "'JetBrains Mono', monospace",
                     minimap: { enabled: false },
                     padding: { top: 15 },
                     scrollBeyondLastLine: false,
@@ -576,33 +657,53 @@ const SQLQuestionEditor = () => {
 
             {/* SUBMISSION RESULT */}
             {(submissionResult || submissionError) && (
-              <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <div
+                className="rounded-xl p-4"
+                style={{
+                  background: "var(--bg-surface)",
+                  border: "1px solid var(--border-default)",
+                  boxShadow: "var(--shadow-card)",
+                }}
+              >
                 {submissionError ? (
-                  <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                  <div
+                    className="rounded-lg p-3 text-sm"
+                    style={{
+                      background: "color-mix(in srgb, var(--color-danger) 8%, transparent)",
+                      border: "1px solid color-mix(in srgb, var(--color-danger) 30%, transparent)",
+                      color: "var(--color-danger)",
+                    }}
+                  >
                     {submissionError}
                   </div>
                 ) : (
                   <>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <h3 className="font-semibold text-slate-800">
-                        Submission Result
-                      </h3>
-
+                      <h3 className="font-semibold">Submission Result</h3>
                       <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold ${submissionResult.verdict === "ACCEPTED"
-                          ? "bg-green-100 text-green-700"
-                          : "bg-red-100 text-red-700"
-                          }`}
+                        className="rounded-full px-3 py-1 text-xs font-semibold"
+                        style={
+                          submissionResult.verdict === "ACCEPTED"
+                            ? {
+                              background: "color-mix(in srgb, var(--color-success) 15%, transparent)",
+                              color: "var(--color-success)",
+                            }
+                            : {
+                              background: "color-mix(in srgb, var(--color-danger) 15%, transparent)",
+                              color: "var(--color-danger)",
+                            }
+                        }
                       >
                         {submissionResult.verdict}
                       </span>
                     </div>
-
-                    <p className="mt-3 text-sm text-slate-600">
+                    <p
+                      className="mt-3 text-sm"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
                       Test Cases Passed:{" "}
-                      <span className="font-semibold text-slate-900">
-                        {submissionResult.passedTestCases} /{" "}
-                        {submissionResult.totalTestCases}
+                      <span className="font-semibold" style={{ color: "var(--text-primary)" }}>
+                        {submissionResult.passedTestCases} / {submissionResult.totalTestCases}
                       </span>
                     </p>
                   </>
@@ -611,21 +712,33 @@ const SQLQuestionEditor = () => {
             )}
 
             {/* QUERY RESULT */}
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div
+              className="overflow-hidden rounded-xl"
+              style={{
+                background: "var(--bg-surface)",
+                border: "1px solid var(--border-default)",
+                boxShadow: "var(--shadow-card)",
+              }}
+            >
               {/* Result Header */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3">
+              <div
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3"
+                style={{ borderBottom: "1px solid var(--border-default)" }}
+              >
                 <div>
-                  <h3 className="font-semibold text-slate-900">
-                    Query Results
-                  </h3>
-
-                  <p className="mt-1 text-xs text-slate-500">
+                  <h3 className="font-semibold">Query Results</h3>
+                  <p className="mt-1 text-xs" style={{ color: "var(--text-muted)" }}>
                     Output from Run SQL
                   </p>
                 </div>
-
                 {columns.length > 0 && !executionError && (
-                  <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                  <span
+                    className="rounded-full px-3 py-1 text-xs font-semibold"
+                    style={{
+                      background: "color-mix(in srgb, var(--color-success) 15%, transparent)",
+                      color: "var(--color-success)",
+                    }}
+                  >
                     {rows.length} Rows
                   </span>
                 )}
@@ -633,40 +746,60 @@ const SQLQuestionEditor = () => {
 
               {/* Query Error */}
               {executionError ? (
-                <div className="m-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                <div
+                  className="m-4 rounded-lg p-4 text-sm"
+                  style={{
+                    background: "color-mix(in srgb, var(--color-danger) 8%, transparent)",
+                    border: "1px solid color-mix(in srgb, var(--color-danger) 30%, transparent)",
+                    color: "var(--color-danger)",
+                  }}
+                >
                   <p className="font-semibold">Query Error</p>
-
                   <p className="mt-2">{executionError}</p>
                 </div>
               ) : columns.length > 0 ? (
                 /* Result Table */
                 <div className="overflow-x-auto p-4">
-                  <div className="overflow-hidden rounded-lg border border-slate-200">
+                  <div
+                    className="overflow-hidden rounded-lg"
+                    style={{ border: "1px solid var(--border-default)" }}
+                  >
                     <table className="w-full text-left text-sm">
-                      <thead className="bg-[#F1F2FF]">
+                      <thead style={{ background: "var(--bg-muted)" }}>
                         <tr>
                           {columns.map((column) => (
                             <th
                               key={column}
-                              className="border-b border-indigo-100 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-indigo-700"
+                              className="px-4 py-3 text-xs font-semibold uppercase tracking-wide"
+                              style={{
+                                borderBottom: "1px solid var(--border-default)",
+                                color: "var(--color-primary)",
+                              }}
                             >
                               {column}
                             </th>
                           ))}
                         </tr>
                       </thead>
-
                       <tbody>
                         {rows.length > 0 ? (
                           rows.map((row, index) => (
                             <tr
                               key={index}
-                              className="border-b border-slate-100 last:border-0 hover:bg-indigo-50/50"
+                              className="last:border-0"
+                              style={{ borderBottom: "1px solid var(--border-default)" }}
+                              onMouseEnter={(e) =>
+                                (e.currentTarget.style.background = "var(--bg-hover)")
+                              }
+                              onMouseLeave={(e) =>
+                                (e.currentTarget.style.background = "transparent")
+                              }
                             >
                               {columns.map((column) => (
                                 <td
                                   key={column}
-                                  className="px-4 py-3 text-slate-700"
+                                  className="px-4 py-3"
+                                  style={{ color: "var(--text-secondary)" }}
                                 >
                                   {formatSQLValue(row[column])}
                                 </td>
@@ -677,7 +810,8 @@ const SQLQuestionEditor = () => {
                           <tr>
                             <td
                               colSpan={columns.length}
-                              className="px-4 py-8 text-center text-slate-500"
+                              className="px-4 py-8 text-center"
+                              style={{ color: "var(--text-muted)" }}
                             >
                               Query executed successfully. No rows returned.
                             </td>
@@ -686,16 +820,16 @@ const SQLQuestionEditor = () => {
                       </tbody>
                     </table>
                   </div>
-
-                  <p className="mt-3 text-xs text-slate-500">
+                  <p className="mt-3 text-xs" style={{ color: "var(--text-muted)" }}>
                     {rows.length} rows returned
                   </p>
                 </div>
               ) : (
-                <div className="flex min-h-36 items-center justify-center text-sm text-slate-400">
-                  {isRunning
-                    ? "Executing query..."
-                    : "Run a query to see results."}
+                <div
+                  className="flex min-h-36 items-center justify-center text-sm"
+                  style={{ color: "var(--text-muted)" }}
+                >
+                  {isRunning ? "Executing query..." : "Run a query to see results."}
                 </div>
               )}
             </div>

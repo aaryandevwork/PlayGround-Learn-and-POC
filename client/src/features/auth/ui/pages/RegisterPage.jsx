@@ -40,8 +40,14 @@ function getPasswordStrength(password = "") {
   return score;
 }
 
-const inputBaseClass =
-  "w-full rounded-lg border bg-white py-2.5 pl-10 pr-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:ring-4";
+// Strength bar colours — these are indicator colours, not theme colours
+const strengthBarColors = [
+  "bg-slate-200",   // 0 — empty
+  "bg-red-400",     // 1 — very weak
+  "bg-amber-400",   // 2 — weak
+  "bg-lime-500",    // 3 — good
+  "bg-emerald-500", // 4 — strong
+];
 
 export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -83,19 +89,11 @@ export default function RegisterPage() {
     watchedPassword === watchedConfirmPassword;
 
   const strengthLabels = ["Very weak", "Weak", "Good", "Strong", "Strong"];
-  const strengthColors = [
-    "bg-slate-200",
-    "bg-red-400",
-    "bg-amber-400",
-    "bg-lime-500",
-    "bg-emerald-500",
-  ];
 
   const onSubmit = async (data) => {
     setServerError("");
     setSuccessMessage("");
 
-    // Only sending name, email, password, and confirmPassword to the backend
     const resultAction = await registerAuth({
       name: data.name.trim(),
       email: data.email.trim().toLowerCase(),
@@ -106,9 +104,7 @@ export default function RegisterPage() {
     if (registerUser.fulfilled.match(resultAction)) {
       setSuccessMessage("Account created successfully! Redirecting to sign in...");
       setTimeout(() => {
-        navigate("/", {
-          state: { registeredEmail: data.email },
-        });
+        navigate("/", { state: { registeredEmail: data.email } });
       }, 1500);
     } else {
       setServerError(
@@ -119,48 +115,100 @@ export default function RegisterPage() {
 
   const isFormLoading = loading || isSubmitting;
 
+  // Shared input style helper
+  const inputStyle = (hasError) => ({
+    background: "var(--input-bg)",
+    border: `1px solid ${hasError ? "var(--color-danger)" : "var(--input-border)"}`,
+    color: "var(--text-primary)",
+  });
+
+  // Base input className (layout only — no colour)
+  const inputBase =
+    "w-full rounded-lg py-2.5 pl-10 pr-3 text-sm outline-none transition placeholder:opacity-50 focus:ring-4 disabled:opacity-60";
+
   return (
-    <div className="min-h-screen bg-[#faf8ff] font-sans text-slate-900">
+    <div
+      className="min-h-screen font-sans"
+      style={{ background: "var(--bg-app)", color: "var(--text-primary)" }}
+    >
       {/* Header */}
       <AuthNavBar />
 
       <main className="relative mx-auto grid max-w-[1440px] grid-cols-1 items-start gap-10 overflow-hidden px-5 py-8 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:py-10">
-        <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-indigo-200/30 blur-3xl" />
-        <div className="pointer-events-none absolute right-1/4 top-72 h-96 w-96 rounded-full bg-violet-200/25 blur-3xl" />
+        {/* Decorative blobs */}
+        <div className="pointer-events-none absolute -left-32 top-20 h-96 w-96 rounded-full bg-indigo-200/20 blur-3xl" />
+        <div className="pointer-events-none absolute right-1/4 top-72 h-96 w-96 rounded-full bg-violet-200/15 blur-3xl" />
 
         {/* Registration form */}
         <section className="relative z-10 space-y-5 lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full bg-indigo-100 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-indigo-800">
+
+          {/* Platform badge */}
+          <div
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[10px] font-bold uppercase tracking-wider"
+            style={{
+              background: "var(--bg-muted)",
+              color: "var(--color-primary)",
+            }}
+          >
             <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-500 opacity-60" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-700" />
+              <span
+                className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60"
+                style={{ background: "var(--color-primary)" }}
+              />
+              <span
+                className="relative inline-flex h-2 w-2 rounded-full"
+                style={{ background: "var(--color-secondary)" }}
+              />
             </span>
-            🎓 Student coding & assessment platform
+            🎓 Student coding &amp; assessment platform
           </div>
 
-          {/* Create your account */}
+          {/* Heading */}
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
               Create your account
             </h1>
-            <p className="max-w-xl text-sm leading-6 text-slate-600">
+            <p
+              className="max-w-xl text-sm leading-6"
+              style={{ color: "var(--text-secondary)" }}
+            >
               Join your learning workspace to practice programming, solve SQL
               challenges, run test cases, and track your progress.
             </p>
           </div>
 
           {/* Account type selector */}
-          <div className="flex items-center gap-2 rounded-xl border border-indigo-100 bg-indigo-50/80 p-1">
-            <div className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-white px-3 py-2.5 text-sm font-semibold text-indigo-700 shadow-sm">
+          <div
+            className="flex items-center gap-2 rounded-xl p-1"
+            style={{
+              border: "1px solid var(--border-default)",
+              background: "var(--bg-muted)",
+            }}
+          >
+            <div
+              className="flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-semibold"
+              style={{
+                background: "var(--bg-surface)",
+                color: "var(--color-primary)",
+                boxShadow: "var(--shadow-card)",
+              }}
+            >
               <GraduationCap size={17} />
               Student Account
-              <span className="rounded bg-indigo-100 px-1.5 py-0.5 text-[9px] font-bold uppercase text-indigo-700">
+              <span
+                className="rounded px-1.5 py-0.5 text-[9px] font-bold uppercase"
+                style={{
+                  background: "var(--bg-muted)",
+                  color: "var(--color-primary)",
+                }}
+              >
                 Student
               </span>
             </div>
             <div
               title="Admin accounts are created by an authorized administrator."
-              className="flex flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-900"
+              className="flex flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium"
+              style={{ color: "var(--text-muted)" }}
             >
               <ShieldCheck size={16} />
               Admin Account
@@ -168,13 +216,18 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          {/* Social login buttons */}
+          {/* Social login buttons (disabled) */}
           <div className="grid grid-cols-2 gap-3">
             <button
               type="button"
               disabled
               title="Github sign-in will be available later"
-              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-400"
+              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-medium"
+              style={{
+                border: "1px solid var(--border-default)",
+                background: "var(--bg-surface)",
+                color: "var(--text-muted)",
+              }}
             >
               <Code2 size={17} />
               Continue with Github
@@ -183,16 +236,30 @@ export default function RegisterPage() {
               type="button"
               disabled
               title="Google sign-in will be available later"
-              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-3 text-sm font-medium text-slate-400"
+              className="flex cursor-not-allowed items-center justify-center gap-2 rounded-lg px-3 py-3 text-sm font-medium"
+              style={{
+                border: "1px solid var(--border-default)",
+                background: "var(--bg-surface)",
+                color: "var(--text-muted)",
+              }}
             >
-              <span className="text-base font-bold text-slate-400">G</span>
+              <span className="text-base font-bold" style={{ color: "var(--text-muted)" }}>
+                G
+              </span>
               Continue with Google
             </button>
           </div>
 
+          {/* Divider */}
           <div className="relative flex items-center justify-center">
-            <div className="h-px w-full bg-slate-200" />
-            <span className="absolute bg-[#faf8ff] px-4 text-[10px] font-semibold tracking-[0.18em] text-slate-400">
+            <div className="h-px w-full" style={{ background: "var(--border-default)" }} />
+            <span
+              className="absolute px-4 text-[10px] font-semibold tracking-[0.18em]"
+              style={{
+                background: "var(--bg-app)",
+                color: "var(--text-muted)",
+              }}
+            >
               OR REGISTER WITH EMAIL
             </span>
           </div>
@@ -201,9 +268,14 @@ export default function RegisterPage() {
           {serverError && (
             <div
               role="alert"
-              className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              className="flex items-start gap-3 rounded-xl p-4 text-sm"
+              style={{
+                border: "1px solid var(--color-danger)",
+                background: "color-mix(in srgb, var(--color-danger) 10%, transparent)",
+                color: "var(--color-danger)",
+              }}
             >
-              <AlertCircle size={18} className="shrink-0 mt-0.5 text-red-600" />
+              <AlertCircle size={18} className="shrink-0 mt-0.5" />
               <p className="font-medium">{serverError}</p>
             </div>
           )}
@@ -212,9 +284,14 @@ export default function RegisterPage() {
           {successMessage && (
             <div
               role="status"
-              className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"
+              className="flex items-start gap-3 rounded-xl p-4 text-sm"
+              style={{
+                border: "1px solid var(--color-success)",
+                background: "color-mix(in srgb, var(--color-success) 10%, transparent)",
+                color: "var(--color-success)",
+              }}
             >
-              <Check size={18} className="shrink-0 mt-0.5 text-emerald-600" />
+              <Check size={18} className="shrink-0 mt-0.5" />
               <p className="font-medium">{successMessage}</p>
             </div>
           )}
@@ -222,44 +299,46 @@ export default function RegisterPage() {
           {/* Form */}
           <form
             onSubmit={handleSubmit(onSubmit)}
-            className="space-y-4 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm sm:p-6"
+            className="space-y-4 rounded-2xl p-5 shadow-sm sm:p-6"
+            style={{
+              border: "1px solid var(--border-default)",
+              background: "var(--bg-surface)",
+              boxShadow: "var(--shadow-card)",
+            }}
             noValidate
           >
             {/* 1. Full Name */}
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-slate-800">
-                Full Legal or Campus Name <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold">
+                Full Legal or Campus Name{" "}
+                <span style={{ color: "var(--color-danger)" }}>*</span>
               </label>
               <div className="relative">
                 <UserRound
                   size={17}
                   strokeWidth={1.8}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                  style={{ color: "var(--text-muted)" }}
                 />
                 <input
                   type="text"
                   autoComplete="name"
                   disabled={isFormLoading}
                   placeholder="Ada Lovelace"
-                  className={`${inputBaseClass} ${errors.name
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-                    : "border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100"
-                    }`}
+                  className={`${inputBase} focus:ring-[color:var(--focus-ring)]`}
+                  style={inputStyle(!!errors.name)}
                   {...registerField("name", {
                     required: "Full name is required",
-                    minLength: {
-                      value: 3,
-                      message: "Name must be at least 3 characters",
-                    },
-                    maxLength: {
-                      value: 50,
-                      message: "Name must not exceed 50 characters",
-                    },
+                    minLength: { value: 3, message: "Name must be at least 3 characters" },
+                    maxLength: { value: 50, message: "Name must not exceed 50 characters" },
                   })}
                 />
               </div>
               {errors.name && (
-                <p className="text-xs text-red-600 flex items-center gap-1">
+                <p
+                  className="text-xs flex items-center gap-1"
+                  style={{ color: "var(--color-danger)" }}
+                >
                   <AlertCircle size={13} />
                   {errors.name.message}
                 </p>
@@ -268,24 +347,24 @@ export default function RegisterPage() {
 
             {/* 2. Email */}
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-slate-800">
-                College / University Email <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold">
+                College / University Email{" "}
+                <span style={{ color: "var(--color-danger)" }}>*</span>
               </label>
               <div className="relative">
                 <Mail
                   size={17}
                   strokeWidth={1.8}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                  style={{ color: "var(--text-muted)" }}
                 />
                 <input
                   type="email"
                   autoComplete="email"
                   disabled={isFormLoading}
                   placeholder="you@college.edu"
-                  className={`${inputBaseClass} ${errors.email
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-                    : "border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100"
-                    }`}
+                  className={`${inputBase} focus:ring-[color:var(--focus-ring)]`}
+                  style={inputStyle(!!errors.email)}
                   {...registerField("email", {
                     required: "Email is required",
                     pattern: {
@@ -296,7 +375,10 @@ export default function RegisterPage() {
                 />
               </div>
               {errors.email && (
-                <p className="text-xs text-red-600 flex items-center gap-1">
+                <p
+                  className="text-xs flex items-center gap-1"
+                  style={{ color: "var(--color-danger)" }}
+                >
                   <AlertCircle size={13} />
                   {errors.email.message}
                 </p>
@@ -305,37 +387,35 @@ export default function RegisterPage() {
 
             {/* 3. Password */}
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-slate-800">
-                Password <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold">
+                Password{" "}
+                <span style={{ color: "var(--color-danger)" }}>*</span>
               </label>
               <div className="relative">
                 <LockKeyhole
                   size={17}
                   strokeWidth={1.8}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                  style={{ color: "var(--text-muted)" }}
                 />
                 <input
                   type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
                   disabled={isFormLoading}
                   placeholder="Create a strong password (min. 8 chars)"
-                  className={`${inputBaseClass} pr-11 ${errors.password
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-                    : "border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100"
-                    }`}
+                  className={`${inputBase} pr-11 focus:ring-[color:var(--focus-ring)]`}
+                  style={inputStyle(!!errors.password)}
                   {...registerField("password", {
                     required: "Password is required",
-                    minLength: {
-                      value: 8,
-                      message: "Password must be at least 8 characters",
-                    },
+                    minLength: { value: 8, message: "Password must be at least 8 characters" },
                   })}
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((value) => !value)}
+                  onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                  style={{ color: "var(--text-muted)" }}
                 >
                   {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -348,13 +428,16 @@ export default function RegisterPage() {
                     <div
                       key={level}
                       className={`h-1 rounded-full transition-colors ${passwordStrength >= level
-                        ? strengthColors[passwordStrength]
-                        : "bg-slate-200"
+                        ? strengthBarColors[passwordStrength]
+                        : "bg-slate-200 dark:bg-slate-700"
                         }`}
                     />
                   ))}
                 </div>
-                <div className="flex justify-between text-[10px] text-slate-400">
+                <div
+                  className="flex justify-between text-[10px]"
+                  style={{ color: "var(--text-muted)" }}
+                >
                   <span>
                     {watchedPassword
                       ? strengthLabels[passwordStrength]
@@ -365,7 +448,10 @@ export default function RegisterPage() {
               </div>
 
               {errors.password && (
-                <p className="text-xs text-red-600 flex items-center gap-1">
+                <p
+                  className="text-xs flex items-center gap-1"
+                  style={{ color: "var(--color-danger)" }}
+                >
                   <AlertCircle size={13} />
                   {errors.password.message}
                 </p>
@@ -374,24 +460,24 @@ export default function RegisterPage() {
 
             {/* 4. Confirm Password */}
             <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-slate-800">
-                Confirm Password <span className="text-red-500">*</span>
+              <label className="block text-sm font-semibold">
+                Confirm Password{" "}
+                <span style={{ color: "var(--color-danger)" }}>*</span>
               </label>
               <div className="relative">
                 <ShieldCheck
                   size={17}
                   strokeWidth={1.8}
-                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                  className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                  style={{ color: "var(--text-muted)" }}
                 />
                 <input
                   type={showConfirmPassword ? "text" : "password"}
                   autoComplete="new-password"
                   disabled={isFormLoading}
                   placeholder="Enter your password again"
-                  className={`${inputBaseClass} pr-11 ${errors.confirmPassword
-                    ? "border-red-500 focus:border-red-500 focus:ring-red-100"
-                    : "border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100"
-                    }`}
+                  className={`${inputBase} pr-11 focus:ring-[color:var(--focus-ring)]`}
+                  style={inputStyle(!!errors.confirmPassword)}
                   {...registerField("confirmPassword", {
                     required: "Please confirm your password",
                     validate: (value) =>
@@ -400,11 +486,10 @@ export default function RegisterPage() {
                 />
                 <button
                   type="button"
-                  onClick={() => setShowConfirmPassword((value) => !value)}
-                  aria-label={
-                    showConfirmPassword ? "Hide password" : "Show password"
-                  }
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  onClick={() => setShowConfirmPassword((v) => !v)}
+                  aria-label={showConfirmPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                  style={{ color: "var(--text-muted)" }}
                 >
                   {showConfirmPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                 </button>
@@ -412,8 +497,12 @@ export default function RegisterPage() {
 
               {watchedConfirmPassword && !errors.confirmPassword && (
                 <p
-                  className={`flex items-center gap-1 text-xs ${passwordMatch ? "text-emerald-600" : "text-red-500"
-                    }`}
+                  className="flex items-center gap-1 text-xs"
+                  style={{
+                    color: passwordMatch
+                      ? "var(--color-success)"
+                      : "var(--color-danger)",
+                  }}
                 >
                   {passwordMatch ? <Check size={13} /> : <span>•</span>}
                   {passwordMatch ? "Passwords match" : "Passwords do not match"}
@@ -421,71 +510,95 @@ export default function RegisterPage() {
               )}
 
               {errors.confirmPassword && (
-                <p className="text-xs text-red-600 flex items-center gap-1">
+                <p
+                  className="text-xs flex items-center gap-1"
+                  style={{ color: "var(--color-danger)" }}
+                >
                   <AlertCircle size={13} />
                   {errors.confirmPassword.message}
                 </p>
               )}
             </div>
 
-            {/* 5. Student Roll / ID Number & Class / Academic Section (UI preserved, optional for now) */}
+            {/* 5. Student Roll / ID & Class (UI preserved, optional) */}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-slate-800">
+                <label
+                  className="block text-sm font-semibold"
+                  style={{ color: "var(--text-primary)" }}
+                >
                   Student Roll / ID Number
                 </label>
                 <div className="relative">
                   <BadgeCheck
                     size={17}
                     strokeWidth={1.8}
-                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+                    style={{ color: "var(--text-muted)" }}
                   />
                   <input
                     type="text"
                     disabled={isFormLoading}
                     placeholder="e.g. CS-2025-0842"
-                    className={`${inputBaseClass} border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100`}
+                    className={`${inputBase} focus:ring-[color:var(--focus-ring)]`}
+                    style={inputStyle(false)}
                     {...registerField("studentId")}
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-slate-800">
+                <label
+                  className="block text-sm font-semibold"
+                  style={{ color: "var(--text-primary)" }}
+                >
                   Class / Academic Section
                 </label>
                 <div className="relative">
                   <select
                     disabled={isFormLoading}
-                    className={`${inputBaseClass} appearance-none pr-9 border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100`}
+                    className={`${inputBase} appearance-none pr-9 focus:ring-[color:var(--focus-ring)]`}
+                    style={inputStyle(false)}
                     {...registerField("academicSection")}
                   >
                     <option value="">Select class / section</option>
-                    {classOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
+                    {classOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
                       </option>
                     ))}
                   </select>
                   <ChevronDown
                     size={16}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"
+                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
+                    style={{ color: "var(--text-muted)" }}
                   />
                 </div>
               </div>
             </div>
 
-            {/* Terms & Conditions Checkbox */}
-            <label className="flex cursor-pointer items-start gap-2 text-xs leading-5 text-slate-600">
+            {/* Terms & Conditions */}
+            <label
+              className="flex cursor-pointer items-start gap-2 text-xs leading-5"
+              style={{ color: "var(--text-secondary)" }}
+            >
               <input
                 type="checkbox"
                 disabled={isFormLoading}
-                className="mt-1 h-4 w-4 rounded border-slate-300 accent-indigo-700"
+                className="mt-1 h-4 w-4 rounded"
+                style={{
+                  borderColor: "var(--border-default)",
+                  accentColor: "var(--color-primary)",
+                }}
                 {...registerField("acceptedTerms")}
               />
               <span>
                 I agree to the{" "}
-                <a href="#terms" className="font-semibold text-indigo-700 hover:underline">
+                <a
+                  href="#terms"
+                  className="font-semibold hover:underline"
+                  style={{ color: "var(--color-primary)" }}
+                >
                   Terms of Service
                 </a>
                 , Honor Code, and Academic Integrity Guidelines.
@@ -496,7 +609,19 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isFormLoading}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-700 px-4 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-indigo-800 focus:outline-none focus:ring-4 focus:ring-indigo-200 disabled:bg-indigo-400 disabled:cursor-not-allowed active:scale-[0.99]"
+              className="flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-sm font-semibold shadow-md transition focus:outline-none focus:ring-4 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99]"
+              style={{
+                background: "var(--color-primary)",
+                color: "var(--button-primary-text)",
+                "--tw-ring-color": "var(--focus-ring)",
+              }}
+              onMouseEnter={(e) => {
+                if (!isFormLoading)
+                  e.currentTarget.style.background = "var(--color-primary-hover)";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.background = "var(--color-primary)";
+              }}
             >
               {isFormLoading ? (
                 <>
@@ -511,20 +636,36 @@ export default function RegisterPage() {
               )}
             </button>
 
-            <p className="pt-1 text-center text-sm text-slate-500">
+            <p
+              className="pt-1 text-center text-sm"
+              style={{ color: "var(--text-secondary)" }}
+            >
               Already have an account?{" "}
-              <Link to="/" className="font-semibold text-indigo-700 hover:underline">
+              <Link
+                to="/"
+                className="font-semibold hover:underline"
+                style={{ color: "var(--color-primary)" }}
+              >
                 Sign in
               </Link>
             </p>
           </form>
 
-          <div className="flex items-center justify-between gap-3 px-1 text-xs text-slate-500">
+          {/* Institution footer note */}
+          <div
+            className="flex items-center justify-between gap-3 px-1 text-xs"
+            style={{ color: "var(--text-muted)" }}
+          >
             <span className="flex items-center gap-1.5">
               <GraduationCap size={14} />
               Enrolled through your institution?
             </span>
-            <span className="font-medium text-indigo-700">Contact your admin</span>
+            <span
+              className="font-medium"
+              style={{ color: "var(--color-primary)" }}
+            >
+              Contact your admin
+            </span>
           </div>
         </section>
 

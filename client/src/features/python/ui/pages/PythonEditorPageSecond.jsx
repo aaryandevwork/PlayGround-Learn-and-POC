@@ -62,7 +62,7 @@ const PythonEditorPageSecond = () => {
     };
   }, []);
 
-  // Fetch only the question received from QuestionDetailsPage
+  // Fetch question
   useEffect(() => {
     let cancelled = false;
 
@@ -101,25 +101,20 @@ const PythonEditorPageSecond = () => {
           setQuestion(null);
           setQuestionsError(
             error.response?.data?.message ||
-              error.message ||
-              "Failed to load question."
+            error.message ||
+            "Failed to load question."
           );
         }
       } finally {
-        if (!cancelled) {
-          setQuestionsLoading(false);
-        }
+        if (!cancelled) setQuestionsLoading(false);
       }
     };
 
     fetchQuestion();
-
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [questionId]);
 
-  // Run code using custom input
+  // Run code
   const runCode = async () => {
     try {
       setIsRunning(true);
@@ -127,32 +122,24 @@ const PythonEditorPageSecond = () => {
       setSubmissionResult(null);
       setSubmissionError("");
 
-      const response = await axiosInstance.post("/code/python", {
-        code,
-        input,
-      });
-
+      const response = await axiosInstance.post("/code/python", { code, input });
       setOutput(response.data.output ?? "");
     } catch (error) {
       const data = error.response?.data;
       setOutput(
-        data?.output ||
-          data?.message ||
-          error.message ||
-          "Could not execute code."
+        data?.output || data?.message || error.message || "Could not execute code."
       );
     } finally {
       setIsRunning(false);
     }
   };
 
-  // Submit code against this question's hidden test cases
+  // Submit code
   const submitSolution = async () => {
     if (!question) {
       setSubmissionError("Question is not loaded.");
       return;
     }
-
     try {
       setIsSubmitting(true);
       setSubmissionResult(null);
@@ -164,35 +151,29 @@ const PythonEditorPageSecond = () => {
       });
 
       const data = response.data;
-
       if (!data.success) {
-        setSubmissionError(
-          data.message || "Submission could not be evaluated."
-        );
+        setSubmissionError(data.message || "Submission could not be evaluated.");
         return;
       }
-
       setSubmissionResult(data);
     } catch (error) {
       setSubmissionError(
-        error.response?.data?.message ||
-          error.message ||
-          "Could not submit solution."
+        error.response?.data?.message || error.message || "Could not submit solution."
       );
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  // Reset code to starterCode or fallback
+  // Reset code
   const handleReset = () => {
     setCode(question ? question.starterCode || "" : DEFAULT_FALLBACK_CODE);
     setSubmissionResult(null);
     setSubmissionError("");
   };
 
-  // Light-themed verdict styles for the bottom-right Test Suites panel
-  const lightVerdictStyles = {
+  // Verdict styles (indicator colours — intentionally fixed)
+  const verdictStyles = {
     ACCEPTED: "border-emerald-200 bg-emerald-50 text-emerald-700",
     WRONG_ANSWER: "border-rose-200 bg-rose-50 text-rose-700",
     RUNTIME_ERROR: "border-orange-200 bg-orange-50 text-orange-700",
@@ -209,34 +190,57 @@ const PythonEditorPageSecond = () => {
   const difficultyBadge = (diff = "Easy") => {
     const d = diff.toLowerCase();
     if (d === "hard") return "bg-rose-50 text-rose-600 border border-rose-200";
-    if (d === "medium")
-      return "bg-amber-50 text-amber-700 border border-amber-200";
-    return "bg-[#ECFDF5] text-[#059669] border border-emerald-200";
+    if (d === "medium") return "bg-amber-50 text-amber-700 border border-amber-200";
+    return "bg-emerald-50 text-emerald-700 border border-emerald-200";
   };
 
   const isBusy = isRunning || isSubmitting;
 
   return (
-    <div className="flex flex-col w-full h-screen bg-[#faf8ff] text-[#131b2e] overflow-hidden font-sans">
-      {/* Top Fixed Header */}
-      <header className="h-14 w-full bg-white/95 backdrop-blur-md border-b border-[#e2e7ff] px-6 flex items-center justify-between gap-4 shrink-0 z-30">
+    <div
+      className="flex flex-col w-full h-screen overflow-hidden font-sans"
+      style={{ background: "var(--bg-app)", color: "var(--text-primary)" }}
+    >
+      {/* ── Top Header ─────────────────────────────────────────────── */}
+      <header
+        className="h-14 w-full px-6 flex items-center justify-between gap-4 shrink-0 z-30 backdrop-blur-md"
+        style={{
+          background: "var(--bg-surface)",
+          borderBottom: "1px solid var(--border-default)",
+        }}
+      >
         <div className="flex items-center gap-4 min-w-0">
           {/* Brand */}
           <button
             onClick={() => navigate("/")}
             className="flex items-center gap-2 bg-transparent border-none cursor-pointer p-0"
           >
-            <div className="w-7 h-7 rounded-lg bg-[#4f46e5] flex items-center justify-center text-white font-bold text-sm">
+            <div
+              className="w-7 h-7 rounded-lg flex items-center justify-center font-bold text-sm"
+              style={{
+                background: "var(--color-primary)",
+                color: "var(--button-primary-text)",
+              }}
+            >
               PG
             </div>
-            <span className="font-bold text-base tracking-tight text-[#131b2e] hidden sm:inline">
-              Play<span className="text-[#4f46e5]">Ground</span>
+            <span className="font-bold text-base tracking-tight hidden sm:inline">
+              Play<span style={{ color: "var(--color-primary)" }}>Ground</span>
             </span>
           </button>
 
           <button
             onClick={() => navigate(-1)}
-            className="text-xs font-medium text-[#464555] hover:text-[#131b2e] hover:bg-[#f2f3ff] px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+            className="text-xs font-medium px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+            style={{ color: "var(--text-secondary)" }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "var(--bg-hover)";
+              e.currentTarget.style.color = "var(--text-primary)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "transparent";
+              e.currentTarget.style.color = "var(--text-secondary)";
+            }}
           >
             ← Back to Problems
           </button>
@@ -246,63 +250,116 @@ const PythonEditorPageSecond = () => {
         <nav className="hidden xl:flex items-center gap-1">
           <button
             onClick={() => navigate("/")}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#464555] hover:text-[#131b2e] hover:bg-[#f2f3ff] transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer"
+            style={{ color: "var(--text-secondary)" }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = "var(--bg-hover)";
+              e.currentTarget.style.color = "var(--text-primary)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "transparent";
+              e.currentTarget.style.color = "var(--text-secondary)";
+            }}
           >
             Home
           </button>
-          <button className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#eaedff] text-[#3525cd] cursor-pointer">
+          <button
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
+            style={{
+              background: "var(--bg-muted)",
+              color: "var(--color-primary)",
+            }}
+          >
             Problems
           </button>
           <button
             onClick={() => {
-              if (questionId) {
-                navigate(`/student/submissions?questionId=${questionId}`);
-              }
+              if (questionId) navigate(`/student/submissions?questionId=${questionId}`);
             }}
             disabled={!questionId}
-            className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#464555] hover:text-[#131b2e] hover:bg-[#f2f3ff] disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+            style={{ color: "var(--text-secondary)" }}
+            onMouseEnter={(e) => {
+              if (!e.currentTarget.disabled) {
+                e.currentTarget.style.background = "var(--bg-hover)";
+                e.currentTarget.style.color = "var(--text-primary)";
+              }
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "transparent";
+              e.currentTarget.style.color = "var(--text-secondary)";
+            }}
           >
             My Submissions
           </button>
         </nav>
 
-        {/* Right Quick Action */}
+        {/* Right */}
         <div className="flex items-center gap-3">
           <button
             onClick={() => {
-              if (questionId) {
-                navigate(`/student/submissions?questionId=${questionId}`);
-              }
+              if (questionId) navigate(`/student/submissions?questionId=${questionId}`);
             }}
             disabled={!questionId}
-            className="px-3 py-1.5 rounded-lg border border-[#c7c4d8] bg-white hover:bg-[#f2f3ff] text-xs font-semibold text-[#131b2e] disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            style={{
+              border: "1px solid var(--border-default)",
+              background: "var(--bg-surface)",
+              color: "var(--text-primary)",
+            }}
+            onMouseEnter={(e) => {
+              if (!e.currentTarget.disabled)
+                e.currentTarget.style.background = "var(--bg-hover)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = "var(--bg-surface)";
+            }}
           >
             My Submissions
           </button>
         </div>
       </header>
 
-      {/* Main Split Workspace */}
+      {/* ── Main Split Workspace ───────────────────────────────────── */}
       <main
         ref={containerRef}
         className="flex-1 flex flex-row w-full overflow-hidden select-text"
       >
-        {/* LEFT PANEL: Problem Specification (~42%) */}
+        {/* LEFT PANEL: Problem Specification */}
         <section
-          style={{ width: `${leftWidth}%` }}
-          className="min-w-[320px] max-w-[65%] flex flex-col h-full bg-white border-r border-[#e2e7ff] z-10 overflow-hidden"
+          style={{
+            width: `${leftWidth}%`,
+            background: "var(--bg-surface)",
+            borderRight: "1px solid var(--border-default)",
+          }}
+          className="min-w-[320px] max-w-[65%] flex flex-col h-full z-10 overflow-hidden"
         >
           {/* Problem Header Strip */}
-          <div className="px-5 py-3.5 bg-[#f2f3ff] border-b border-[#e2e7ff] flex flex-col gap-1.5 shrink-0">
+          <div
+            className="px-5 py-3.5 flex flex-col gap-1.5 shrink-0"
+            style={{
+              background: "var(--bg-muted)",
+              borderBottom: "1px solid var(--border-default)",
+            }}
+          >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[11px] font-mono">
-                <span className="px-1.5 py-0.5 rounded bg-[#eaedff] text-[#3525cd] font-semibold uppercase tracking-wider">
+                <span
+                  className="px-1.5 py-0.5 rounded font-semibold uppercase tracking-wider"
+                  style={{
+                    background: "var(--bg-hover)",
+                    color: "var(--color-primary)",
+                  }}
+                >
                   Python Track
                 </span>
                 {questionId && (
                   <>
-                    <span className="text-[#c7c4d8]">•</span>
-                    <span className="text-[#464555] truncate max-w-[140px]">
+                    <span style={{ color: "var(--border-strong)" }}>•</span>
+                    <span
+                      className="truncate max-w-[140px]"
+                      style={{ color: "var(--text-secondary)" }}
+                    >
                       ID: {questionId}
                     </span>
                   </>
@@ -311,21 +368,22 @@ const PythonEditorPageSecond = () => {
             </div>
 
             {questionsLoading ? (
-              <div className="h-7 w-48 bg-[#eaedff] animate-pulse rounded mt-1" />
+              <div
+                className="h-7 w-48 animate-pulse rounded mt-1"
+                style={{ background: "var(--bg-hover)" }}
+              />
             ) : questionsError ? (
-              <h1 className="text-lg font-bold text-[#ba1a1a]">
+              <h1 className="text-lg font-bold" style={{ color: "var(--color-danger)" }}>
                 Error Loading Problem
               </h1>
             ) : (
               <div className="flex items-baseline justify-between gap-2 mt-0.5">
-                <h1 className="text-xl font-bold text-[#131b2e] tracking-tight">
+                <h1 className="text-xl font-bold tracking-tight">
                   {question ? question.title : "Python Interactive Sandbox"}
                 </h1>
                 {question?.difficulty && (
                   <span
-                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold shrink-0 ${difficultyBadge(
-                      question.difficulty
-                    )}`}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold shrink-0 ${difficultyBadge(question.difficulty)}`}
                   >
                     {question.difficulty}
                   </span>
@@ -335,16 +393,27 @@ const PythonEditorPageSecond = () => {
           </div>
 
           {/* Sub-navigation Tabs */}
-          <div className="flex items-center px-4 bg-white border-b border-[#eaedff] shrink-0">
+          <div
+            className="flex items-center px-4 shrink-0"
+            style={{
+              background: "var(--bg-surface)",
+              borderBottom: "1px solid var(--border-default)",
+            }}
+          >
             {["Description", "Examples", "Constraints"].map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-3 py-2 text-xs font-medium transition-all cursor-pointer ${
+                className="px-3 py-2 text-xs font-medium transition-all cursor-pointer"
+                style={
                   activeTab === tab
-                    ? "text-[#3525cd] font-semibold border-b-2 border-[#4f46e5]"
-                    : "text-[#464555] hover:text-[#131b2e]"
-                }`}
+                    ? {
+                      color: "var(--color-primary)",
+                      fontWeight: 600,
+                      borderBottom: "2px solid var(--color-primary)",
+                    }
+                    : { color: "var(--text-secondary)", borderBottom: "2px solid transparent" }
+                }
               >
                 {tab}
               </button>
@@ -352,71 +421,99 @@ const PythonEditorPageSecond = () => {
           </div>
 
           {/* Scrollable Problem Body */}
-          <div className="flex-1 overflow-y-auto p-5 space-y-5 text-sm leading-relaxed text-[#131b2e]">
+          <div
+            className="flex-1 overflow-y-auto p-5 space-y-5 text-sm leading-relaxed"
+            style={{ color: "var(--text-primary)" }}
+          >
             {questionsLoading ? (
               <div className="space-y-3">
-                <p className="text-xs font-mono text-[#464555]">
+                <p className="text-xs font-mono" style={{ color: "var(--text-secondary)" }}>
                   Loading question details...
                 </p>
-                <div className="h-4 bg-[#f2f3ff] rounded w-full animate-pulse" />
-                <div className="h-4 bg-[#f2f3ff] rounded w-5/6 animate-pulse" />
-                <div className="h-24 bg-[#f2f3ff] rounded w-full animate-pulse" />
+                {[1, 2, 3].map((i) => (
+                  <div
+                    key={i}
+                    className={`h-4 rounded animate-pulse ${i === 2 ? "w-5/6" : i === 3 ? "h-24 w-full" : "w-full"}`}
+                    style={{ background: "var(--bg-hover)" }}
+                  />
+                ))}
               </div>
             ) : questionsError ? (
-              <div className="p-4 rounded-lg bg-[#ffdad6]/50 border border-[#ba1a1a]/30 text-[#93000a]">
-                <h2 className="font-semibold text-sm">
-                  Could not load question
-                </h2>
+              <div
+                className="p-4 rounded-lg"
+                style={{
+                  background: "color-mix(in srgb, var(--color-danger) 8%, transparent)",
+                  border: "1px solid color-mix(in srgb, var(--color-danger) 30%, transparent)",
+                  color: "var(--color-danger)",
+                }}
+              >
+                <h2 className="font-semibold text-sm">Could not load question</h2>
                 <p className="mt-1 text-xs">{questionsError}</p>
               </div>
             ) : question ? (
               <>
                 {/* Description */}
                 {(activeTab === "Description" || activeTab === "Examples") && (
-                  <div className="whitespace-pre-wrap text-[#131b2e]">
-                    {question.description}
-                  </div>
+                  <div className="whitespace-pre-wrap">{question.description}</div>
                 )}
 
                 {/* Examples */}
                 {question.examples?.length > 0 && (
                   <div className="space-y-3">
-                    <h2 className="text-sm font-semibold text-[#131b2e]">
-                      Examples
-                    </h2>
+                    <h2 className="text-sm font-semibold">Examples</h2>
                     {question.examples.map((example, index) => (
                       <div
                         key={index}
-                        className="bg-[#f2f3ff] rounded-lg p-3.5 border border-[#e2e7ff] space-y-2"
+                        className="rounded-lg p-3.5 space-y-2"
+                        style={{
+                          background: "var(--bg-muted)",
+                          border: "1px solid var(--border-default)",
+                        }}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-xs font-bold text-[#131b2e]">
+                          <span className="font-mono text-xs font-bold">
                             Example {index + 1}
                           </span>
                           <button
                             onClick={() => setInput(example.input || "")}
-                            className="text-[11px] font-mono text-[#4f46e5] hover:underline cursor-pointer"
+                            className="text-[11px] font-mono hover:underline cursor-pointer"
+                            style={{ color: "var(--color-primary)" }}
                             title="Load into Custom Input"
                           >
                             Use Input ↗
                           </button>
                         </div>
 
-                        <div className="bg-white p-2.5 rounded border border-[#e2e7ff] font-mono text-xs space-y-1">
+                        <div
+                          className="p-2.5 rounded font-mono text-xs space-y-1"
+                          style={{
+                            background: "var(--bg-surface)",
+                            border: "1px solid var(--border-default)",
+                          }}
+                        >
                           <div>
-                            <strong className="text-[#464555]">Input: </strong>
-                            <span className="text-[#059669] whitespace-pre-wrap">
+                            <strong style={{ color: "var(--text-secondary)" }}>Input: </strong>
+                            <span className="text-emerald-600 whitespace-pre-wrap">
                               {example.input}
                             </span>
                           </div>
                           <div>
-                            <strong className="text-[#464555]">Output: </strong>
-                            <span className="text-[#3525cd] font-semibold whitespace-pre-wrap">
+                            <strong style={{ color: "var(--text-secondary)" }}>Output: </strong>
+                            <span
+                              className="font-semibold whitespace-pre-wrap"
+                              style={{ color: "var(--color-primary)" }}
+                            >
                               {example.output}
                             </span>
                           </div>
                           {example.explanation && (
-                            <div className="pt-1 border-t border-[#f2f3ff] text-[#464555] font-sans">
+                            <div
+                              className="pt-1 border-t font-sans"
+                              style={{
+                                borderColor: "var(--border-default)",
+                                color: "var(--text-secondary)",
+                              }}
+                            >
                               <strong>Explanation: </strong>
                               {example.explanation}
                             </div>
@@ -429,15 +526,29 @@ const PythonEditorPageSecond = () => {
 
                 {/* Constraints */}
                 {question.constraints?.length > 0 && (
-                  <div className="p-3.5 bg-[#f2f3ff] rounded-lg border border-[#e2e7ff] space-y-2">
-                    <span className="text-xs font-semibold text-[#131b2e] block">
-                      Constraints
-                    </span>
-                    <ul className="space-y-1.5 text-xs text-[#464555]">
+                  <div
+                    className="p-3.5 rounded-lg space-y-2"
+                    style={{
+                      background: "var(--bg-muted)",
+                      border: "1px solid var(--border-default)",
+                    }}
+                  >
+                    <span className="text-xs font-semibold block">Constraints</span>
+                    <ul className="space-y-1.5 text-xs" style={{ color: "var(--text-secondary)" }}>
                       {question.constraints.map((constraint, index) => (
                         <li key={index} className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#4f46e5] mt-1.5 shrink-0" />
-                          <code className="px-1.5 py-0.5 rounded bg-white border border-[#e2e7ff] font-mono text-[#131b2e]">
+                          <span
+                            className="w-1.5 h-1.5 rounded-full mt-1.5 shrink-0"
+                            style={{ background: "var(--color-primary)" }}
+                          />
+                          <code
+                            className="px-1.5 py-0.5 rounded font-mono"
+                            style={{
+                              background: "var(--bg-surface)",
+                              border: "1px solid var(--border-default)",
+                              color: "var(--text-primary)",
+                            }}
+                          >
                             {constraint}
                           </code>
                         </li>
@@ -447,24 +558,49 @@ const PythonEditorPageSecond = () => {
                 )}
               </>
             ) : (
-              /* Fallback Sandbox Mode when no questionId is in URL */
+              /* Sandbox fallback */
               <div className="space-y-4">
-                <div className="p-3.5 rounded-lg bg-[#f2f3ff] border border-[#e2e7ff]">
-                  <h3 className="text-xs font-semibold text-[#3525cd] uppercase tracking-wider mb-1">
+                <div
+                  className="p-3.5 rounded-lg"
+                  style={{
+                    background: "var(--bg-muted)",
+                    border: "1px solid var(--border-default)",
+                  }}
+                >
+                  <h3
+                    className="text-xs font-semibold uppercase tracking-wider mb-1"
+                    style={{ color: "var(--color-primary)" }}
+                  >
                     Free Practice Mode
                   </h3>
-                  <p className="text-xs text-[#464555]">
-                    No <code className="font-mono text-[#131b2e]">questionId</code>{" "}
-                    parameter was provided in the URL. You can write and run any
-                    Python 3 code using Custom Input on the right.
+                  <p className="text-xs" style={{ color: "var(--text-secondary)" }}>
+                    No{" "}
+                    <code
+                      className="font-mono px-1 rounded"
+                      style={{ color: "var(--text-primary)" }}
+                    >
+                      questionId
+                    </code>{" "}
+                    parameter was provided. Write and run any Python 3 code using Custom Input.
                   </p>
                 </div>
 
-                <div className="bg-[#f2f3ff] rounded-lg p-3.5 border border-[#e2e7ff] space-y-1.5">
-                  <span className="font-mono text-xs font-bold text-[#131b2e]">
-                    Sample Input
-                  </span>
-                  <pre className="bg-white p-2.5 rounded border border-[#e2e7ff] font-mono text-xs text-[#131b2e]">
+                <div
+                  className="rounded-lg p-3.5 space-y-1.5"
+                  style={{
+                    background: "var(--bg-muted)",
+                    border: "1px solid var(--border-default)",
+                  }}
+                >
+                  <span className="font-mono text-xs font-bold">Sample Input</span>
+                  <pre
+                    className="p-2.5 rounded font-mono text-xs"
+                    style={{
+                      background: "var(--bg-surface)",
+                      border: "1px solid var(--border-default)",
+                      color: "var(--text-primary)",
+                    }}
+                  >
                     {"10\n20"}
                   </pre>
                 </div>
@@ -473,28 +609,32 @@ const PythonEditorPageSecond = () => {
           </div>
         </section>
 
-        {/* Draggable Gutter Divider */}
+        {/* Draggable Gutter */}
         <div
           onMouseDown={() => {
             isDraggingRef.current = true;
             document.body.style.cursor = "col-resize";
             document.body.style.userSelect = "none";
           }}
-          className="w-1.5 bg-[#eaedff] hover:bg-[#4f46e5]/40 cursor-col-resize flex items-center justify-center transition-colors z-20 group shrink-0"
+          className="w-1.5 cursor-col-resize flex items-center justify-center transition-colors z-20 group shrink-0"
+          style={{ background: "var(--border-default)" }}
+          onMouseEnter={(e) => (e.currentTarget.style.background = "var(--color-primary)")}
+          onMouseLeave={(e) => (e.currentTarget.style.background = "var(--border-default)")}
         >
-          <div className="w-0.5 h-8 rounded-full bg-[#c7c4d8] group-hover:bg-[#4f46e5] transition-colors" />
+          <div
+            className="w-0.5 h-8 rounded-full"
+            style={{ background: "var(--border-strong)" }}
+          />
         </div>
 
-        {/* RIGHT PANEL: Dark Monaco Editor + Light Bottom Execution Deck */}
-        <section className="flex-1 flex flex-col h-full bg-[#0F172A] overflow-hidden min-w-[420px]">
-          {/* Editor Top Action Toolbar */}
-          <div className="h-11 px-4 bg-[#1E293B] flex items-center justify-between text-[#E2E8F0] border-b border-slate-800 shrink-0 select-none">
+        {/* RIGHT PANEL: Monaco Editor + Execution Deck */}
+        <section className="flex-1 flex flex-col h-full overflow-hidden min-w-[420px] bg-[#0F172A]">
+          {/* Editor Top Toolbar — stays dark for the editor chrome */}
+          <div className="h-11 px-4 bg-[#1E293B] flex items-center justify-between text-slate-200 border-b border-slate-800 shrink-0 select-none">
             <div className="flex items-center gap-2.5">
               <div className="flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#0F172A] text-white border border-slate-700/70">
                 <span className="w-2 h-2 rounded-full bg-sky-400" />
-                <span className="font-mono text-xs font-semibold">
-                  Python 3
-                </span>
+                <span className="font-mono text-xs font-semibold">Python 3</span>
               </div>
 
               <button
@@ -507,7 +647,7 @@ const PythonEditorPageSecond = () => {
               </button>
             </div>
 
-            {/* Run & Submit Controls */}
+            {/* Run & Submit */}
             <div className="flex items-center gap-2">
               <button
                 onClick={runCode}
@@ -515,15 +655,21 @@ const PythonEditorPageSecond = () => {
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400 font-medium text-xs border border-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer"
               >
                 <span>{isRunning ? "⏳" : "▶"}</span>
-                <span className="text-slate-100">
-                  {isRunning ? "Running..." : "Run Code"}
-                </span>
+                <span className="text-slate-100">{isRunning ? "Running..." : "Run Code"}</span>
               </button>
 
               <button
                 onClick={submitSolution}
                 disabled={isBusy || questionsLoading || !question}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#4f46e5] hover:bg-[#4338ca] text-white font-semibold text-xs disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded font-semibold text-xs text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all cursor-pointer shadow-xs"
+                style={{ background: "var(--color-primary)" }}
+                onMouseEnter={(e) => {
+                  if (!e.currentTarget.disabled)
+                    e.currentTarget.style.background = "var(--color-primary-hover)";
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.background = "var(--color-primary)";
+                }}
               >
                 <span>{isSubmitting ? "⏳" : "✓"}</span>
                 <span>{isSubmitting ? "Submitting..." : "Submit"}</span>
@@ -531,7 +677,7 @@ const PythonEditorPageSecond = () => {
             </div>
           </div>
 
-          {/* Monaco Code Editor Area */}
+          {/* Monaco Editor */}
           <div className="flex-1 relative bg-[#0B1120] overflow-hidden">
             <Editor
               height="100%"
@@ -555,7 +701,7 @@ const PythonEditorPageSecond = () => {
             />
           </div>
 
-          {/* Editor Micro-Status Sub-bar */}
+          {/* Editor Micro-Status Bar */}
           <div className="h-6 px-4 bg-[#0F172A] border-t border-slate-800/80 flex items-center justify-between text-slate-400 font-mono text-[11px] shrink-0 select-none">
             <div className="flex items-center gap-4">
               <span>Spaces: 4</span>
@@ -568,51 +714,115 @@ const PythonEditorPageSecond = () => {
             <span className="text-slate-500">CPython Runtime</span>
           </div>
 
-          {/* BOTTOM EXECUTION DECK: LIGHT THEME (3 Side-by-Side Columns) */}
-          <div className="h-[235px] w-full bg-[#eaedff] border-t border-[#c7c4d8] p-2.5 flex flex-row gap-2.5 overflow-hidden shrink-0">
-            {/* Column 1: Custom Input (Light Theme) */}
-            <div className="w-1/3 min-w-[180px] flex flex-col h-full bg-white rounded-lg border border-[#c7c4d8] overflow-hidden shadow-2xs">
-              <div className="px-3 py-1.5 bg-[#f2f3ff] border-b border-[#e2e7ff] flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#131b2e]">
+          {/* BOTTOM EXECUTION DECK */}
+          <div
+            className="h-[235px] w-full p-2.5 flex flex-row gap-2.5 overflow-hidden shrink-0"
+            style={{
+              background: "var(--bg-muted)",
+              borderTop: "1px solid var(--border-default)",
+            }}
+          >
+            {/* Column 1: Custom Input */}
+            <div
+              className="w-1/3 min-w-[180px] flex flex-col h-full rounded-lg overflow-hidden"
+              style={{
+                background: "var(--bg-surface)",
+                border: "1px solid var(--border-default)",
+                boxShadow: "var(--shadow-card)",
+              }}
+            >
+              <div
+                className="px-3 py-1.5 flex items-center justify-between"
+                style={{
+                  background: "var(--bg-muted)",
+                  borderBottom: "1px solid var(--border-default)",
+                }}
+              >
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wide">
                   Custom Input
                 </span>
-                <span className="px-1.5 py-0.5 rounded bg-[#eaedff] text-[#3525cd] font-mono text-[10px] font-medium">
+                <span
+                  className="px-1.5 py-0.5 rounded font-mono text-[10px] font-medium"
+                  style={{
+                    background: "var(--bg-hover)",
+                    color: "var(--color-primary)",
+                  }}
+                >
                   stdin
                 </span>
               </div>
-              <div className="flex-1 p-2 bg-[#faf8ff] flex flex-col">
+              <div
+                className="flex-1 p-2 flex flex-col"
+                style={{ background: "var(--bg-app)" }}
+              >
                 <textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Enter custom input..."
                   spellCheck="false"
-                  className="w-full flex-1 bg-white text-[#131b2e] font-mono text-xs p-2 rounded border border-[#c7c4d8] resize-none focus:outline-none focus:border-[#4f46e5] focus:ring-1 focus:ring-[#4f46e5]/30 placeholder:text-[#777587]"
+                  className="w-full flex-1 font-mono text-xs p-2 rounded resize-none focus:outline-none"
+                  style={{
+                    background: "var(--input-bg)",
+                    color: "var(--text-primary)",
+                    border: "1px solid var(--input-border)",
+                  }}
                 />
               </div>
             </div>
 
-            {/* Column 2: Output (Light Theme) */}
-            <div className="w-1/3 min-w-[180px] flex flex-col h-full bg-white rounded-lg border border-[#c7c4d8] overflow-hidden shadow-2xs">
-              <div className="px-3 py-1.5 bg-[#f2f3ff] border-b border-[#e2e7ff] flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#131b2e]">
+            {/* Column 2: Output */}
+            <div
+              className="w-1/3 min-w-[180px] flex flex-col h-full rounded-lg overflow-hidden"
+              style={{
+                background: "var(--bg-surface)",
+                border: "1px solid var(--border-default)",
+                boxShadow: "var(--shadow-card)",
+              }}
+            >
+              <div
+                className="px-3 py-1.5 flex items-center justify-between"
+                style={{
+                  background: "var(--bg-muted)",
+                  borderBottom: "1px solid var(--border-default)",
+                }}
+              >
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wide">
                   Output (stdout)
                 </span>
                 <span
-                  className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-medium border ${
-                    isRunning
-                      ? "bg-amber-50 text-amber-700 border-amber-200"
-                      : output
+                  className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-medium border ${isRunning
+                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                    : output
                       ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                      : "bg-[#eaedff] text-[#464555] border-[#c7c4d8]"
-                  }`}
+                      : ""
+                    }`}
+                  style={
+                    !isRunning && !output
+                      ? {
+                        background: "var(--bg-hover)",
+                        color: "var(--text-secondary)",
+                        border: "1px solid var(--border-default)",
+                      }
+                      : {}
+                  }
                 >
                   {isRunning ? "Running" : output ? "Ready" : "Idle"}
                 </span>
               </div>
-              <div className="flex-1 p-2 bg-[#faf8ff] overflow-y-auto">
-                <pre className="min-h-full w-full p-2.5 bg-white rounded border border-[#e2e7ff] font-mono text-xs text-[#131b2e] whitespace-pre-wrap break-words">
+              <div
+                className="flex-1 p-2 overflow-y-auto"
+                style={{ background: "var(--bg-app)" }}
+              >
+                <pre
+                  className="min-h-full w-full p-2.5 rounded font-mono text-xs whitespace-pre-wrap break-words"
+                  style={{
+                    background: "var(--bg-surface)",
+                    border: "1px solid var(--border-default)",
+                    color: "var(--text-primary)",
+                  }}
+                >
                   {output || (
-                    <span className="text-[#777587]">
+                    <span style={{ color: "var(--text-muted)" }}>
                       Click "Run Code" to see output...
                     </span>
                   )}
@@ -620,18 +830,39 @@ const PythonEditorPageSecond = () => {
               </div>
             </div>
 
-            {/* Column 3: Submission Verdict & Test Suites (Light Theme) */}
-            <div className="w-1/3 min-w-[200px] flex flex-col h-full bg-white rounded-lg border border-[#c7c4d8] overflow-hidden shadow-2xs">
-              <div className="px-3 py-1.5 bg-[#f2f3ff] border-b border-[#e2e7ff] flex items-center justify-between">
-                <span className="font-mono text-[11px] font-semibold uppercase tracking-wide text-[#131b2e]">
+            {/* Column 3: Test Suites / Verdict */}
+            <div
+              className="w-1/3 min-w-[200px] flex flex-col h-full rounded-lg overflow-hidden"
+              style={{
+                background: "var(--bg-surface)",
+                border: "1px solid var(--border-default)",
+                boxShadow: "var(--shadow-card)",
+              }}
+            >
+              <div
+                className="px-3 py-1.5 flex items-center justify-between"
+                style={{
+                  background: "var(--bg-muted)",
+                  borderBottom: "1px solid var(--border-default)",
+                }}
+              >
+                <span className="font-mono text-[11px] font-semibold uppercase tracking-wide">
                   Test Suites
                 </span>
                 {submissionResult && (
                   <span
-                    className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold border ${
-                      lightVerdictStyles[submissionResult.verdict] ||
-                      "bg-[#eaedff] text-[#3525cd] border-[#c7c4d8]"
-                    }`}
+                    className={`px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold border ${verdictStyles[submissionResult.verdict] ||
+                      ""
+                      }`}
+                    style={
+                      !verdictStyles[submissionResult.verdict]
+                        ? {
+                          background: "var(--bg-hover)",
+                          color: "var(--color-primary)",
+                          border: "1px solid var(--border-default)",
+                        }
+                        : {}
+                    }
                   >
                     {submissionResult.passedTestCases ?? 0} /{" "}
                     {submissionResult.totalTestCases ?? 0} Passed
@@ -639,30 +870,38 @@ const PythonEditorPageSecond = () => {
                 )}
               </div>
 
-              <div className="flex-1 p-2.5 bg-[#faf8ff] overflow-y-auto flex flex-col justify-center">
+              <div
+                className="flex-1 p-2.5 overflow-y-auto flex flex-col justify-center"
+                style={{ background: "var(--bg-app)" }}
+              >
                 {isSubmitting ? (
-                  <div className="text-center font-mono text-xs text-[#4f46e5] animate-pulse">
+                  <div
+                    className="text-center font-mono text-xs animate-pulse"
+                    style={{ color: "var(--color-primary)" }}
+                  >
                     Evaluating hidden test cases...
                   </div>
                 ) : submissionError ? (
                   <div className="p-2.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 space-y-1">
-                    <div className="font-semibold text-xs">
-                      Submission Failed
-                    </div>
-                    <p className="text-[11px] leading-snug">
-                      {submissionError}
-                    </p>
+                    <div className="font-semibold text-xs">Submission Failed</div>
+                    <p className="text-[11px] leading-snug">{submissionError}</p>
                   </div>
                 ) : submissionResult ? (
                   <div
-                    className={`p-3 rounded-lg border space-y-1.5 ${
-                      lightVerdictStyles[submissionResult.verdict] ||
-                      "border-[#c7c4d8] bg-white text-[#131b2e]"
-                    }`}
+                    className={`p-3 rounded-lg border space-y-1.5 ${verdictStyles[submissionResult.verdict] || ""
+                      }`}
+                    style={
+                      !verdictStyles[submissionResult.verdict]
+                        ? {
+                          background: "var(--bg-surface)",
+                          border: "1px solid var(--border-default)",
+                          color: "var(--text-primary)",
+                        }
+                        : {}
+                    }
                   >
                     <div className="text-sm font-bold">
-                      {verdictLabels[submissionResult.verdict] ||
-                        submissionResult.verdict}
+                      {verdictLabels[submissionResult.verdict] || submissionResult.verdict}
                     </div>
                     <div className="text-xs font-mono">
                       Passed:{" "}
@@ -673,11 +912,17 @@ const PythonEditorPageSecond = () => {
                     </div>
                   </div>
                 ) : (
-                  <div className="p-3 rounded-lg bg-white border border-[#e2e7ff] text-center space-y-1">
-                    <p className="text-xs font-medium text-[#464555]">
+                  <div
+                    className="p-3 rounded-lg text-center space-y-1"
+                    style={{
+                      background: "var(--bg-surface)",
+                      border: "1px solid var(--border-default)",
+                    }}
+                  >
+                    <p className="text-xs font-medium" style={{ color: "var(--text-secondary)" }}>
                       No submission yet
                     </p>
-                    <p className="text-[11px] text-[#777587]">
+                    <p className="text-[11px]" style={{ color: "var(--text-muted)" }}>
                       Click <strong>Submit</strong> to run hidden test cases.
                     </p>
                   </div>
