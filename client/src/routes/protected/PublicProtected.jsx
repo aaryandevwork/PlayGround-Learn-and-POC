@@ -2,7 +2,7 @@ import { Navigate, Outlet } from "react-router";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 const PublicProtected = () => {
-  const { isAuthenticated, initializing } = useAuth();
+  const { isAuthenticated, initializing, user } = useAuth();
 
   if (initializing) {
     return (
@@ -15,8 +15,11 @@ const PublicProtected = () => {
     );
   }
 
-  if (isAuthenticated) {
-    return <Navigate to="/student/" replace />;
+   if (isAuthenticated) {
+    const redirectPath =
+      user?.role === "admin" ? "/admin/" : "/student/";
+
+    return <Navigate to={redirectPath} replace />;
   }
 
   return <Outlet />;

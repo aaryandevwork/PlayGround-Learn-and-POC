@@ -52,7 +52,9 @@ const LoginPage = () => {
 
     if (loginUser.fulfilled.match(resultAction)) {
       const userRole = resultAction.payload?.user?.role;
-      if (userRole === "admin" && !location.state?.from) {
+
+
+      if (userRole === "admin") {
         navigate("/admin/dashboard", { replace: true });
       } else {
         navigate("/student/", { replace: true });
@@ -73,16 +75,16 @@ const LoginPage = () => {
           <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* LEFT: Login Form */}
             <div className="lg:col-span-6 xl:col-span-5 flex flex-col justify-center max-w-lg mx-auto lg:mx-0 w-full py-4">
-
               {/* Student / Admin toggle */}
               <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-indigo-100 bg-indigo-50 p-1">
                 <button
                   type="button"
                   onClick={() => setAccountType("student")}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${accountType === "student"
-                    ? "bg-white text-indigo-700 shadow-sm"
-                    : "text-slate-500 hover:text-indigo-700"
-                    }`}
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
+                    accountType === "student"
+                      ? "bg-white text-indigo-700 shadow-sm"
+                      : "text-slate-500 hover:text-indigo-700"
+                  }`}
                 >
                   <GraduationCap size={17} />
                   Student
@@ -91,10 +93,11 @@ const LoginPage = () => {
                 <button
                   type="button"
                   onClick={() => setAccountType("admin")}
-                  className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${accountType === "admin"
-                    ? "bg-white text-indigo-700 shadow-sm"
-                    : "text-slate-500 hover:text-indigo-700"
-                    }`}
+                  className={`flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-all ${
+                    accountType === "admin"
+                      ? "bg-white text-indigo-700 shadow-sm"
+                      : "text-slate-500 hover:text-indigo-700"
+                  }`}
                 >
                   <ShieldCheck size={17} />
                   Admin
@@ -166,7 +169,10 @@ const LoginPage = () => {
                   role="alert"
                   className="mb-5 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700 animate-fadeIn"
                 >
-                  <AlertCircle size={18} className="shrink-0 mt-0.5 text-red-600" />
+                  <AlertCircle
+                    size={18}
+                    className="shrink-0 mt-0.5 text-red-600"
+                  />
                   <div className="flex-1">
                     <p className="font-medium">{error}</p>
                   </div>
@@ -174,7 +180,11 @@ const LoginPage = () => {
               )}
 
               {/* Login Form with react-hook-form */}
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-5" noValidate>
+              <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="space-y-5"
+                noValidate
+              >
                 {/* Email */}
                 <div>
                   <label
@@ -191,10 +201,11 @@ const LoginPage = () => {
                       autoComplete="email"
                       disabled={isFormLoading}
                       placeholder="alex@university.edu or dev@codelab.com"
-                      className={`w-full px-4 py-3 pr-11 bg-white rounded shadow-sm text-sm placeholder:text-[#c7c4d8] transition-all focus:outline-none focus:ring-2 ${errors.email
-                        ? "border border-red-500 focus:ring-red-400"
-                        : "border border-transparent focus:ring-[#3525cd]"
-                        }`}
+                      className={`w-full px-4 py-3 pr-11 bg-white rounded shadow-sm text-sm placeholder:text-[#c7c4d8] transition-all focus:outline-none focus:ring-2 ${
+                        errors.email
+                          ? "border border-red-500 focus:ring-red-400"
+                          : "border border-transparent focus:ring-[#3525cd]"
+                      }`}
                       {...register("email", {
                         required: "Email address is required",
                         pattern: {
@@ -243,10 +254,11 @@ const LoginPage = () => {
                       autoComplete="current-password"
                       disabled={isFormLoading}
                       placeholder="••••••••••••"
-                      className={`w-full px-4 py-3 pr-12 bg-white rounded shadow-sm text-sm transition-all focus:outline-none focus:ring-2 ${errors.password
-                        ? "border border-red-500 focus:ring-red-400"
-                        : "border border-transparent focus:ring-[#3525cd]"
-                        }`}
+                      className={`w-full px-4 py-3 pr-12 bg-white rounded shadow-sm text-sm transition-all focus:outline-none focus:ring-2 ${
+                        errors.password
+                          ? "border border-red-500 focus:ring-red-400"
+                          : "border border-transparent focus:ring-[#3525cd]"
+                      }`}
                       {...register("password", {
                         required: "Password is required",
                         minLength: {

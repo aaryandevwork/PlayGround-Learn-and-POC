@@ -17,6 +17,7 @@ import SubmissionsPage from "../features/submissions/ui/pages/SubmissionsPage";
 import RegisterPage from "../features/auth/ui/pages/RegisterPage";
 import HeroPage from "../shared/ui/pages/HeroPage";
 import PythonEditorPageSecond from "../features/python/ui/pages/PythonEditorPageSecond";
+import AdminDashboardPage from "../features/admin/dashboard/ui/AdminDashboardPage";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -97,12 +98,8 @@ const AppRoutes = () => {
           element: <AdminLayout />,
           children: [
             {
-              path: "",
-              element: <DashboardPage />,
-            },
-            {
               path: "dashboard",
-              element: <DashboardPage />,
+              element: <AdminDashboardPage />,
             },
           ],
         },
