@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { axiosInstance } from "../../../../config/axiosInstance";
 import { useNavigate } from "react-router";
+import NavBar from "../../../../shared/ui/components/NavBar";
 
 const filters = [
   { label: "All Questions", value: "" },
@@ -45,10 +46,13 @@ const QuestionsPage = () => {
   }, [type]);
 
   return (
-    <main className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900 sm:px-6 lg:px-8">
+    <main className="min-h-screen bg-slate-50 px-4 py-4 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
         {/* Header */}
-        <header className="flex items-center justify-between gap-4 rounded-3xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50 p-6 shadow-sm sm:p-9">
+
+        <NavBar />
+        <header className="flex items-center justify-between gap-4 mt-3 rounded-3xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50 p-6 shadow-sm sm:p-9">
+
           <div>
             <span className="text-xs font-extrabold tracking-[0.2em] text-indigo-600">
               LEARN BY DOING

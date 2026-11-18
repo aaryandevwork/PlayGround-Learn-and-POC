@@ -80,11 +80,11 @@ export default function DashboardSidebar() {
         <div className="h-16 px-6 flex items-center justify-between border-b border-[#eaedff]/60">
           <Link to="/student/dashboard" className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-[#3525cd] flex items-center justify-center text-white font-bold text-sm shadow-sm">
-              CL
+              PG
             </div>
             <div className="flex flex-col">
               <span className="font-bold text-[#131b2e] tracking-tight leading-none text-base">
-                CodeLab
+                PlayGround
               </span>
               <span className="text-[11px] text-[#464555] font-mono mt-0.5">
                 v2.4 • Python &amp; SQL

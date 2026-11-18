@@ -233,6 +233,42 @@ const SQLQuestionEditor = () => {
             <p className="text-xs text-slate-500">SQL Practice Environment</p>
           </div>
 
+          <nav className="hidden md:flex items-center gap-7">
+        
+            <button
+              onClick={() => navigate("/student/")}
+              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
+                
+            >
+              Features
+            </button>
+            <button
+              onClick={() => navigate("/student/questions")}
+              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
+            >
+              Problems
+            </button>
+            <button
+              onClick={() => navigate("/student/python")}
+              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
+            >
+              Python-IDE
+            </button>
+            <button
+              onClick={() => navigate("/student/sql/question")}
+              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
+            >
+              SQL-IDE
+            </button>
+            <button
+              onClick={() => navigate("/student/dashboard")}
+              className="text-sm font-medium cursor-pointer transition-colors bg-transparent border-none 'text-slate-600 hover:text-[#4338ca]"
+      
+            >
+              dashboard
+            </button>
+          </nav>
+
           <button
             onClick={() => {
               if (questionId) {

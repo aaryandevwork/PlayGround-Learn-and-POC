@@ -16,7 +16,7 @@ const PublicProtected = () => {
   }
 
   if (isAuthenticated) {
-    return <Navigate to="/student/questions" replace />;
+    return <Navigate to="/student/" replace />;
   }
 
   return <Outlet />;

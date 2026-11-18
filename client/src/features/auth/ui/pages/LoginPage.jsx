@@ -55,7 +55,7 @@ const LoginPage = () => {
       if (userRole === "admin" && !location.state?.from) {
         navigate("/admin/dashboard", { replace: true });
       } else {
-        navigate(from, { replace: true });
+        navigate("/student/", { replace: true });
       }
     }
   };

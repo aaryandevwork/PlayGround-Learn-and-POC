@@ -16,6 +16,7 @@ import SQLQuestionEditor from "../features/sql/ui/pages/SQLQuestionEditor";
 import SubmissionsPage from "../features/submissions/ui/pages/SubmissionsPage";
 import RegisterPage from "../features/auth/ui/pages/RegisterPage";
 import HeroPage from "../shared/ui/pages/HeroPage";
+import PythonEditorPageSecond from "../features/python/ui/pages/PythonEditorPageSecond";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -69,7 +70,7 @@ const AppRoutes = () => {
             },
             {
               path: "python",
-              element: <PythonEditorPage />,
+              element: <PythonEditorPageSecond />,
             },
             {
               path: "sql",
