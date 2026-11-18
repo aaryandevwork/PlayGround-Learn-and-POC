@@ -1,5 +1,5 @@
 import express from 'express';
-import { createQuestions, getQuestionById, getQuestions, updateQuestionPublishStatus } from '../controllers/question.controller.js';
+import { createQuestions, getAdminQuestionById, getQuestionById, getQuestions, updateQuestionPublishStatus } from '../controllers/question.controller.js';
 import { authenticate, authorizeAdmin } from "../middlewares/auth.middleware.js"
 import { createQuestionValidator } from '../validators/question.validator.js';
 
@@ -17,5 +17,7 @@ router.patch("/:id/publish-status",authenticate, authorizeAdmin, updateQuestionP
 
 //get single published question
 router.get("/:id",authenticate,getQuestionById);
+
+router.get("/admin/:id", authenticate, authorizeAdmin, getAdminQuestionById)
 
 export default router;  

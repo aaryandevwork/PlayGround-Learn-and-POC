@@ -20,7 +20,10 @@ export const createQuestions = async (req, res) => {
       });
     }
 
-    const question = await Question.create(data);
+    const question = await Question.create({
+      ...data,
+      createdBy: req.user.userId,
+    });
 
     return res.status(201).json({
       success: true,
@@ -31,7 +34,9 @@ export const createQuestions = async (req, res) => {
         type: question.type,
         difficulty: question.difficulty,
         description: question.description,
+        points: question.points,
         isPublished: question.isPublished,
+        createdBy: question.createdBy,
         createdAt: question.createdAt,
       },
     });
@@ -72,13 +77,29 @@ export const createQuestions = async (req, res) => {
 //   }
 // };
 
-
 export const getQuestions = async (req, res) => {
   try {
     const { type, difficulty, page = 1, limit = 10 } = req.query;
 
     const pageNumber = Math.max(1, Number(page) || 1);
     const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
+
+    const validTypes = ["python", "sql"];
+    const validDifficulties = ["easy", "medium", "hard"];
+
+    if (type && !validTypes.includes(type)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid question type",
+      });
+    }
+
+    if (difficulty && !validDifficulties.includes(difficulty)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid difficulty",
+      });
+    }
 
     const filter = {};
 
@@ -124,7 +145,6 @@ export const getQuestions = async (req, res) => {
   }
 };
 
-
 export const updateQuestionPublishStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -140,7 +160,7 @@ export const updateQuestionPublishStatus = async (req, res) => {
     const question = await Question.findByIdAndUpdate(
       id,
       { isPublished },
-      { new: true, runValidators: true }
+      { new: true, runValidators: true },
     ).select("_id title type difficulty isPublished");
 
     if (!question) {
@@ -174,7 +194,6 @@ export const updateQuestionPublishStatus = async (req, res) => {
   }
 };
 
-
 export const getQuestionById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -187,7 +206,7 @@ export const getQuestionById = async (req, res) => {
     }
 
     const question = await Question.findById(id).select(
-      "-testCases -sqlTestCases"
+      "-testCases -sqlTestCases",
     );
 
     if (!question) {
@@ -214,6 +233,40 @@ export const getQuestionById = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Internal server error",
+    });
+  }
+};
+
+export const getAdminQuestionById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid question ID",
+      });
+    }
+
+    const question = await Question.findById(id);
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        message: "Question not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: question,
+    });
+  } catch (error) {
+    console.error("Get admin question error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch question",
     });
   }
 };
