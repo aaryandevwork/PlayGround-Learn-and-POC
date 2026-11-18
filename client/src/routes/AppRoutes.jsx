@@ -15,6 +15,7 @@ import SqlEditorPage from "../features/sql/ui/pages/SqlEditorPage";
 import SQLQuestionEditor from "../features/sql/ui/pages/SQLQuestionEditor";
 import SubmissionsPage from "../features/submissions/ui/pages/SubmissionsPage";
 import RegisterPage from "../features/auth/ui/pages/RegisterPage";
+import HeroPage from "../shared/ui/pages/HeroPage";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -109,6 +110,10 @@ const AppRoutes = () => {
     {
       path: "*",
       element: <Navigate to="/" replace />,
+    },
+    {
+      path: "/HeroPage",
+      element: <HeroPage />,
     },
   ]);
 
