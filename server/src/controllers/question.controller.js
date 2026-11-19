@@ -270,3 +270,199 @@ export const getAdminQuestionById = async (req, res) => {
     });
   }
 };
+
+
+export const updateQuestion = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    // 1. Allowed fields
+    const allowedFields = [
+      "title",
+      "type",
+      "difficulty",
+      "description",
+      "examples",
+      "constraints",
+      "starterCode",
+      "testCases",
+      "sqlTestCases",
+      "sampleSetupSql",
+      "points",
+      "isPublished",
+    ];
+
+    // 2. Reject unknown fields
+    const invalidFields = Object.keys(req.body).filter(
+      (field) => !allowedFields.includes(field),
+    );
+
+    if (invalidFields.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid fields provided",
+        fields: invalidFields,
+      });
+    }
+
+    // 3. Reject empty update
+    if (Object.keys(req.body).length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "At least one field is required to update",
+      });
+    }
+
+    // 4. Find existing question
+    const question = await Question.findById(id);
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        message: "Question not found",
+      });
+    }
+
+    // 5. Check duplicate title + type
+    const newTitle = req.body.title ?? question.title;
+    const newType = req.body.type ?? question.type;
+
+    const duplicateQuestion = await Question.findOne({
+      _id: { $ne: question._id },
+      title: newTitle,
+      type: newType,
+    });
+
+    if (duplicateQuestion) {
+      return res.status(409).json({
+        success: false,
+        message: "Question with this title and type already exists",
+      });
+    }
+
+    // 6. Update only allowed fields
+    for (const field of allowedFields) {
+      if (req.body[field] !== undefined) {
+        question.set(field, req.body[field]);
+      }
+    }
+
+    // 7. Validate final question structure
+    if (question.type === "python") {
+      if (!question.testCases || question.testCases.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Python questions must have at least one test case",
+        });
+      }
+
+      if (
+        question.sqlTestCases?.length > 0 ||
+        question.sampleSetupSql?.trim()
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Python questions cannot contain SQL-specific fields",
+        });
+      }
+    }
+
+    if (question.type === "sql") {
+      if (!question.sampleSetupSql?.trim()) {
+        return res.status(400).json({
+          success: false,
+          message: "SQL questions must have sample setup SQL",
+        });
+      }
+
+      if (!question.sqlTestCases || question.sqlTestCases.length === 0) {
+        return res.status(400).json({
+          success: false,
+          message: "SQL questions must have at least one SQL test case",
+        });
+      }
+
+      if (question.testCases?.length > 0) {
+        return res.status(400).json({
+          success: false,
+          message: "SQL questions cannot contain Python test cases",
+        });
+      }
+    }
+
+    // 8. Run Mongoose schema validation
+    await question.validate();
+
+    // 9. Save updated question
+    await question.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Question updated successfully",
+      data: question,
+    });
+  } catch (error) {
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: "Question validation failed",
+        errors: Object.values(error.errors).map(
+          (item) => item.message,
+        ),
+      });
+    }
+
+    if (error.name === "CastError") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid question ID",
+      });
+    }
+
+    console.error("Update question error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update question",
+    });
+  }
+};
+
+
+export const deleteQuestion = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid question ID",
+      });
+    }
+
+    const question = await Question.findByIdAndDelete(id);
+
+    if (!question) {
+      return res.status(404).json({
+        success: false,
+        message: "Question not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Question deleted successfully",
+      data: {
+        _id: question._id,
+        title: question.title,
+      },
+    });
+  } catch (error) {
+    console.error("Delete question error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete question",
+    });
+  }
+};

@@ -1,7 +1,7 @@
 import express from 'express';
-import { createQuestions, getAdminQuestionById, getQuestionById, getQuestions, updateQuestionPublishStatus } from '../controllers/question.controller.js';
+import { createQuestions, deleteQuestion, getAdminQuestionById, getQuestionById, getQuestions, updateQuestion, updateQuestionPublishStatus } from '../controllers/question.controller.js';
 import { authenticate, authorizeAdmin } from "../middlewares/auth.middleware.js"
-import { createQuestionValidator } from '../validators/question.validator.js';
+import { createQuestionValidator, updateQuestionValidator } from '../validators/question.validator.js';
 
 const router = express.Router();
 
@@ -18,6 +18,14 @@ router.patch("/:id/publish-status",authenticate, authorizeAdmin, updateQuestionP
 //get single published question
 router.get("/:id",authenticate,getQuestionById);
 
+//get question to admin by id (give all data,  also user prevented data) 
 router.get("/admin/:id", authenticate, authorizeAdmin, getAdminQuestionById)
+
+//update
+router.patch("/:id", authenticate, authorizeAdmin, updateQuestionValidator , updateQuestion)
+
+//delete
+router.delete("/:id", authenticate, authorizeAdmin, deleteQuestion)
+
 
 export default router;  
