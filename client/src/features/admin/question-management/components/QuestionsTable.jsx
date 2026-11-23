@@ -1,0 +1,70 @@
+const QuestionsTable = ({ questions = [] }) => {
+  if (questions.length === 0) {
+    return (
+      <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-8 text-center">
+        <p className="text-[var(--text-secondary)]">
+          No questions found.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)]">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b border-[var(--border-default)] bg-[var(--bg-muted)]">
+          <tr>
+            <th className="px-5 py-4 font-semibold">Title</th>
+            <th className="px-5 py-4 font-semibold">Type</th>
+            <th className="px-5 py-4 font-semibold">Difficulty</th>
+            <th className="px-5 py-4 font-semibold">Points</th>
+            <th className="px-5 py-4 font-semibold">Status</th>
+          </tr>
+        </thead>
+
+        <tbody className="divide-y divide-[var(--border-default)]">
+          {questions.map((question) => (
+            <tr
+              key={question._id}
+              className="hover:bg-[var(--bg-hover)]"
+            >
+              <td className="px-5 py-4 font-medium">
+                {question.title}
+              </td>
+
+              <td className="px-5 py-4">
+                <span className="capitalize">
+                  {question.type}
+                </span>
+              </td>
+
+              <td className="px-5 py-4">
+                <span className="capitalize">
+                  {question.difficulty}
+                </span>
+              </td>
+
+              <td className="px-5 py-4">
+                {question.points}
+              </td>
+
+              <td className="px-5 py-4">
+                <span
+                  className={
+                    question.isPublished
+                      ? "text-green-600"
+                      : "text-[var(--text-secondary)]"
+                  }
+                >
+                  {question.isPublished ? "Published" : "Draft"}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+};
+
+export default QuestionsTable;

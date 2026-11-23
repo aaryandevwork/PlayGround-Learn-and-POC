@@ -18,6 +18,8 @@ import RegisterPage from "../features/auth/ui/pages/RegisterPage";
 import HeroPage from "../shared/ui/pages/HeroPage";
 import PythonEditorPageSecond from "../features/python/ui/pages/PythonEditorPageSecond";
 import AdminDashboardPage from "../features/admin/dashboard/ui/AdminDashboardPage";
+import AdminQuestionsPage from "../features/admin/question-management/pages/AdminQuestionsPage";
+import CreateQuestionPage from "../features/admin/question-management/pages/CreateQuestionPage";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -100,6 +102,14 @@ const AppRoutes = () => {
             {
               path: "dashboard",
               element: <AdminDashboardPage />,
+            },
+            {
+              path: "questions",
+              element: <AdminQuestionsPage />,
+            },
+            {
+              path: "questions/new",
+              element: <CreateQuestionPage />,
             },
           ],
         },
