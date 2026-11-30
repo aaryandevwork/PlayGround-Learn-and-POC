@@ -79,7 +79,14 @@ export const createQuestions = async (req, res) => {
 
 export const getQuestions = async (req, res) => {
   try {
-    const { type, difficulty, page = 1, limit = 10 } = req.query;
+    const {
+      type,
+      difficulty,
+      search,
+      status,
+      page = 1,
+      limit = 10,
+    } = req.query;
 
     const pageNumber = Math.max(1, Number(page) || 1);
     const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
@@ -101,20 +108,41 @@ export const getQuestions = async (req, res) => {
       });
     }
 
+    if (status && !["published", "draft"].includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid question status",
+      });
+    }
+
     const filter = {};
 
     // Students can see only published questions.
-    // Admins can see both published and unpublished questions.
     if (req.user.role !== "admin") {
       filter.isPublished = true;
     }
 
+    // Type filter
     if (type) {
       filter.type = type;
     }
 
+    // Difficulty filter
     if (difficulty) {
       filter.difficulty = difficulty;
+    }
+
+    // Search by question title
+    if (search?.trim()) {
+      filter.title = {
+        $regex: search.trim(),
+        $options: "i",
+      };
+    }
+
+    // Status filter (admin only)
+    if (req.user.role === "admin" && status) {
+      filter.isPublished = status === "published";
     }
 
     const [questions, totalQuestions] = await Promise.all([
@@ -271,7 +299,6 @@ export const getAdminQuestionById = async (req, res) => {
   }
 };
 
-
 export const updateQuestion = async (req, res) => {
   try {
     const { id } = req.params;
@@ -406,9 +433,7 @@ export const updateQuestion = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: "Question validation failed",
-        errors: Object.values(error.errors).map(
-          (item) => item.message,
-        ),
+        errors: Object.values(error.errors).map((item) => item.message),
       });
     }
 
@@ -427,7 +452,6 @@ export const updateQuestion = async (req, res) => {
     });
   }
 };
-
 
 export const deleteQuestion = async (req, res) => {
   try {

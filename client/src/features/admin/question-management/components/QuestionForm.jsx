@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-const QuestionForm = ({ onSubmit, loading = false }) => {
+const QuestionForm = ({ onSubmit, initialData = null, loading = false }) => {
   const [formData, setFormData] = useState({
     title: "",
     type: "python",
@@ -34,6 +34,58 @@ const QuestionForm = ({ onSubmit, loading = false }) => {
   const [sampleSetupSql, setSampleSetupSql] = useState("");
 
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!initialData) return;
+
+    setFormData({
+      title: initialData.title || "",
+      type: initialData.type || "python",
+      difficulty: initialData.difficulty || "easy",
+      description: initialData.description || "",
+      points: initialData.points ?? 10,
+      starterCode: initialData.starterCode || "",
+    });
+
+    setExamples(
+      initialData.examples?.length
+        ? initialData.examples.map((example) => ({
+            input: example.input || "",
+            output: example.output || "",
+            explanation: example.explanation || "",
+          }))
+        : [{ input: "", output: "", explanation: "" }],
+    );
+
+    setTestCases(
+      initialData.testCases?.length
+        ? initialData.testCases.map((testCase) => ({
+            input: testCase.input || "",
+            expectedOutput: testCase.expectedOutput || "",
+          }))
+        : [{ input: "", expectedOutput: "" }],
+    );
+
+    setSqlTestCases(
+      initialData.sqlTestCases?.length
+        ? initialData.sqlTestCases.map((testCase) => ({
+            setupSql: testCase.setupSql || "",
+            expectedColumns: (testCase.expectedColumns || []).join(", "),
+            expectedRows: JSON.stringify(testCase.expectedRows ?? [], null, 2),
+            orderMatters: testCase.orderMatters ?? false,
+          }))
+        : [
+            {
+              setupSql: "",
+              expectedColumns: "",
+              expectedRows: "[]",
+              orderMatters: false,
+            },
+          ],
+    );
+
+    setSampleSetupSql(initialData.sampleSetupSql || "");
+  }, [initialData]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -393,26 +445,24 @@ const QuestionForm = ({ onSubmit, loading = false }) => {
       {/* SQL Fields */}
       {formData.type === "sql" && (
         <div className="space-y-4">
-            <div>
-              <label className="mb-2 block text-sm font-medium">
-                Sample Setup SQL
-              </label>
+          <div>
+            <label className="mb-2 block text-sm font-medium">
+              Sample Setup SQL
+            </label>
 
-              <textarea
-                value={sampleSetupSql}
-                onChange={(e) => setSampleSetupSql(e.target.value)}
-                rows={8}
-                placeholder="CREATE TABLE employees (...); INSERT INTO employees ..."
-                className={`${inputClass} font-mono text-sm`}
-              />
+            <textarea
+              value={sampleSetupSql}
+              onChange={(e) => setSampleSetupSql(e.target.value)}
+              rows={8}
+              placeholder="CREATE TABLE employees (...); INSERT INTO employees ..."
+              className={`${inputClass} font-mono text-sm`}
+            />
 
-              <p className="mt-2 text-xs text-[var(--text-muted)]">
-                Students can use this sample database to understand the
-                question.
-              </p>
-            </div>
+            <p className="mt-2 text-xs text-[var(--text-muted)]">
+              Students can use this sample database to understand the question.
+            </p>
+          </div>
           <div className="flex items-center justify-between">
-
             <h3 className="font-semibold">SQL Test Cases</h3>
             <button
               type="button"
@@ -519,7 +569,11 @@ const QuestionForm = ({ onSubmit, loading = false }) => {
         disabled={loading}
         className="rounded-lg bg-[var(--color-primary)] px-6 py-3 font-medium text-white disabled:opacity-50"
       >
-        {loading ? "Saving..." : "Save Question"}
+        {loading
+          ? "Saving..."
+          : initialData
+            ? "Update Question"
+            : "Save Question"}
       </button>
     </form>
   );
