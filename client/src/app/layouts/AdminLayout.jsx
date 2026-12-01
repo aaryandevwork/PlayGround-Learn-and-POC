@@ -1,14 +1,13 @@
 
-import { Outlet, useLocation } from "react-router";
+import { Outlet } from "react-router";
 import AdminSidebar from "../../features/admin/components/AdminSidebar";
 import AdminNavbar from "../../features/admin/components/AdminNavbar";
 
 
 const AdminLayout = () => {
-  const location = useLocation();
 
   return (
-    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
+    <div className="min-h-screen bg-(--bg-app) text-(--text-primary)">
 
       <AdminSidebar />
 
