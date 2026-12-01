@@ -22,6 +22,8 @@ import AdminQuestionsPage from "../features/admin/question-management/pages/Admi
 import CreateQuestionPage from "../features/admin/question-management/pages/CreateQuestionPage";
 import EditQuestionPage from "../features/admin/question-management/pages/EditQuestionPage";
 import AdminUsersPage from "../features/admin/users/pages/AdminUsersPage";
+import AdminSubmissionsPage from "../features/admin/submissions/pages/AdminSubmissionsPage";
+import AdminSubmissionDetailPage from "../features/admin/submissions/pages/AdminSubmissionDetailPage";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -120,6 +122,14 @@ const AppRoutes = () => {
             {
               path: "users",
               element: <AdminUsersPage />,
+            },
+            {
+              path: "submissions",
+              element: <AdminSubmissionsPage />,
+            },
+            {
+              path: "submissions/:id",
+              element: <AdminSubmissionDetailPage />,
             },
           ],
         },
