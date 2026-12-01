@@ -21,6 +21,7 @@ import AdminDashboardPage from "../features/admin/dashboard/ui/AdminDashboardPag
 import AdminQuestionsPage from "../features/admin/question-management/pages/AdminQuestionsPage";
 import CreateQuestionPage from "../features/admin/question-management/pages/CreateQuestionPage";
 import EditQuestionPage from "../features/admin/question-management/pages/EditQuestionPage";
+import AdminUsersPage from "../features/admin/users/pages/AdminUsersPage";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -101,7 +102,7 @@ const AppRoutes = () => {
           element: <AdminLayout />,
           children: [
             {
-              path: "dashboard",
+              path: "",
               element: <AdminDashboardPage />,
             },
             {
@@ -115,6 +116,10 @@ const AppRoutes = () => {
             {
               path: "questions/:id/edit",
               element: <EditQuestionPage />,
+            },
+            {
+              path: "users",
+              element: <AdminUsersPage />,
             },
           ],
         },
