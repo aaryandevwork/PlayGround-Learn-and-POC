@@ -1,12 +1,17 @@
 
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
+import { useDispatch } from "react-redux";
 import {
   LayoutDashboard,
   BookOpen,
   Users,
   ClipboardList,
   Code2,
+  LogOut,
 } from "lucide-react";
+
+// Adjust this import path according to your auth folder structure
+import { logoutUser } from "../../auth/state/authSlice";
 
 const navigationItems = [
   {
@@ -32,6 +37,19 @@ const navigationItems = [
 ];
 
 const AdminSidebar = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await dispatch(logoutUser()).unwrap();
+    } catch (error) {
+      console.error("Logout failed:", error);
+    } finally {
+      navigate("/login", { replace: true });
+    }
+  };
+
   return (
     <aside className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[var(--border-default)] bg-[var(--bg-surface)]">
 
@@ -45,7 +63,6 @@ const AdminSidebar = () => {
           <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
             PlayGround
           </h1>
-
           <p className="text-xs text-[var(--text-muted)]">
             Admin Panel
           </p>
@@ -54,7 +71,6 @@ const AdminSidebar = () => {
 
       {/* Navigation */}
       <nav className="flex-1 space-y-2 px-4 py-6">
-
         <p className="mb-4 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)]">
           Main Menu
         </p>
@@ -95,8 +111,10 @@ const AdminSidebar = () => {
         })}
       </nav>
 
-      {/* Footer */}
-      <div className="border-t border-[var(--border-default)] p-4">
+      {/* Footer & Logout */}
+      <div className="border-t border-[var(--border-default)] p-4 space-y-3">
+
+        {/* Admin Footer Card */}
         <div className="rounded-xl bg-[var(--bg-muted)] p-3">
           <p className="text-xs font-semibold text-[var(--text-primary)]">
             PlayGround Admin
@@ -106,8 +124,20 @@ const AdminSidebar = () => {
             Management Dashboard
           </p>
         </div>
-      </div>
 
+        {/* Logout Button */}
+        <button
+          onClick={handleLogout}
+          className="group flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium text-[var(--color-danger)] transition-colors hover:bg-[var(--bg-hover)]"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--bg-muted)] transition-colors group-hover:bg-[var(--color-danger)] group-hover:text-white">
+            <LogOut size={18} />
+          </span>
+
+          <span>Logout</span>
+        </button>
+
+      </div>
     </aside>
   );
 };
