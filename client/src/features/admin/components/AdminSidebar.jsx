@@ -66,7 +66,7 @@ const AdminSidebar = () => {
             <NavLink
               key={item.path}
               to={item.path}
-              end={item.path === "/admin/dashboard"}
+              end={item.path === "/admin/"}
               className={({ isActive }) =>
                 `group flex items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-200 ${
                   isActive
