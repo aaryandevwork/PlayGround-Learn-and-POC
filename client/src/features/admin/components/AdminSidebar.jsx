@@ -11,7 +11,7 @@ import {
 const navigationItems = [
   {
     label: "Dashboard",
-    path: "/admin/dashboard",
+    path: "/admin/",
     icon: LayoutDashboard,
   },
   {
