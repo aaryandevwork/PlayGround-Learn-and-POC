@@ -17,7 +17,7 @@ import SubmissionsPage from "../features/submissions/ui/pages/SubmissionsPage";
 import RegisterPage from "../features/auth/ui/pages/RegisterPage";
 import HeroPage from "../shared/ui/pages/HeroPage";
 import PythonEditorPageSecond from "../features/python/ui/pages/PythonEditorPageSecond";
-import AdminDashboardPage from "../features/admin/dashboard/ui/AdminDashboardPage";
+import AdminDashboardPage from "../features/admin/dashboard/pages/AdminDashboardPage";
 import AdminQuestionsPage from "../features/admin/question-management/pages/AdminQuestionsPage";
 import CreateQuestionPage from "../features/admin/question-management/pages/CreateQuestionPage";
 import EditQuestionPage from "../features/admin/question-management/pages/EditQuestionPage";

@@ -1,4 +1,3 @@
-
 import {
   Activity,
   ArrowDownToLine,
@@ -21,38 +20,41 @@ import {
   XCircle,
 } from "lucide-react";
 
-const stats = [
+import { useEffect, useState } from "react";
+import { getAdminDashboard } from "../services/adminDashboardApi.js";
+
+const getStats = (data) => [
   {
     title: "TOTAL STUDENTS",
-    value: "—",
+    value: data?.totalStudents ?? 0,
     description: "Registered students",
     icon: GraduationCap,
     color: "bg-blue-100 text-blue-700",
   },
   {
     title: "QUESTION BANK",
-    value: "—",
+    value: data?.totalQuestions ?? 0,
     description: "Total questions",
     icon: BookOpen,
     color: "bg-violet-100 text-violet-700",
   },
   {
     title: "PYTHON QUESTIONS",
-    value: "—",
+    value: data?.pythonQuestions ?? 0,
     description: "Python problems",
     icon: TerminalSquare,
     color: "bg-indigo-100 text-indigo-700",
   },
   {
     title: "SQL QUESTIONS",
-    value: "—",
+    value: data?.sqlQuestions ?? 0,
     description: "SQL problems",
     icon: Database,
     color: "bg-sky-100 text-sky-700",
   },
   {
     title: "SUBMISSIONS",
-    value: "—",
+    value: data?.totalSubmissions ?? 0,
     description: "Total attempts",
     icon: ClipboardCheck,
     color: "bg-emerald-100 text-emerald-700",
@@ -118,9 +120,7 @@ function Panel({ title, subtitle, children, action }) {
     <section className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-sm">
       <div className="mb-5 flex items-center justify-between gap-3">
         <div>
-          <h2 className="font-semibold text-[var(--text-primary)]">
-            {title}
-          </h2>
+          <h2 className="font-semibold text-[var(--text-primary)]">{title}</h2>
 
           {subtitle && (
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -138,28 +138,56 @@ function Panel({ title, subtitle, children, action }) {
 }
 
 function StatusBadge({ status }) {
-  const accepted = status === "Accepted";
+  const statusStyles = {
+    Accepted: "bg-emerald-100 text-emerald-700",
+    "Wrong Answer": "bg-red-100 text-red-700",
+    "Runtime Error": "bg-orange-100 text-orange-700",
+    "Time Limit Exceeded": "bg-amber-100 text-amber-700",
+    "Output Limit Exceeded": "bg-purple-100 text-purple-700",
+  };
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-        accepted
-          ? "bg-emerald-100 text-emerald-700"
-          : "bg-red-100 text-red-700"
+      className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
+        statusStyles[status] || "bg-gray-100 text-gray-700"
       }`}
     >
-      {accepted ? (
-        <CheckCircle2 size={12} />
-      ) : (
-        <XCircle size={12} />
-      )}
-
-      {status}
+      {status || "Unknown"}
     </span>
   );
 }
 
-function RecentSubmissions() {
+function getVerdictLabel(verdict) {
+  const verdictLabels = {
+    ACCEPTED: "Accepted",
+    WRONG_ANSWER: "Wrong Answer",
+    RUNTIME_ERROR: "Runtime Error",
+    TIME_LIMIT_EXCEEDED: "Time Limit Exceeded",
+    OUTPUT_LIMIT_EXCEEDED: "Output Limit Exceeded",
+  };
+
+  return verdictLabels[verdict] || verdict;
+}
+
+function RecentSubmissions({ submissions = [] }) {
+  const [activeFilter, setActiveFilter] = useState("All Submissions");
+
+  const filteredSubmissions = submissions.filter((submission) => {
+    switch (activeFilter) {
+      case "Python":
+        return submission.question?.type === "python";
+
+      case "SQL":
+        return submission.question?.type === "sql";
+
+      case "Accepted":
+        return submission.verdict === "ACCEPTED";
+
+      default:
+        return true;
+    }
+  });
+
   return (
     <Panel
       title="Recent Submissions"
@@ -171,37 +199,36 @@ function RecentSubmissions() {
       }
     >
       <div className="mb-4 flex flex-wrap gap-2">
-        {["All Submissions", "Python", "SQL", "Accepted"].map(
-          (filter, index) => (
-            <button
-              key={filter}
-              className={`rounded-md px-3 py-1.5 text-[11px] font-medium ${
-                index === 0
-                  ? "bg-indigo-700 text-white"
-                  : "bg-[var(--bg-muted)] text-[var(--text-secondary)]"
-              }`}
-            >
-              {filter}
-            </button>
-          )
-        )}
+        {["All Submissions", "Python", "SQL", "Accepted"].map((filter) => (
+          <button
+            key={filter}
+            onClick={() => setActiveFilter(filter)}
+            className={`rounded-md px-3 py-1.5 text-[11px] font-medium ${
+              activeFilter === filter
+                ? "bg-indigo-700 text-white"
+                : "bg-[var(--bg-muted)] text-[var(--text-secondary)]"
+            }`}
+          >
+            {filter}
+          </button>
+        ))}
       </div>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[650px] text-left">
-          <thead>
-            <tr className="border-b border-[var(--border-default)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-              <th className="px-3 py-3">Student</th>
-              <th className="px-3 py-3">Question</th>
-              <th className="px-3 py-3">Language</th>
-              <th className="px-3 py-3">Status</th>
-              <th className="px-3 py-3">Runtime</th>
-            </tr>
-          </thead>
-
-          <tbody>
+        <thead>
+          <tr className="border-b border-[var(--border-default)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+            <th className="px-3 py-3">Student</th>
+            <th className="px-3 py-3">Question</th>
+            <th className="px-3 py-3">Type</th>
+            <th className="px-3 py-3">Language</th>
+            <th className="px-3 py-3">Status</th>
+            <th className="px-3 py-3">Test Cases</th>
+          </tr>
+        </thead>
+        <tbody>
+          {filteredSubmissions.length === 0 ? (
             <tr>
-              <td colSpan="5" className="py-14 text-center">
+              <td colSpan="6" className="py-14 text-center">
                 <div className="flex flex-col items-center">
                   <ClipboardCheck
                     size={30}
@@ -209,7 +236,7 @@ function RecentSubmissions() {
                   />
 
                   <p className="mt-3 text-sm font-medium text-[var(--text-primary)]">
-                    No submission data connected
+                    No submissions found
                   </p>
 
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">
@@ -218,19 +245,70 @@ function RecentSubmissions() {
                 </div>
               </td>
             </tr>
-          </tbody>
-        </table>
+          ) : (
+            filteredSubmissions.map((submission) => (
+              <tr
+                key={submission._id}
+                className="border-b border-[var(--border-default)] last:border-0"
+              >
+                <td className="px-3 py-4">
+                  <p className="text-sm font-medium text-[var(--text-primary)]">
+                    {submission.user?.name || "Unknown Student"}
+                  </p>
+                  <p className="text-xs text-[var(--text-secondary)]">
+                    {submission.user?.email}
+                  </p>
+                </td>
+
+                <td className="px-3 py-4 text-sm text-[var(--text-primary)]">
+                  {submission.question?.title || "Question unavailable"}
+                </td>
+
+                <td className="px-3 py-4 text-sm capitalize text-[var(--text-secondary)]">
+                  {submission.question?.type || "-"}
+                </td>
+
+                <td className="px-3 py-4 text-sm capitalize text-[var(--text-secondary)]">
+                  {submission.language}
+                </td>
+
+                <td className="px-3 py-4">
+                  <StatusBadge status={getVerdictLabel(submission.verdict)} />
+                </td>
+
+                <td className="px-3 py-4 text-sm text-[var(--text-secondary)]">
+                  {submission.passedTestCases}/{submission.totalTestCases}
+                </td>
+              </tr>
+            ))
+          )}
+        </tbody>
       </div>
     </Panel>
   );
 }
 
-function QuestionOverview() {
+function QuestionOverview({ data }) {
   const difficulty = [
-    { name: "Easy", color: "bg-emerald-400" },
-    { name: "Medium", color: "bg-indigo-500" },
-    { name: "Hard", color: "bg-violet-400" },
+    {
+      name: "Easy",
+      count: data?.easy ?? 0,
+      color: "bg-emerald-400",
+    },
+    {
+      name: "Medium",
+      count: data?.medium ?? 0,
+      color: "bg-indigo-500",
+    },
+    {
+      name: "Hard",
+      count: data?.hard ?? 0,
+      color: "bg-violet-400",
+    },
   ];
+
+  const totalQuestions =
+    (data?.easy ?? 0) + (data?.medium ?? 0) + (data?.hard ?? 0);
 
   return (
     <Panel
@@ -239,20 +317,15 @@ function QuestionOverview() {
       action={<BookOpen size={18} className="text-indigo-600" />}
     >
       <div className="rounded-lg bg-[var(--bg-muted)] p-4">
-        <p className="text-xs text-[var(--text-secondary)]">
-          Total Questions
-        </p>
+        <p className="text-xs text-[var(--text-secondary)]">Total Questions</p>
         <h2 className="mt-1 text-3xl font-bold text-[var(--text-primary)]">
-          —
+          {totalQuestions}
         </h2>
       </div>
 
       <div className="mt-5 space-y-4">
         {difficulty.map((item) => (
-          <div
-            key={item.name}
-            className="flex items-center justify-between"
-          >
+          <div key={item.name} className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className={`h-2.5 w-2.5 rounded-full ${item.color}`} />
               <span className="text-sm text-[var(--text-secondary)]">
@@ -261,7 +334,7 @@ function QuestionOverview() {
             </div>
 
             <span className="text-sm font-semibold text-[var(--text-primary)]">
-              —
+              {item.count}
             </span>
           </div>
         ))}
@@ -271,14 +344,14 @@ function QuestionOverview() {
         <div>
           <p className="text-xs text-[var(--text-secondary)]">Published</p>
           <p className="mt-1 text-xl font-bold text-[var(--text-primary)]">
-            —
+            {data?.published ?? 0}
           </p>
         </div>
 
         <div>
           <p className="text-xs text-[var(--text-secondary)]">Drafts</p>
           <p className="mt-1 text-xl font-bold text-[var(--text-primary)]">
-            —
+            {data?.drafts ?? 0}
           </p>
         </div>
       </div>
@@ -369,13 +442,38 @@ export default function AdminDashboardPage() {
     year: "numeric",
   }).format(new Date());
 
+  const [dashboardData, setDashboardData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchDashboard = async () => {
+      try {
+        const response = await getAdminDashboard();
+
+        setDashboardData(response.data);
+      } catch (error) {
+        console.error("Dashboard fetch error:", error);
+
+        setError(
+          error.response?.data?.message || "Failed to load dashboard data",
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDashboard();
+  }, []);
+
+  const stats = getStats(dashboardData?.stats);
+
   const handleNavigation = (path) => {
     window.location.href = path;
   };
 
   return (
     <div className="min-h-screen space-y-5 bg-[var(--bg-app)] p-4 sm:p-6 lg:p-8">
-
       {/* Top Search Header */}
       <div className="flex items-center justify-between gap-4">
         <div className="relative w-full max-w-md">
@@ -451,9 +549,13 @@ export default function AdminDashboardPage() {
 
       {/* Statistics */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
-        {stats.map((item) => (
-          <StatCard key={item.title} item={item} />
-        ))}
+        {loading ? (
+          <p>Loading statistics...</p>
+        ) : error ? (
+          <p className="text-red-500">{error}</p>
+        ) : (
+          stats.map((item, index) => <StatCard key={index} item={item} />)
+        )}
       </section>
 
       {/* Quick Actions */}
@@ -498,10 +600,11 @@ export default function AdminDashboardPage() {
 
       {/* Main Dashboard Content */}
       <div className="grid grid-cols-1 items-start gap-5 2xl:grid-cols-[1.8fr_0.9fr]">
-
         {/* Left Column */}
         <div className="space-y-5">
-          <RecentSubmissions />
+          <RecentSubmissions
+            submissions={dashboardData?.recentSubmissions || []}
+          />
 
           <Panel
             title="Submission Activity"
@@ -509,10 +612,7 @@ export default function AdminDashboardPage() {
           >
             <div className="flex h-36 items-center justify-center rounded-lg bg-[var(--bg-muted)]">
               <div className="text-center">
-                <Activity
-                  size={28}
-                  className="mx-auto text-indigo-500"
-                />
+                <Activity size={28} className="mx-auto text-indigo-500" />
                 <p className="mt-2 text-sm font-medium text-[var(--text-primary)]">
                   Analytics coming soon
                 </p>
@@ -526,11 +626,10 @@ export default function AdminDashboardPage() {
 
         {/* Right Column */}
         <div className="space-y-5">
-          <QuestionOverview />
+          <QuestionOverview data={dashboardData?.questionOverview} />
           <ExecutionServices />
           <ActivityFeed />
         </div>
-
       </div>
     </div>
   );
