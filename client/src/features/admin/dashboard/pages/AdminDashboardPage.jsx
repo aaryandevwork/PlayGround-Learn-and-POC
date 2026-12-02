@@ -66,7 +66,7 @@ const quickActions = [
     title: "Create New Question",
     description: "Add Python or SQL questions",
     icon: Plus,
-    path: "/admin/questions/create",
+    path: "/admin/questions/new",
     primary: true,
   },
   {
@@ -564,7 +564,7 @@ export default function AdminDashboardPage() {
           </button>
 
           <button
-            onClick={() => handleNavigation("/admin/questions/create")}
+            onClick={() => handleNavigation("/admin/questions/new")}
             className="flex h-10 items-center gap-2 rounded-lg bg-indigo-700 px-4 text-xs font-semibold text-white hover:bg-indigo-800"
           >
             <Plus size={16} />

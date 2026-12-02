@@ -1,6 +1,7 @@
 
 import { useLocation } from "react-router";
 import { Bell, Search, Settings2, User } from "lucide-react";
+import { useSelector } from "react-redux";
 
 const pageTitles = [
   { path: "/admin/dashboard", title: "Dashboard" },
@@ -11,6 +12,7 @@ const pageTitles = [
 
 const AdminNavbar = () => {
   const location = useLocation();
+  const { user } = useSelector(store => store.auth);
 
   const currentPage =
     pageTitles.find((item) =>
@@ -53,7 +55,7 @@ const AdminNavbar = () => {
           </div>
 
           <div className="hidden sm:block">
-            <p className="text-sm font-medium">Administrator</p>
+            <p className="text-sm font-medium">{user.name}</p>
             <p className="text-xs text-[var(--text-muted)]">
               Admin
             </p>

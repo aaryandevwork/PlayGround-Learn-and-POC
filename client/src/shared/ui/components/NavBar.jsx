@@ -2,11 +2,10 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router";
 
 export default function NavBar() {
-  const [active, setActive] = useState("Features");
+  const [active, setActive] = useState("Problems");
   const navigate = useNavigate();
 
   const links = [
-    { name: "Features", path: "/features" },
     { name: "Problems", path: "/student/questions" },
     { name: "Python-IDE", path: "/student/python" },
     { name: "SQL-IDE", path: "/student/sql/question" },
@@ -21,7 +20,7 @@ export default function NavBar() {
           {/* PlayGround Logo */}
           <button
             onClick={() => {
-              setActive("Features");
+              setActive("dashboard");
               navigate("/");
             }}
             className="flex items-center gap-2.5 bg-transparent border-none cursor-pointer"
