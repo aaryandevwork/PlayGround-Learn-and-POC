@@ -169,6 +169,18 @@ function getVerdictLabel(verdict) {
   return verdictLabels[verdict] || verdict;
 }
 
+function formatDate(date) {
+  if (!date) return "-";
+
+  return new Date(date).toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function RecentSubmissions({ submissions = [] }) {
   const [activeFilter, setActiveFilter] = useState("All Submissions");
 
@@ -214,75 +226,89 @@ function RecentSubmissions({ submissions = [] }) {
         ))}
       </div>
 
-      <div className="overflow-x-auto">
-        <thead>
-          <tr className="border-b border-[var(--border-default)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
-            <th className="px-3 py-3">Student</th>
-            <th className="px-3 py-3">Question</th>
-            <th className="px-3 py-3">Type</th>
-            <th className="px-3 py-3">Language</th>
-            <th className="px-3 py-3">Status</th>
-            <th className="px-3 py-3">Test Cases</th>
-          </tr>
-        </thead>
-        <tbody>
-          {filteredSubmissions.length === 0 ? (
-            <tr>
-              <td colSpan="6" className="py-14 text-center">
-                <div className="flex flex-col items-center">
-                  <ClipboardCheck
-                    size={30}
-                    className="text-[var(--text-muted)]"
-                  />
-
-                  <p className="mt-3 text-sm font-medium text-[var(--text-primary)]">
-                    No submissions found
-                  </p>
-
-                  <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                    Recent student submissions will appear here.
-                  </p>
-                </div>
-              </td>
+      <div className="overflow-x-auto rounded-lg border border-[var(--border-default)]">
+        <table className="w-full min-w-[750px] text-left">
+          <thead>
+            <tr className="border-b border-[var(--border-default)] bg-[var(--bg-muted)] text-[10px] font-bold uppercase tracking-wider text-[var(--text-secondary)]">
+              <th className="px-3 py-3">Student</th>
+              <th className="px-3 py-3">Question</th>
+              <th className="px-3 py-3">Type</th>
+              <th className="px-3 py-3">Language</th>
+              <th className="px-3 py-3">Status</th>
+              <th className="px-3 py-3">Test Cases</th>
+              <th className="px-3 py-3">Submitted At</th>
             </tr>
-          ) : (
-            filteredSubmissions.map((submission) => (
-              <tr
-                key={submission._id}
-                className="border-b border-[var(--border-default)] last:border-0"
-              >
-                <td className="px-3 py-4">
-                  <p className="text-sm font-medium text-[var(--text-primary)]">
-                    {submission.user?.name || "Unknown Student"}
-                  </p>
-                  <p className="text-xs text-[var(--text-secondary)]">
-                    {submission.user?.email}
-                  </p>
-                </td>
+          </thead>
 
-                <td className="px-3 py-4 text-sm text-[var(--text-primary)]">
-                  {submission.question?.title || "Question unavailable"}
-                </td>
+          <tbody>
+            {filteredSubmissions.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="px-3 py-12 text-center">
+                  <div className="flex flex-col items-center">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[var(--bg-muted)]">
+                      <ClipboardCheck
+                        size={26}
+                        className="text-[var(--text-muted)]"
+                      />
+                    </div>
 
-                <td className="px-3 py-4 text-sm capitalize text-[var(--text-secondary)]">
-                  {submission.question?.type || "-"}
-                </td>
+                    <p className="mt-3 text-sm font-semibold text-[var(--text-primary)]">
+                      {submissions.length === 0
+                        ? "No submissions available"
+                        : "No matching submissions"}
+                    </p>
 
-                <td className="px-3 py-4 text-sm capitalize text-[var(--text-secondary)]">
-                  {submission.language}
-                </td>
-
-                <td className="px-3 py-4">
-                  <StatusBadge status={getVerdictLabel(submission.verdict)} />
-                </td>
-
-                <td className="px-3 py-4 text-sm text-[var(--text-secondary)]">
-                  {submission.passedTestCases}/{submission.totalTestCases}
+                    <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                      {submissions.length === 0
+                        ? "Student submissions will appear here."
+                        : `No submissions found for ${activeFilter}. Try another filter.`}
+                    </p>
+                  </div>
                 </td>
               </tr>
-            ))
-          )}
-        </tbody>
+            ) : (
+              filteredSubmissions.map((submission) => (
+                <tr
+                  key={submission._id}
+                  className="border-b border-[var(--border-default)] last:border-0 hover:bg-[var(--bg-muted)] transition-colors"
+                >
+                  <td className="px-3 py-4">
+                    <p className="text-sm font-medium text-[var(--text-primary)]">
+                      {submission.user?.name || "Unknown Student"}
+                    </p>
+                    <p className="text-xs text-[var(--text-secondary)]">
+                      {submission.user?.email}
+                    </p>
+                  </td>
+
+                  <td className="px-3 py-4 text-sm text-[var(--text-primary)]">
+                    {submission.question?.title || "Question unavailable"}
+                  </td>
+
+                  <td className="px-3 py-4 text-sm capitalize text-[var(--text-secondary)]">
+                    {submission.question?.type || "-"}
+                  </td>
+
+                  <td className="px-3 py-4 text-sm capitalize text-[var(--text-secondary)]">
+                    {submission.language || "-"}
+                  </td>
+
+                  <td className="px-3 py-4">
+                    <StatusBadge status={getVerdictLabel(submission.verdict)} />
+                  </td>
+
+                  <td className="px-3 py-4 text-sm text-[var(--text-secondary)]">
+                    {submission.passedTestCases}/{submission.totalTestCases}
+                  </td>
+
+                  <td className="px-3 py-4 text-sm text-[var(--text-secondary)] whitespace-nowrap">
+                    {formatDate(submission.createdAt)}
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
       </div>
     </Panel>
   );
