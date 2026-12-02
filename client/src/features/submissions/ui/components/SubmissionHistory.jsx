@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { axiosInstance } from "../../../../config/axiosInstance"
+import { axiosInstance } from "../../../../config/axiosInstance";
 
 const verdictStyles = {
   ACCEPTED: "bg-green-100 text-green-700",
@@ -8,8 +8,7 @@ const verdictStyles = {
   TIME_LIMIT_EXCEEDED: "bg-yellow-100 text-yellow-700",
 };
 
-const formatDate = (date) =>
-  new Date(date).toLocaleString();
+const formatDate = (date) => new Date(date).toLocaleString();
 
 export default function SubmissionHistory({ questionId }) {
   const [submissions, setSubmissions] = useState([]);
@@ -22,6 +21,13 @@ export default function SubmissionHistory({ questionId }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedCode, setSelectedCode] = useState(null);
+
+  const [stats, setStats] = useState({
+    total: 0,
+    accepted: 0,
+    failed: 0,
+    acceptanceRate: 0,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -37,22 +43,17 @@ export default function SubmissionHistory({ questionId }) {
           params.questionId = questionId;
         }
 
-        const response = await axiosInstance.get(
-          "/submission/me",
-          { params }
-        );
+        const response = await axiosInstance.get("/submission/me", { params });
 
         if (cancelled) return;
 
         setSubmissions(response.data.data);
+        setStats(response.data.stats);
         setPagination(response.data.pagination);
       } catch (err) {
         if (cancelled) return;
 
-        setError(
-          err.response?.data?.message ||
-          "Failed to load submissions."
-        );
+        setError(err.response?.data?.message || "Failed to load submissions.");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -67,19 +68,93 @@ export default function SubmissionHistory({ questionId }) {
 
   return (
     <section className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-semibold text-gray-900">
-          {questionId ? "Question Submissions" : "All Submissions"}
-        </h2>
-        <p className="mt-1 text-sm text-gray-500">
-          Review your previous code submissions and results.
-        </p>
+      <div className="space-y-6">
+        {/* Page Header */}
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-gray-900 md:text-3xl">
+              {questionId ? "Question Submissions" : "My Submissions"}
+            </h1>
+
+            <p className="mt-1 text-sm text-gray-500">
+              Track your coding progress and review your previous attempts.
+            </p>
+          </div>
+
+          {!questionId && (
+            <div className="rounded-lg bg-indigo-50 px-4 py-2 text-sm font-medium text-indigo-700">
+              Keep practicing!
+            </div>
+          )}
+        </div>
+
+        {/* Statistics Cards */}
+        {!questionId && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {/* Total Submissions */}
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-gray-500">
+                Total Submissions
+              </p>
+
+              <h2 className="mt-3 text-3xl font-bold text-gray-900">
+                {stats.total}
+              </h2>
+
+              <p className="mt-2 text-xs text-gray-400">All your attempts</p>
+            </div>
+
+            {/* Accepted */}
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-gray-500">Accepted</p>
+
+              <h2 className="mt-3 text-3xl font-bold text-green-600">
+                {stats.accepted}
+              </h2>
+
+              <p className="mt-2 text-xs text-gray-400">
+                Successfully passed submissions
+              </p>
+            </div>
+
+            {/* Failed */}
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-gray-500">
+                Failed Submissions
+              </p>
+
+              <h2 className="mt-3 text-3xl font-bold text-red-600">
+                {stats.failed}
+              </h2>
+
+              <p className="mt-2 text-xs text-gray-400">
+                Attempts that need improvement
+              </p>
+            </div>
+
+            {/* Acceptance Rate */}
+            <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-medium text-gray-500">
+                Acceptance Rate
+              </p>
+
+              <h2 className="mt-3 text-3xl font-bold text-indigo-600">
+                {stats.acceptanceRate}%
+              </h2>
+
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-100">
+                <div
+                  className="h-full rounded-full bg-indigo-600 transition-all"
+                  style={{ width: `${stats.acceptanceRate}%` }}
+                />
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {loading && (
-        <p className="py-8 text-center text-gray-500">
-          Loading submissions...
-        </p>
+        <p className="py-8 text-center text-gray-500">Loading submissions...</p>
       )}
 
       {!loading && error && (
@@ -96,9 +171,7 @@ export default function SubmissionHistory({ questionId }) {
 
       {!loading && !error && submissions.length === 0 && (
         <div className="rounded-lg border border-gray-200 p-8 text-center">
-          <p className="font-medium text-gray-800">
-            No submissions yet
-          </p>
+          <p className="font-medium text-gray-800">No submissions yet</p>
           <p className="mt-1 text-sm text-gray-500">
             Your submitted solutions will appear here.
           </p>
@@ -112,9 +185,7 @@ export default function SubmissionHistory({ questionId }) {
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
                   {!questionId && (
-                    <th className="px-4 py-3 font-medium">
-                      Question
-                    </th>
+                    <th className="px-4 py-3 font-medium">Question</th>
                   )}
                   <th className="px-4 py-3 font-medium">Language</th>
                   <th className="px-4 py-3 font-medium">Verdict</th>
@@ -149,8 +220,7 @@ export default function SubmissionHistory({ questionId }) {
                     </td>
 
                     <td className="px-4 py-3 text-gray-600">
-                      {submission.passedTestCases}/
-                      {submission.totalTestCases}
+                      {submission.passedTestCases}/{submission.totalTestCases}
                     </td>
 
                     <td className="whitespace-nowrap px-4 py-3 text-gray-500">
@@ -212,9 +282,7 @@ export default function SubmissionHistory({ questionId }) {
           >
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h3 className="text-lg font-semibold">
-                  Submitted Code
-                </h3>
+                <h3 className="text-lg font-semibold">Submitted Code</h3>
                 <p className="text-sm text-gray-500">
                   {selectedCode.verdict.replaceAll("_", " ")}
                 </p>

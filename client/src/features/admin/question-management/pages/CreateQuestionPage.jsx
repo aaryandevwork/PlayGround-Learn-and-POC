@@ -60,7 +60,7 @@ const CreateQuestionPage = () => {
         </div>
       )}
 
-      <div className="max-w-3xl rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6">
+      <div className="max-w-7xl rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6">
         <QuestionForm
           onSubmit={handleCreateQuestion}
           loading={loading}

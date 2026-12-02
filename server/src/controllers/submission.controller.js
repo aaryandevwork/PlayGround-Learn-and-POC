@@ -37,7 +37,7 @@ export const getMySubmissions = async (req, res) => {
       filter.question = questionId;
     }
 
-    const [submissions, total] = await Promise.all([
+    const [submissions, total, accepted, failed] = await Promise.all([
       Submission.find(filter)
         .populate("question", "title type difficulty")
         .select("-__v")
@@ -47,11 +47,30 @@ export const getMySubmissions = async (req, res) => {
         .lean(),
 
       Submission.countDocuments(filter),
+
+      Submission.countDocuments({
+        ...filter,
+        verdict: "ACCEPTED",
+      }),
+
+      Submission.countDocuments({
+        ...filter,
+        verdict: { $ne: "ACCEPTED" },
+      }),
     ]);
+
+    const acceptanceRate =
+      total > 0 ? Number(((accepted / total) * 100).toFixed(1)) : 0;
 
     return res.status(200).json({
       success: true,
       data: submissions,
+      stats: {
+        total,
+        accepted,
+        failed,
+        acceptanceRate,
+      },
       pagination: {
         page,
         limit,
@@ -204,41 +223,40 @@ export const getAllSubmissions = async (req, res) => {
   }
 };
 
-
 export const getAdminSubmissionById = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-        if (!mongoose.isValidObjectId(id)) {
-            return res.status(400).json({
-                success: false,
-                message: "Invalid submission ID",
-            });
-        }
-
-        const submission = await Submission.findById(id)
-            .populate("user", "name email")
-            .populate("question", "title type difficulty description examples")
-            .select("-__v")
-            .lean();
-
-        if (!submission) {
-            return res.status(404).json({
-                success: false,
-                message: "Submission not found",
-            });
-        }
-
-        return res.status(200).json({
-            success: true,
-            data: submission,
-        });
-    } catch (error) {
-        console.error("getAdminSubmissionById error:", error);
-
-        return res.status(500).json({
-            success: false,
-            message: "Failed to fetch submission",
-        });
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid submission ID",
+      });
     }
+
+    const submission = await Submission.findById(id)
+      .populate("user", "name email")
+      .populate("question", "title type difficulty description examples")
+      .select("-__v")
+      .lean();
+
+    if (!submission) {
+      return res.status(404).json({
+        success: false,
+        message: "Submission not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: submission,
+    });
+  } catch (error) {
+    console.error("getAdminSubmissionById error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch submission",
+    });
+  }
 };
