@@ -165,7 +165,7 @@ const QuestionsPage = () => {
           >
             {questions.map((question, index) => (
               <article
-                onClick={() => navigate(`/student/questions/${question._id}`)}
+                onClick={() => navigate(`/student/codeEditor/question/${question._id}`)}
                 key={question._id}
                 className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg sm:p-6"
               >

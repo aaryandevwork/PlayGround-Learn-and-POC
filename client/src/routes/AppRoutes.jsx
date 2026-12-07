@@ -24,6 +24,7 @@ import EditQuestionPage from "../features/admin/question-management/pages/EditQu
 import AdminUsersPage from "../features/admin/users/pages/AdminUsersPage";
 import AdminSubmissionsPage from "../features/admin/submissions/pages/AdminSubmissionsPage";
 import AdminSubmissionDetailPage from "../features/admin/submissions/pages/AdminSubmissionDetailPage";
+import CodeEditorLayout from "../app/layouts/CodeEditorLayout";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -72,7 +73,21 @@ const AppRoutes = () => {
               element: <QuestionsPage />,
             },
             {
-              path: "questions/:id",
+              path: "submissions",
+              element: <SubmissionsPage />,
+            },
+          ],
+        },
+        {
+          path: "codeEditor",
+          element: <CodeEditorLayout />,
+          children: [
+            {
+              index: true,
+              element: <div>Welcome to Code Editor</div>,
+            },
+            {
+              path: "question/:id",
               element: <QuestionDetailsPage />,
             },
             {
@@ -86,10 +101,6 @@ const AppRoutes = () => {
             {
               path: "sql/question",
               element: <SQLQuestionEditor />,
-            },
-            {
-              path: "submissions",
-              element: <SubmissionsPage />,
             },
           ],
         },
