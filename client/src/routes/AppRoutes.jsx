@@ -61,10 +61,6 @@ const AppRoutes = () => {
               element: <DashboardPage />,
             },
             {
-              path: "dashboard",
-              element: <DashboardPage />,
-            },
-            {
               path: "home",
               element: <HomePage />,
             },

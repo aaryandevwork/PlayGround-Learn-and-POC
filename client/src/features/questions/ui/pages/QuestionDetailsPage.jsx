@@ -39,7 +39,7 @@ const QuestionDetailsPage = () => {
   const handleSolve = () => {
     if (!question) return;
 
-    const editorPath = question.type === "python" ? "/python" : "/sql/question";
+    const editorPath = question.type === "python" ? "codeEditor/python" : "codeEditor/sql/question";
 
     navigate(`/student/${editorPath}?questionId=${question._id}`);
   };

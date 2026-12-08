@@ -60,14 +60,14 @@ export default function DashboardSidebar() {
     {
       label: "Python",
       icon: Code2,
-      path: "/student/python",
+      path: "/student/codeEditor/python",
       count: 210,
       iconColor: "text-[#3525cd]",
     },
     {
       label: "SQL",
       icon: Database,
-      path: "/student/sql",
+      path: "/student/codeEditor/sql/question",
       count: 110,
       iconColor: "text-[#4648d4]",
     },

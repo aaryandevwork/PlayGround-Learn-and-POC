@@ -74,8 +74,8 @@ function mapQuestion(q) {
     actionType: "outline",
     link:
       type === "sql"
-        ? `/student/sql/question?questionId=${q._id}`
-        : `/student/python?questionId=${q._id}`,
+        ? `/student/codeEditor/sql/question?questionId=${q._id}`
+        : `/student/codeEditor/python?questionId=${q._id}`,
     icon,
     iconColor,
     isError: false,
