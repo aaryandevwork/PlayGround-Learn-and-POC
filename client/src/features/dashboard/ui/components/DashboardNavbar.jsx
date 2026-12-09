@@ -27,15 +27,15 @@ export default function DashboardNavbar({ onSearch }) {
           </span>
           <span className="text-base">👋</span>
         </div>
-        <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-[#eaedff] text-[#464555] font-mono text-[11px] font-medium border border-[#dae2fd]">
+        {/* <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-[#eaedff] text-[#464555] font-mono text-[11px] font-medium border border-[#dae2fd]">
           Fall 2024 • CS-301
-        </span>
+        </span> */}
       </div>
 
       {/* Right: Search, Notification, Profile */}
       <div className="flex items-center gap-4">
         {/* Search Bar */}
-        <div className="relative hidden md:flex items-center">
+        {/* <div className="relative hidden md:flex items-center">
           <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border border-[#eaedff] text-[#464555]">
             <Search size={16} className="text-[#777587]" />
             <input
@@ -49,7 +49,7 @@ export default function DashboardNavbar({ onSearch }) {
               ⌘K
             </kbd>
           </div>
-        </div>
+        </div> */}
 
         {/* Notifications */}
         <button
