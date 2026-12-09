@@ -1,7 +1,5 @@
-import { useEffect, useState } from "react";
-import { axiosInstance } from "../../../../config/axiosInstance";
 import { useNavigate } from "react-router";
-import NavBar from "../../../../shared/ui/components/NavBar";
+import useQuestions from "../../hooks/useQuestions";
 
 const filters = [
   { label: "All Questions", value: "" },
@@ -11,53 +9,23 @@ const filters = [
 
 const QuestionsPage = () => {
   const navigate = useNavigate();
-  const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [type, setType] = useState("");
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-
-  useEffect(() => {
-    const fetchQuestions = async () => {
-      try {
-        setLoading(true);
-        setError("");
-
-        const token = localStorage.getItem("accessToken");
-
-        const response = await axiosInstance.get("/questions", {
-          params: {
-            ...(type ? { type } : {}),
-            page: currentPage,
-            limit: 10,
-          },
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-        });
-
-        setQuestions(response.data.data);
-        setTotalPages(response.data.totalPages);
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-            "Failed to load questions. Please try again.",
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchQuestions();
-  }, [type, currentPage]);
+  const {
+    questions,
+    loading,
+    error,
+    type,
+    setType,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+  } = useQuestions();
 
   return (
     <main className="min-h-screen bg-slate-50 px-4 py-4 text-slate-900 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        {/* Header */}
 
-        <NavBar />
-        <header className="flex items-center justify-between gap-4 mt-3 rounded-3xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50 p-6 shadow-sm sm:p-9">
+        <header className="mt-3 flex items-center justify-between gap-4 rounded-3xl border border-indigo-100 bg-gradient-to-br from-white to-indigo-50 p-6 shadow-sm sm:p-9">
           <div>
             <span className="text-xs font-extrabold tracking-[0.2em] text-indigo-600">
               LEARN BY DOING
@@ -165,8 +133,10 @@ const QuestionsPage = () => {
           >
             {questions.map((question, index) => (
               <article
-                onClick={() => navigate(`/student/codeEditor/question/${question._id}`)}
                 key={question._id}
+                onClick={() =>
+                  navigate(`/student/codeEditor/question/${question._id}`)
+                }
                 className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:border-indigo-200 hover:shadow-lg sm:p-6"
               >
                 <div className="flex items-center justify-between gap-3">
@@ -219,7 +189,6 @@ const QuestionsPage = () => {
         {/* Pagination */}
         {!loading && !error && totalPages > 1 && (
           <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-            {/* Previous */}
             <button
               type="button"
               disabled={currentPage === 1}
@@ -229,7 +198,6 @@ const QuestionsPage = () => {
               Previous
             </button>
 
-            {/* Page Numbers */}
             {Array.from({ length: totalPages }, (_, index) => index + 1).map(
               (page) => (
                 <button
@@ -247,7 +215,6 @@ const QuestionsPage = () => {
               ),
             )}
 
-            {/* Next */}
             <button
               type="button"
               disabled={currentPage === totalPages}
