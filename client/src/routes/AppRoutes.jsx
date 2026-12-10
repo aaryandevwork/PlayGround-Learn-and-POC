@@ -69,6 +69,10 @@ const AppRoutes = () => {
               element: <QuestionsPage />,
             },
             {
+              path: "question/:id",
+              element: <QuestionDetailsPage />,
+            },
+            {
               path: "submissions",
               element: <SubmissionsPage />,
             },
@@ -81,10 +85,6 @@ const AppRoutes = () => {
             {
               index: true,
               element: <div>Welcome to Code Editor</div>,
-            },
-            {
-              path: "question/:id",
-              element: <QuestionDetailsPage />,
             },
             {
               path: "python",

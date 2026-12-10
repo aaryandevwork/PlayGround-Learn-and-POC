@@ -83,22 +83,8 @@ const QuestionDetailsPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-          <button
-            onClick={() => navigate("/questions")}
-            className="text-sm font-medium text-slate-600 transition hover:text-indigo-600"
-          >
-            ← Back to Questions
-          </button>
 
-          <span className="rounded-lg bg-indigo-50 px-3 py-1.5 text-sm font-semibold uppercase text-indigo-700">
-            {question.type}
-          </span>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
           <div className="space-y-6">
             <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">

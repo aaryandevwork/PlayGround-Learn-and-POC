@@ -51,10 +51,13 @@ const QuestionsPage = () => {
     totalQuestions,
 
     resetFilters,
+
+    stats,
+    statsLoading,
   } = useQuestions();
 
   const openQuestion = (id) => {
-    navigate(`/student/codeEditor/question/${id}`);
+    navigate(`/student/question/${id}`);
   };
 
   const pickRandomQuestion = () => {
@@ -130,10 +133,10 @@ const QuestionsPage = () => {
 
           {/* Statistics */}
           <QuestionsStats
-            totalChallenges={null}
-            completed={null}
-            attempts={null}
-            loading={loading}
+            totalQuestions={stats.totalQuestions}
+            completed={stats.completed}
+            attempts={stats.attempted}
+            loading={statsLoading}
           />
         </section>
 

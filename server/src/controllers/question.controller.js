@@ -673,3 +673,84 @@ export const deleteQuestion = async (req, res) => {
     });
   }
 };
+
+
+export const getQuestionStats = async (req, res) => {
+  try {
+    const userId = req.user.userId;
+
+    // 1. Count all published questions
+    const totalQuestions = await Question.countDocuments({
+      isPublished: true,
+    });
+
+    // 2. Get each question attempted by the current student
+    const progress = await Submission.aggregate([
+      {
+        $match: {
+          user: new mongoose.Types.ObjectId(userId),
+        },
+      },
+      {
+        $group: {
+          _id: "$question",
+          hasAccepted: {
+            $max: {
+              $cond: [
+                { $eq: ["$verdict", "ACCEPTED"] },
+                1,
+                0,
+              ],
+            },
+          },
+        },
+      },
+    ]);
+
+    // 3. Get only published questions from these submissions
+    const questionIds = progress.map((item) => item._id);
+
+    const publishedQuestions = await Question.find({
+      _id: { $in: questionIds },
+      isPublished: true,
+    })
+      .select("_id")
+      .lean();
+
+    const publishedQuestionIds = new Set(
+      publishedQuestions.map((question) => question._id.toString())
+    );
+
+    // 4. Calculate completed and attempted counts
+    let completed = 0;
+    let attempted = 0;
+
+    for (const item of progress) {
+      const questionId = item._id.toString();
+
+      if (!publishedQuestionIds.has(questionId)) continue;
+
+      if (item.hasAccepted) {
+        completed++;
+      } else {
+        attempted++;
+      }
+    }
+
+    return res.status(200).json({
+      success: true,
+      data: {
+        totalQuestions,
+        completed,
+        attempted,
+      },
+    });
+  } catch (error) {
+    console.error("Get question stats error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch question statistics",
+    });
+  }
+};

@@ -1,14 +1,13 @@
-
 const QuestionsStats = ({
-  totalChallenges,
+  totalQuestions,
   completed,
-  attempts,
+  attempted,
   loading = false,
 }) => {
-  const stats = [
+   const stats = [
     {
-      label: "Total Challenges",
-      value: totalChallenges,
+      label: "Total Questions",
+      value: totalQuestions,
       description: "Available practice questions",
       symbol: "01",
     },
@@ -19,9 +18,9 @@ const QuestionsStats = ({
       symbol: "02",
     },
     {
-      label: "Attempts",
-      value: attempts,
-      description: "Total valid submissions",
+      label: "Attempted",
+      value: attempted ?? 0,
+      description: "Questions attempted but not solved",
       symbol: "03",
     },
   ];

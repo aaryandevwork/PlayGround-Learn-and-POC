@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react";
-import { getQuestions } from "../api/questions.api";
+import { getQuestions, getQuestionStats } from "../api/questions.api";
 
 const useQuestions = () => {
   // Questions data
@@ -22,7 +22,7 @@ const useQuestions = () => {
   const [totalQuestions, setTotalQuestions] = useState(0);
 
   // Debounced search
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");  
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -106,6 +106,34 @@ const useQuestions = () => {
     setCurrentPage(1);
   };
 
+  ///////////////////////  Queston statistics  
+
+  const [stats, setStats] = useState({
+  totalQuestions: 0,
+  completed: 0,
+  attempted: 0,
+});
+
+const [statsLoading, setStatsLoading] = useState(true);
+
+
+useEffect(() => {
+  const fetchStats = async () => {
+    try {
+      const response = await getQuestionStats();
+      setStats(response.data);
+    } catch (error) {
+      console.error("Failed to fetch question stats:", error);
+    } finally {
+      setStatsLoading(false);
+    }
+  };
+
+  fetchStats();
+}, []);
+
+
+
   return {
     questions,
     loading,
@@ -130,6 +158,9 @@ const useQuestions = () => {
     totalQuestions,
 
     resetFilters,
+    
+    stats,
+  statsLoading,
   };
 };
 

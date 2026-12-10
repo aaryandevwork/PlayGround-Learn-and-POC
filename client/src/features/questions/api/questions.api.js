@@ -22,3 +22,9 @@ export const getQuestions = async ({
 
   return response.data;
 };
+
+
+export const getQuestionStats = async () => {
+  const response = await axiosInstance.get("/questions/stats");
+  return response.data;
+};
