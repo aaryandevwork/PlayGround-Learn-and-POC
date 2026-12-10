@@ -40,6 +40,17 @@ const submissionSchema = new mongoose.Schema(
       required: true,
     },
 
+    attemptNumber: {
+      type: Number,
+      min: 1,
+    },
+
+    pointsAwarded: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+
     passedTestCases: {
       type: Number,
       default: 0,
@@ -52,7 +63,7 @@ const submissionSchema = new mongoose.Schema(
       min: 1,
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 const Submission = mongoose.model("Submissions", submissionSchema);

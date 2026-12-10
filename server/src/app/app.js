@@ -6,6 +6,8 @@ import authRouter from "../routes/auth.routes.js"
 import submissionRouter from "../routes/submission.routes.js";
 import usersRouter from "../routes/users.routes.js"
 import adminRouter from "../routes/admin.routes.js"
+import leaderboardRoutes from "../routes/leaderboard.routes.js"
+
 import cors from 'cors';
 import cookieParser from "cookie-parser";
 
@@ -25,5 +27,6 @@ app.use("/api/auth", authRouter)
 app.use("/api/submission",submissionRouter)
 app.use("/api/users",usersRouter);
 app.use("/api/admin", adminRouter)
+app.use("/api/leaderboard", leaderboardRoutes);
 
 export default app;

@@ -18,6 +18,7 @@ import {
 import { executeStudentQuery } from "../services/sqlExecution.service.js";
 import { compareSqlResults } from "../services/sqlJudge.service.js";
 import { getSQLSchema } from "../services/sqlSchema.service.js";
+import { calculateSubmissionScore } from "../utils/submissionScoring.js";
 
 const MAX_ROWS = 1000;
 const BATCH_SIZE = 25;
@@ -328,7 +329,7 @@ export const submitSQL = async (req, res) => {
       type: "sql",
       isPublished: true,
     })
-      .select("sqlTestCases")
+      .select("sqlTestCases points")
       .lean();
 
     if (!question) {
@@ -372,10 +373,21 @@ export const submitSQL = async (req, res) => {
 
           if (error.code === "57014") {
             verdict = "TIME_LIMIT_EXCEEDED";
-            } else if (error.code === "OUTPUT_LIMIT_EXCEEDED") {
+          } else if (error.code === "OUTPUT_LIMIT_EXCEEDED") {
             verdict = "OUTPUT_LIMIT_EXCEEDED";
-          } else {
+          } else if (
+            error.code === "42601" ||
+            error.code === "42703" ||
+            error.code === "42P01"
+          ) {
+            // Common student SQL errors:
+            // 42601: Syntax error
+            // 42703: Undefined column
+            // 42P01: Undefined table
             verdict = "RUNTIME_ERROR";
+          } else {
+            // Unknown errors may be infrastructure failures.
+            throw error;
           }
 
           break;
@@ -404,18 +416,27 @@ export const submitSQL = async (req, res) => {
       }
     }
 
-    // 5. Save submission
+    // 5. Calculate submission score
+    const { attemptNumber, pointsAwarded } = await calculateSubmissionScore({
+      userId,
+      questionId: question._id,
+      verdict,
+      questionPoints: question.points,
+    });
+
+    // 6. Save submission
     const submission = await Submission.create({
       user: userId,
-      question: questionId,
+      question: question._id,
       language: "sql",
       code: query,
       verdict,
       passedTestCases,
       totalTestCases: testCases.length,
+      attemptNumber,
+      pointsAwarded,
     });
 
-    // 6. Return evaluation result
     return res.status(201).json({
       success: true,
       message: "SQL submission evaluated successfully",
@@ -424,6 +445,8 @@ export const submitSQL = async (req, res) => {
         verdict,
         passedTestCases,
         totalTestCases: testCases.length,
+        attemptNumber,
+        pointsAwarded,
       },
     });
   } catch (error) {
@@ -435,7 +458,6 @@ export const submitSQL = async (req, res) => {
     });
   }
 };
-
 
 export const runSQL = async (req, res) => {
   let environment;
@@ -499,9 +521,7 @@ export const runSQL = async (req, res) => {
     }
 
     // Create temporary environment
-    environment = await createSqlEvaluationEnvironment(
-      question.sampleSetupSql
-    );
+    environment = await createSqlEvaluationEnvironment(question.sampleSetupSql);
 
     // Execute student's query
     const result = await executeStudentQuery({
@@ -519,7 +539,6 @@ export const runSQL = async (req, res) => {
         rowCount: result.rowCount,
       },
     });
-
   } catch (error) {
     console.error("SQL run error:", error);
 
@@ -527,22 +546,16 @@ export const runSQL = async (req, res) => {
       success: false,
       message: error.message || "SQL execution failed",
     });
-
   } finally {
     if (environment) {
       try {
         await cleanupSqlEvaluationEnvironment(environment);
       } catch (cleanupError) {
-        console.error(
-          "SQL environment cleanup failed:",
-          cleanupError
-        );
+        console.error("SQL environment cleanup failed:", cleanupError);
       }
     }
   }
 };
-
-
 
 export const getSQLQuestionSchema = async (req, res) => {
   let environment;
@@ -592,9 +605,7 @@ export const getSQLQuestionSchema = async (req, res) => {
     }
 
     // 4. Create temporary PostgreSQL environment
-    environment = await createSqlEvaluationEnvironment(
-      question.sampleSetupSql
-    );
+    environment = await createSqlEvaluationEnvironment(question.sampleSetupSql);
 
     // 5. Fetch actual database schema
     const schema = await getSQLSchema({
@@ -608,7 +619,6 @@ export const getSQLQuestionSchema = async (req, res) => {
       message: "Database schema fetched successfully",
       data: schema,
     });
-
   } catch (error) {
     console.error("SQL schema fetch error:", error);
 
@@ -616,17 +626,13 @@ export const getSQLQuestionSchema = async (req, res) => {
       success: false,
       message: "Failed to fetch database schema",
     });
-
   } finally {
     // 7. Always cleanup temporary environment
     if (environment) {
       try {
         await cleanupSqlEvaluationEnvironment(environment);
       } catch (cleanupError) {
-        console.error(
-          "SQL schema environment cleanup failed:",
-          cleanupError
-        );
+        console.error("SQL schema environment cleanup failed:", cleanupError);
       }
     }
   }

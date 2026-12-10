@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Question from "../models/question.model.js";
 import { executePython } from "../services/pythonExecution.service.js";
 import Submission from "../models/submission.model.js";
+import { calculateSubmissionScore } from "../utils/submissionScoring.js";
 
 // Existing: Run Code
 export const executePythonController = async (req, res) => {
@@ -67,7 +68,7 @@ export const submitPythonController = async (req, res) => {
       _id: questionId,
       type: "python",
       isPublished: true,
-    }).select("+testCases");
+    }).select("+points");
 
     if (!question) {
       return res.status(404).json({
@@ -77,7 +78,6 @@ export const submitPythonController = async (req, res) => {
     }
 
     const testCases = question.testCases;
-
     if (!testCases || testCases.length === 0) {
       return res.status(400).json({
         success: false,
@@ -114,9 +114,7 @@ export const submitPythonController = async (req, res) => {
       }
 
       const actualOutput = normalizeOutput(result.output ?? "");
-      const expectedOutput = normalizeOutput(
-        testCase.expectedOutput ?? ""
-      );
+      const expectedOutput = normalizeOutput(testCase.expectedOutput ?? "");
 
       if (actualOutput !== expectedOutput) {
         verdict = "WRONG_ANSWER";
@@ -125,6 +123,13 @@ export const submitPythonController = async (req, res) => {
 
       passedTestCases++;
     }
+
+    const { attemptNumber, pointsAwarded } = await calculateSubmissionScore({
+      userId,
+      questionId: question._id,
+      verdict,
+      questionPoints: question.points,
+    });
 
     // 4. Save submission in MongoDB
     const submission = await Submission.create({
@@ -135,6 +140,8 @@ export const submitPythonController = async (req, res) => {
       verdict,
       passedTestCases,
       totalTestCases: testCases.length,
+      attemptNumber,
+      pointsAwarded,
     });
 
     // 5. Return verdict without exposing hidden test cases
@@ -144,6 +151,8 @@ export const submitPythonController = async (req, res) => {
       verdict,
       totalTestCases: testCases.length,
       passedTestCases,
+      attemptNumber,
+      pointsAwarded,
     });
   } catch (error) {
     console.error("Python submission error:", error);
