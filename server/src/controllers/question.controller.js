@@ -1,6 +1,7 @@
 import { matchedData } from "express-validator";
 import Question from "../models/question.model.js";
 import mongoose from "mongoose";
+import Submission from "../models/submission.model.js";
 
 export const createQuestions = async (req, res) => {
   try {
@@ -77,6 +78,102 @@ export const createQuestions = async (req, res) => {
 //   }
 // };
 
+// export const getQuestions = async (req, res) => {
+//   try {
+//     const {
+//       type,
+//       difficulty,
+//       search,
+//       status,
+//       page = 1,
+//       limit = 10,
+//     } = req.query;
+
+//     const pageNumber = Math.max(1, Number(page) || 1);
+//     const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
+
+//     const validTypes = ["python", "sql"];
+//     const validDifficulties = ["easy", "medium", "hard"];
+
+//     if (type && !validTypes.includes(type)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid question type",
+//       });
+//     }
+
+//     if (difficulty && !validDifficulties.includes(difficulty)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid difficulty",
+//       });
+//     }
+
+//     if (status && !["published", "draft"].includes(status)) {
+//       return res.status(400).json({
+//         success: false,
+//         message: "Invalid question status",
+//       });
+//     }
+
+//     const filter = {};
+
+//     // Students can see only published questions.
+//     if (req.user.role !== "admin") {
+//       filter.isPublished = true;
+//     }
+
+//     // Type filter
+//     if (type) {
+//       filter.type = type;
+//     }
+
+//     // Difficulty filter
+//     if (difficulty) {
+//       filter.difficulty = difficulty;
+//     }
+
+//     // Search by question title
+//     if (search?.trim()) {
+//       filter.title = {
+//         $regex: search.trim(),
+//         $options: "i",
+//       };
+//     }
+
+//     // Status filter (admin only)
+//     if (req.user.role === "admin" && status) {
+//       filter.isPublished = status === "published";
+//     }
+
+//     const [questions, totalQuestions] = await Promise.all([
+//       Question.find(filter)
+//         .select("-testCases -sqlTestCases")
+//         .sort({ createdAt: -1 })
+//         .skip((pageNumber - 1) * pageSize)
+//         .limit(pageSize),
+
+//       Question.countDocuments(filter),
+//     ]);
+
+//     return res.status(200).json({
+//       success: true,
+//       count: questions.length,
+//       totalQuestions,
+//       currentPage: pageNumber,
+//       totalPages: Math.ceil(totalQuestions / pageSize),
+//       data: questions,
+//     });
+//   } catch (error) {
+//     console.error("Get questions error:", error);
+
+//     return res.status(500).json({
+//       success: false,
+//       message: "Failed to fetch questions",
+//     });
+//   }
+// };
+
 export const getQuestions = async (req, res) => {
   try {
     const {
@@ -84,6 +181,7 @@ export const getQuestions = async (req, res) => {
       difficulty,
       search,
       status,
+      userStatus,
       page = 1,
       limit = 10,
     } = req.query;
@@ -93,7 +191,10 @@ export const getQuestions = async (req, res) => {
 
     const validTypes = ["python", "sql"];
     const validDifficulties = ["easy", "medium", "hard"];
+    const validStatuses = ["published", "draft"];
+    const validUserStatuses = ["solved", "attempted", "not-started"];
 
+    // Validate filters
     if (type && !validTypes.includes(type)) {
       return res.status(400).json({
         success: false,
@@ -108,60 +209,142 @@ export const getQuestions = async (req, res) => {
       });
     }
 
-    if (status && !["published", "draft"].includes(status)) {
+    if (status && !validStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
         message: "Invalid question status",
       });
     }
 
+    if (userStatus && !validUserStatuses.includes(userStatus)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user status",
+      });
+    }
+
+    // Base question filter
     const filter = {};
 
-    // Students can see only published questions.
+    // Students can see only published questions
     if (req.user.role !== "admin") {
       filter.isPublished = true;
     }
 
-    // Type filter
     if (type) {
       filter.type = type;
     }
 
-    // Difficulty filter
     if (difficulty) {
       filter.difficulty = difficulty;
     }
 
-    // Search by question title
+    // Search in both title and description
     if (search?.trim()) {
-      filter.title = {
-        $regex: search.trim(),
-        $options: "i",
-      };
+      const escapedSearch = search
+        .trim()
+        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      filter.$or = [
+        { title: { $regex: escapedSearch, $options: "i" } },
+        { description: { $regex: escapedSearch, $options: "i" } },
+      ];
     }
 
-    // Status filter (admin only)
+    // Admin publication status filter
     if (req.user.role === "admin" && status) {
       filter.isPublished = status === "published";
     }
 
+    // Student progress filter
+    let solvedQuestionIds = new Set();
+    let attemptedQuestionIds = new Set();
+    let submittedQuestionIds = new Set();
+
+    if (req.user.role !== "admin") {
+      const userId = req.user?.userId;
+
+      const progress = await Submission.aggregate([
+        {
+          $match: {
+            user: new mongoose.Types.ObjectId(userId),
+          },
+        },
+        {
+          $group: {
+            _id: "$question",
+            hasAccepted: {
+              $max: {
+                $cond: [{ $eq: ["$verdict", "ACCEPTED"] }, 1, 0],
+              },
+            },
+          },
+        },
+      ]);
+
+      for (const item of progress) {
+        const questionId = item._id.toString();
+
+        submittedQuestionIds.add(questionId);
+
+        if (item.hasAccepted) {
+          solvedQuestionIds.add(questionId);
+        } else {
+          attemptedQuestionIds.add(questionId);
+        }
+      }
+
+      // Apply progress filter before pagination
+      if (userStatus === "solved") {
+        filter._id = { $in: [...solvedQuestionIds] };
+      }
+
+      if (userStatus === "attempted") {
+        filter._id = { $in: [...attemptedQuestionIds] };
+      }
+
+      if (userStatus === "not-started") {
+        filter._id = { $nin: [...submittedQuestionIds] };
+      }
+    }
+
+    // Fetch questions and count in parallel
     const [questions, totalQuestions] = await Promise.all([
       Question.find(filter)
         .select("-testCases -sqlTestCases")
         .sort({ createdAt: -1 })
         .skip((pageNumber - 1) * pageSize)
-        .limit(pageSize),
+        .limit(pageSize)
+        .lean(),
 
       Question.countDocuments(filter),
     ]);
 
+    // Attach student progress to each question
+    const formattedQuestions = questions.map((question) => {
+      let progressStatus = "not-started";
+
+      const questionId = question._id.toString();
+
+      if (solvedQuestionIds.has(questionId)) {
+        progressStatus = "solved";
+      } else if (attemptedQuestionIds.has(questionId)) {
+        progressStatus = "attempted";
+      }
+
+      return {
+        ...question,
+        userStatus: progressStatus,
+      };
+    });
+
     return res.status(200).json({
       success: true,
-      count: questions.length,
+      count: formattedQuestions.length,
       totalQuestions,
       currentPage: pageNumber,
       totalPages: Math.ceil(totalQuestions / pageSize),
-      data: questions,
+      data: formattedQuestions,
     });
   } catch (error) {
     console.error("Get questions error:", error);
