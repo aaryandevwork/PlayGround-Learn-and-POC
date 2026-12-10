@@ -19,7 +19,7 @@ const QuestionsStats = ({
     },
     {
       label: "Attempted",
-      value: attempted ?? 0,
+      value: attempted,
       description: "Questions attempted but not solved",
       symbol: "03",
     },

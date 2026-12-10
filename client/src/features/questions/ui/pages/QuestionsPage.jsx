@@ -135,7 +135,7 @@ const QuestionsPage = () => {
           <QuestionsStats
             totalQuestions={stats.totalQuestions}
             completed={stats.completed}
-            attempts={stats.attempted}
+            attempted={stats.attempted}
             loading={statsLoading}
           />
         </section>
