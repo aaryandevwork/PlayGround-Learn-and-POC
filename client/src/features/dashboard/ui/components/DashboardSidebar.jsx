@@ -45,7 +45,7 @@ export default function DashboardSidebar() {
     {
       label: "Leaderboard",
       icon: Trophy,
-      path: "/student/questions",
+      path: "/student/leaderboard",
       activePaths: ["/student/leaderboard"],
     },
     {

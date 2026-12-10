@@ -25,6 +25,7 @@ import AdminUsersPage from "../features/admin/users/pages/AdminUsersPage";
 import AdminSubmissionsPage from "../features/admin/submissions/pages/AdminSubmissionsPage";
 import AdminSubmissionDetailPage from "../features/admin/submissions/pages/AdminSubmissionDetailPage";
 import CodeEditorLayout from "../app/layouts/CodeEditorLayout";
+import LeaderboardPage from "../features/leaderboard/ui/pages/LeaderboardPage";
 
 const AppRoutes = () => {
   const router = createBrowserRouter([
@@ -76,6 +77,10 @@ const AppRoutes = () => {
               path: "submissions",
               element: <SubmissionsPage />,
             },
+            {
+              path: "leaderboard",
+              element: <LeaderboardPage />,
+            }
           ],
         },
         {
