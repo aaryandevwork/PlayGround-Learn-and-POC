@@ -4,18 +4,10 @@ import { useAuth } from "../../../auth/hooks/useAuth";
 
 export default function DashboardNavbar({ onSearch }) {
   const { user } = useAuth();
-  const [searchQuery, setSearchQuery] = useState("");
 
   const displayName = user?.name || "Alex";
   const displayRole = user?.role ? `${user.role.toUpperCase()} • Year 3` : "CS Year 3";
 
-  const handleSearchChange = (e) => {
-    const value = e.target.value;
-    setSearchQuery(value);
-    if (onSearch) {
-      onSearch(value);
-    }
-  };
 
   return (
     <header className="fixed top-0 left-64 right-0 h-16 bg-[#faf8ff]/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-8 flex items-center justify-between gap-4 border-b border-[#eaedff]">

@@ -10,7 +10,7 @@
  * }
  */
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   ArrowRight,
@@ -21,7 +21,7 @@ import {
   AlertCircle,
   CheckCircle2,
 } from "lucide-react";
-import { axiosInstance } from "../../../../config/axiosInstance";
+import useContinuePracticing from "../../hooks/useContinuePracticing";
 
 // ── Mapping helpers ─────────────────────────────────────────────────────────
 
@@ -88,28 +88,17 @@ function mapQuestion(q) {
 export default function ContinuePracticing() {
   const navigate = useNavigate();
 
-  const [challenges, setChallenges] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const { questions, loading, error } = useContinuePracticing();
+
   const [activeFilter, setActiveFilter] = useState("all");
+
   const [scratchpadInput] = useState("q.appendleft(5); list(q)");
+
   const [scratchpadOutput, setScratchpadOutput] = useState(
-    "[5, 10, 20, 30] # eval time 0.8ms"
+    "[5, 10, 20, 30] # eval time 0.8ms",
   );
 
-  useEffect(() => {
-    axiosInstance
-      .get("/questions")
-      .then((res) => {
-        const raw = Array.isArray(res.data?.data) ? res.data.data : [];
-        setChallenges(raw.map(mapQuestion));
-      })
-      .catch((err) => {
-        console.error("Failed to fetch questions:", err);
-        setError(err.message || "Failed to load challenges");
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  const challenges = questions.map(mapQuestion);
 
   const filteredChallenges = challenges.filter((c) => {
     if (activeFilter === "python") return c.track === "python";
@@ -140,10 +129,11 @@ export default function ContinuePracticing() {
                 key={f}
                 type="button"
                 onClick={() => setActiveFilter(f)}
-                className={`px-3 py-1 rounded text-xs font-mono font-semibold transition-all ${activeFilter === f
-                  ? "bg-white text-[#3525cd] shadow-xs"
-                  : "text-[#464555] hover:text-[#131b2e]"
-                  }`}
+                className={`px-3 py-1 rounded text-xs font-mono font-semibold transition-all ${
+                  activeFilter === f
+                    ? "bg-white text-[#3525cd] shadow-xs"
+                    : "text-[#464555] hover:text-[#131b2e]"
+                }`}
               >
                 {f === "all"
                   ? `All (${challenges.length})`
@@ -256,10 +246,11 @@ export default function ContinuePracticing() {
                   {challenge.lastRunStatus && (
                     <div className="hidden sm:flex flex-col items-end">
                       <span
-                        className={`font-mono text-[11px] ${challenge.isError
-                          ? "text-red-600 font-semibold"
-                          : "text-[#777587]"
-                          }`}
+                        className={`font-mono text-[11px] ${
+                          challenge.isError
+                            ? "text-red-600 font-semibold"
+                            : "text-[#777587]"
+                        }`}
                       >
                         {challenge.lastRunStatus}
                       </span>
@@ -274,12 +265,13 @@ export default function ContinuePracticing() {
                   <button
                     type="button"
                     onClick={() => navigate(challenge.link)}
-                    className={`px-4 py-2 rounded text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all active:scale-[0.99] ${challenge.actionType === "primary"
-                      ? "bg-[#3525cd] hover:bg-[#4f46e5] text-white"
-                      : challenge.actionType === "secondary"
-                        ? "bg-[#f2f3ff] hover:bg-[#eaedff] text-[#131b2e] border border-[#eaedff]"
-                        : "bg-[#f2f3ff] hover:bg-[#eaedff] text-[#3525cd] border border-[#dae2fd]"
-                      }`}
+                    className={`px-4 py-2 rounded text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all active:scale-[0.99] ${
+                      challenge.actionType === "primary"
+                        ? "bg-[#3525cd] hover:bg-[#4f46e5] text-white"
+                        : challenge.actionType === "secondary"
+                          ? "bg-[#f2f3ff] hover:bg-[#eaedff] text-[#131b2e] border border-[#eaedff]"
+                          : "bg-[#f2f3ff] hover:bg-[#eaedff] text-[#3525cd] border border-[#dae2fd]"
+                    }`}
                   >
                     <span>{challenge.actionText}</span>
                     <ArrowRight size={14} />
@@ -327,10 +319,10 @@ export default function ContinuePracticing() {
               <span className="text-emerald-400 font-semibold">import</span>{" "}
               deque
             </p>
-            <p className="text-slate-300">&gt;&gt;&gt; q = deque([10, 20, 30])</p>
             <p className="text-slate-300">
-              &gt;&gt;&gt; {scratchpadInput}
+              &gt;&gt;&gt; q = deque([10, 20, 30])
             </p>
+            <p className="text-slate-300">&gt;&gt;&gt; {scratchpadInput}</p>
             <p className="text-emerald-300 pt-1 font-semibold">
               {scratchpadOutput}
             </p>

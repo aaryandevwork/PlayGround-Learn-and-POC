@@ -1,62 +1,34 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router";
-import {
-  BookOpen,
-  Check,
-  CheckCircle2,
-  Gauge,
-  Flame,
-  CheckCircle,
-} from "lucide-react";
-import { axiosInstance } from "../../../../config/axiosInstance";
+import { useNavigate } from "react-router";
+import { BookOpen, Check, CheckCircle2, Gauge } from "lucide-react";
+
+import useStudentDashboard from "../../hooks/useStudentDashboard";
 
 export default function TotalProblemsBento() {
   const navigate = useNavigate();
-  const [problemStats, setProblemStats] = useState({
-    total: 320,
-    python: 210,
-    sql: 110,
-    loading: false,
-  });
 
-  useEffect(() => {
-    let cancelled = false;
+  const { stats, loading, error } = useStudentDashboard();
 
-    const fetchProblemCounts = async () => {
-      try {
-        setProblemStats((prev) => ({ ...prev, loading: true }));
-        const response = await axiosInstance.get("/questions");
-        const questions = response.data?.data || [];
+  const remainingQuestions = Math.max(
+    stats.totalQuestions - stats.totalSolved,
+    0,
+  );
 
-        if (!cancelled && questions.length > 0) {
-          const total = response.data?.totalQuestions || questions.length;
-          const python = questions.filter((q) => q.type === "python").length;
-          const sql = questions.filter((q) => q.type === "sql").length;
+  const otherSubmissions = Math.max(
+    stats.totalSubmissions - stats.acceptedSubmissions,
+    0,
+  );
 
-          setProblemStats({
-            total: Math.max(total, 320),
-            python: python > 0 ? python : 210,
-            sql: sql > 0 ? sql : 110,
-            loading: false,
-          });
-        }
-      } catch (error) {
-        if (!cancelled) {
-          setProblemStats((prev) => ({ ...prev, loading: false }));
-        }
-      }
-    };
-
-    fetchProblemCounts();
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  if (error) {
+    return (
+      <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+        {error}
+      </div>
+    );
+  }
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-      {/* Card 1: Problem Inventory (Functional & Interactive) */}
+      {/* Card 1: Problem Inventory */}
       <div className="bg-white rounded-xl p-4 shadow-sm border border-[#eaedff] flex flex-col justify-between group hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#777587]">
@@ -70,7 +42,7 @@ export default function TotalProblemsBento() {
         <div className="mt-4">
           <div className="flex items-baseline gap-2">
             <span className="text-3xl font-bold tracking-tight text-[#131b2e]">
-              {problemStats.total}
+              {loading ? "..." : stats.totalQuestions}
             </span>
             <span className="text-xs text-[#777587]">problems</span>
           </div>
@@ -82,16 +54,18 @@ export default function TotalProblemsBento() {
               className="px-2 py-0.5 rounded bg-[#eaedff] hover:bg-[#dae2fd] text-xs font-mono font-medium text-[#131b2e] transition-colors"
               title="View Python Questions"
             >
-              {problemStats.python} Python
+              {loading ? "..." : stats.pythonQuestions} Python
             </button>
+
             <span className="text-[#c7c4d8] text-xs">•</span>
+
             <button
               type="button"
               onClick={() => navigate("/student/questions?type=sql")}
               className="px-2 py-0.5 rounded bg-[#eaedff] hover:bg-[#dae2fd] text-xs font-mono font-medium text-[#131b2e] transition-colors"
               title="View SQL Questions"
             >
-              {problemStats.sql} SQL
+              {loading ? "..." : stats.sqlQuestions} SQL
             </button>
           </div>
         </div>
@@ -104,14 +78,15 @@ export default function TotalProblemsBento() {
         </div>
       </div>
 
-      {/* Card 2: Solved Problems */}
+      {/* Card 2: Completion Pace */}
       <div className="bg-white rounded-xl p-4 shadow-sm border border-[#eaedff] flex flex-col justify-between group hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#777587]">
             Completion Pace
           </span>
+
           <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[11px] font-semibold">
-            +6 this week
+            All-time
           </span>
         </div>
 
@@ -119,26 +94,34 @@ export default function TotalProblemsBento() {
           <div className="flex items-baseline justify-between">
             <div className="flex items-baseline gap-1.5">
               <span className="text-3xl font-bold tracking-tight text-[#131b2e]">
-                142
+                {loading ? "..." : stats.totalSolved}
               </span>
-              <span className="text-xs text-[#777587]">/ {problemStats.total} solved</span>
+
+              <span className="text-xs text-[#777587]">
+                / {stats.totalQuestions} solved
+              </span>
             </div>
+
             <span className="font-mono text-xs font-bold text-[#3525cd]">
-              44.4%
+              {loading ? "..." : stats.completionPercentage}%
             </span>
           </div>
 
           <div className="w-full h-2 bg-[#eaedff] rounded-full mt-2 overflow-hidden">
             <div
               className="h-full bg-[#3525cd] rounded-full transition-all duration-500"
-              style={{ width: "44.4%" }}
+              style={{
+                width: `${Math.min(stats.completionPercentage, 100)}%`,
+              }}
             ></div>
           </div>
         </div>
 
         <div className="mt-4 pt-3 border-t border-[#eaedff]/60 flex items-center justify-between text-xs text-[#777587] font-mono">
-          <span>Target: 200 by Midterms</span>
-          <span className="text-[#3525cd] font-semibold">58 remaining</span>
+          <span>Published questions</span>
+          <span className="text-[#3525cd] font-semibold">
+            {loading ? "..." : remainingQuestions} remaining
+          </span>
         </div>
       </div>
 
@@ -148,6 +131,7 @@ export default function TotalProblemsBento() {
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#777587]">
             Execution Reliability
           </span>
+
           <div className="w-8 h-8 rounded-lg bg-[#eaedff] flex items-center justify-center text-[#4648d4]">
             <Gauge size={18} />
           </div>
@@ -156,75 +140,102 @@ export default function TotalProblemsBento() {
         <div className="mt-4">
           <div className="flex items-baseline gap-1.5">
             <span className="text-3xl font-bold tracking-tight text-[#131b2e]">
-              284
+              {loading ? "..." : stats.totalSubmissions}
             </span>
-            <span className="text-xs text-[#777587]">runs logged</span>
+
+            <span className="text-xs text-[#777587]">submissions</span>
           </div>
 
           <div className="mt-2 flex items-center gap-2 flex-wrap">
             <div className="flex items-center gap-1 font-mono text-xs text-emerald-700">
               <CheckCircle2 size={13} />
-              <span className="font-bold">89.2%</span> pass rate
+              <span className="font-bold">
+                {loading ? "..." : stats.acceptanceRate}%
+              </span>
+              acceptance rate
             </div>
-            <span className="text-[#c7c4d8] text-xs">•</span>
-            <div className="font-mono text-xs text-[#777587]">34ms avg</div>
           </div>
         </div>
 
         <div className="mt-4 pt-3 border-t border-[#eaedff]/60 flex items-center justify-between text-xs text-[#777587] font-mono">
-          <span>0 Sandbox crashes</span>
-          <span className="font-medium text-[#131b2e]">p95 &lt; 82ms</span>
+          <span>{loading ? "..." : stats.acceptedSubmissions} Accepted</span>
+          <span className="font-medium text-[#131b2e]">
+            {loading ? "..." : otherSubmissions} Other verdicts
+          </span>
         </div>
       </div>
 
-      {/* Card 4: Daily Streak Tracker */}
+      {/* Card 4: Python & SQL Solved */}
       <div className="bg-white rounded-xl p-4 shadow-sm border border-[#eaedff] flex flex-col justify-between group hover:shadow-md transition-shadow">
         <div className="flex items-center justify-between">
           <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#777587]">
-            Commitment Streak
+            Solved by Language
           </span>
+
           <span className="flex items-center gap-1 text-[#e05600] font-mono text-[11px] font-semibold">
-            <span>🔥</span> Active
+            <span>🔥</span> Progress
           </span>
         </div>
 
         <div className="mt-4">
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-3xl font-bold tracking-tight text-[#131b2e]">
-              18
+          {/* Python Solved */}
+          <div className="flex items-center justify-between">
+            <span className="text-xs text-[#777587] font-mono">
+              Python Solved
             </span>
-            <span className="text-xs text-[#777587]">consecutive days</span>
+
+            <span className="text-2xl font-bold tracking-tight text-[#131b2e]">
+              {loading ? "..." : stats.pythonSolved}
+            </span>
           </div>
 
-          {/* Streak week dots */}
-          <div className="mt-2 grid grid-cols-7 gap-1">
-            {["M", "T", "W", "T", "F"].map((day, idx) => (
-              <div key={idx} className="flex flex-col items-center gap-1">
-                <span className="font-mono text-[9px] text-[#777587]">{day}</span>
-                <div className="w-5 h-5 rounded bg-[#4f46e5] text-white flex items-center justify-center font-mono text-[9px] font-bold">
-                  ✓
-                </div>
-              </div>
-            ))}
-            {/* Saturday (Active/Today) */}
-            <div className="flex flex-col items-center gap-1">
-              <span className="font-mono text-[9px] font-bold text-[#3525cd]">S</span>
-              <div className="w-5 h-5 rounded bg-[#3525cd] text-white ring-2 ring-[#3525cd]/20 flex items-center justify-center font-mono text-[9px] font-bold">
-                ✓
-              </div>
-            </div>
-            {/* Sunday */}
-            <div className="flex flex-col items-center gap-1">
-              <span className="font-mono text-[9px] text-[#777587]">S</span>
-              <div className="w-5 h-5 rounded bg-[#eaedff] text-[#777587] flex items-center justify-center font-mono text-[9px]">
-                -
-              </div>
-            </div>
+          <div className="mt-2 h-2 w-full bg-[#eaedff] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#4f46e5] rounded-full transition-all duration-500"
+              style={{
+                width: `${
+                  stats.pythonQuestions > 0
+                    ? Math.min(
+                        (stats.pythonSolved / stats.pythonQuestions) * 100,
+                        100,
+                      )
+                    : 0
+                }%`,
+              }}
+            ></div>
+          </div>
+
+          {/* SQL Solved */}
+          <div className="flex items-center justify-between mt-3">
+            <span className="text-xs text-[#777587] font-mono">SQL Solved</span>
+
+            <span className="text-2xl font-bold tracking-tight text-[#131b2e]">
+              {loading ? "..." : stats.sqlSolved}
+            </span>
+          </div>
+
+          <div className="mt-2 h-2 w-full bg-[#eaedff] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-[#3525cd] rounded-full transition-all duration-500"
+              style={{
+                width: `${
+                  stats.sqlQuestions > 0
+                    ? Math.min(
+                        (stats.sqlSolved / stats.sqlQuestions) * 100,
+                        100,
+                      )
+                    : 0
+                }%`,
+              }}
+            ></div>
           </div>
         </div>
 
         <div className="mt-4 pt-3 border-t border-[#eaedff]/60 flex items-center justify-between text-xs text-[#777587] font-mono">
-          <span>Personal best: 24d</span>
+          <span>
+            Total: {loading ? "..." : stats.pythonSolved + stats.sqlSolved}{" "}
+            solved
+          </span>
           <span className="text-emerald-700 font-semibold">Keep going</span>
         </div>
       </div>
