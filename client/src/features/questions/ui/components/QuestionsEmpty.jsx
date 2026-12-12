@@ -19,7 +19,7 @@ const QuestionsEmpty = ({ resetFilters }) => {
       <button
         type="button"
         onClick={resetFilters}
-        className="mt-5 rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--button-primary-text)] hover:bg-[var(--color-primary-hover)]"
+        className="mt-5 rounded-md bg-[var(--color-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--button-primary-text)] hover:bg-[var(--color-primary-hover)]"
       >
         Reset Filters
       </button>

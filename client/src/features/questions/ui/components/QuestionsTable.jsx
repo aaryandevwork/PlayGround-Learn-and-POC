@@ -8,7 +8,7 @@ const QuestionsTable = ({
   getDifficultyStyle,
 }) => {
   return (
-    <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+    <section className="overflow-hidden rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
       {/* Table Header */}
       <div className="flex flex-col gap-1 border-b border-[var(--border-default)] px-4 py-4 sm:px-5">
         <h2 className="text-base font-semibold">

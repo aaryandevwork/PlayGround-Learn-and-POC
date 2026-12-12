@@ -47,7 +47,7 @@ const QuestionDetailsPage = () => {
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent" />
+        <div className="h-10 w-10 animate-spin rounded-md border-4 border-indigo-600 border-t-transparent" />
       </div>
     );
   }
@@ -55,7 +55,7 @@ const QuestionDetailsPage = () => {
   if (error || !question) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-md rounded-2xl border border-red-100 bg-white p-8 text-center shadow-sm">
+        <div className="w-full max-w-md rounded-md border border-red-100 bg-white p-8 text-center shadow-sm">
           <h2 className="text-xl font-bold text-slate-800">
             Question unavailable
           </h2>
@@ -66,7 +66,7 @@ const QuestionDetailsPage = () => {
 
           <button
             onClick={() => navigate("/questions")}
-            className="mt-6 rounded-xl bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700"
+            className="mt-6 rounded-md bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700"
           >
             Back to Questions
           </button>
@@ -87,10 +87,10 @@ const QuestionDetailsPage = () => {
       <main className="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
           <div className="space-y-6">
-            <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${difficultyStyles[question.difficulty] ||
+                  className={`rounded-md px-3 py-1 text-xs font-semibold capitalize ${difficultyStyles[question.difficulty] ||
                     "bg-slate-100 text-slate-700"
                     }`}
                 >
@@ -110,14 +110,14 @@ const QuestionDetailsPage = () => {
             </section>
 
             {question.examples?.length > 0 && (
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                 <h2 className="text-lg font-bold text-slate-900">Examples</h2>
 
                 <div className="mt-5 space-y-5">
                   {question.examples.map((example, index) => (
                     <div
                       key={index}
-                      className="rounded-xl border border-slate-200 bg-slate-50 p-4"
+                      className="rounded-md border border-slate-200 bg-slate-50 p-4"
                     >
                       <h3 className="mb-3 text-sm font-semibold text-slate-800">
                         Example {index + 1}
@@ -128,7 +128,7 @@ const QuestionDetailsPage = () => {
                           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Input
                           </p>
-                          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-3 font-mono text-sm text-slate-800">
+                          <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-white p-3 font-mono text-sm text-slate-800">
                             {example.input || "No input"}
                           </pre>
                         </div>
@@ -137,7 +137,7 @@ const QuestionDetailsPage = () => {
                           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Output
                           </p>
-                          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-white p-3 font-mono text-sm text-slate-800">
+                          <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-white p-3 font-mono text-sm text-slate-800">
                             {example.output || "No output"}
                           </pre>
                         </div>
@@ -158,7 +158,7 @@ const QuestionDetailsPage = () => {
             )}
 
             {question.constraints?.length > 0 && (
-              <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+              <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                 <h2 className="text-lg font-bold text-slate-900">
                   Constraints
                 </h2>
@@ -169,7 +169,7 @@ const QuestionDetailsPage = () => {
                       key={index}
                       className="flex items-start gap-3 text-sm leading-6 text-slate-600"
                     >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-500" />
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-md bg-indigo-500" />
                       <span>{constraint}</span>
                     </li>
                   ))}
@@ -178,7 +178,7 @@ const QuestionDetailsPage = () => {
             )}
           </div>
 
-          <aside className="h-fit rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
+          <aside className="h-fit rounded-md border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
             <h2 className="text-lg font-bold text-slate-900">
               Ready to solve?
             </h2>
@@ -205,7 +205,7 @@ const QuestionDetailsPage = () => {
 
             <button
               onClick={handleSolve}
-              className="mt-5 w-full rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200"
+              className="mt-5 w-full rounded-md bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200"
             >
               Solve Question →
             </button>

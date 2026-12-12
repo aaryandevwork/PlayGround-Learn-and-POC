@@ -61,7 +61,7 @@ const QuestionsPagination = ({
           type="button"
           disabled={currentPage === 1}
           onClick={() => setCurrentPage((prev) => prev - 1)}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-9 w-9 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Previous page"
         >
           <ChevronLeft size={18} />
@@ -82,7 +82,7 @@ const QuestionsPagination = ({
               type="button"
               onClick={() => setCurrentPage(page)}
               aria-current={currentPage === page ? "page" : undefined}
-              className={`flex h-9 min-w-9 items-center justify-center rounded-lg px-3 text-sm font-medium transition ${
+              className={`flex h-9 min-w-9 items-center justify-center rounded-md px-3 text-sm font-medium transition ${
                 currentPage === page
                   ? "bg-[var(--color-primary)] text-[var(--button-primary-text)]"
                   : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
@@ -98,7 +98,7 @@ const QuestionsPagination = ({
           type="button"
           disabled={currentPage === totalPages}
           onClick={() => setCurrentPage((prev) => prev + 1)}
-          className="flex h-9 w-9 items-center justify-center rounded-lg text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="flex h-9 w-9 items-center justify-center rounded-md text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Next page"
         >
           <ChevronRight size={18} />

@@ -51,7 +51,7 @@ const QuestionRow = ({
 
       {/* Environment */}
       <td className="px-4 py-4">
-        <div className="inline-flex items-center gap-2 rounded-lg bg-[var(--bg-muted)] px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)]">
+        <div className="inline-flex items-center gap-2 rounded-md bg-[var(--bg-muted)] px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)]">
           {question.type === "python" ? (
             <Code2
               size={16}

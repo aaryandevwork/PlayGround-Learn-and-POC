@@ -50,7 +50,7 @@ const QuestionsStats = ({
               </p>
             </div>
 
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-muted)] text-xs font-bold text-[var(--color-primary)]">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[var(--bg-muted)] text-xs font-bold text-[var(--color-primary)]">
               {stat.symbol}
             </span>
           </div>
