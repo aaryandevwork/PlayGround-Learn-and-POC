@@ -9,7 +9,7 @@ const SqlSubmissionResult = ({ submissionResult, submissionError }) => {
   const isAccepted = submissionResult?.verdict === "ACCEPTED";
 
   return (
-    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)]">
+    <div className="border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)]">
       {submissionError ? (
         <div className="rounded-lg border border-[var(--color-danger)] bg-[var(--bg-danger-subtle)] p-3 text-sm text-[var(--color-danger)]">
           {submissionError}

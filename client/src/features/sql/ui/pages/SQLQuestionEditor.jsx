@@ -36,12 +36,13 @@ const SQLQuestionEditor = () => {
   const isEditorDisabled = questionsLoading || !question;
 
   return (
-    <div className="min-h-screen bg-[var(--bg-app)] p-3 text-[var(--text-primary)] md:p-5">
+    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
       <div className="mx-auto max-w-[1600px]">
         <SqlEditorHeader questionId={questionId} />
 
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[40%_60%]">
+        <div className="grid grid-cols-1 items-start lg:grid-cols-[40%_minmax(0,1fr)]">
           <SqlQuestionPanel
+            questionId={questionId}
             question={question}
             questionsLoading={questionsLoading}
             questionsError={questionsError}

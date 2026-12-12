@@ -11,7 +11,7 @@ const formatSQLValue = (value) => {
  */
 const SqlQueryResults = ({ columns, rows, executionError, isRunning }) => {
   return (
-    <div className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+    <div className="overflow-hidden border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
       {/* Result Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-default)] px-4 py-3">
         <div>

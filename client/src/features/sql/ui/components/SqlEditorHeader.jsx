@@ -1,55 +1,47 @@
 import { useNavigate } from "react-router";
 
-const navItems = [
-  { label: "Features", to: "/student/" },
-  { label: "Problems", to: "/student/questions" },
-  { label: "Python IDE", to: "/student/python" },
-  { label: "SQL IDE", to: "/student/sql/question" },
-  { label: "Dashboard", to: "/student/dashboard" },
-];
-
-/**
- * Top navigation header for the SQL Question Editor.
- */
 const SqlEditorHeader = ({ questionId }) => {
   const navigate = useNavigate();
 
+  const navItems = [
+    { label: "Dashboard", to: "/student/dashboard" },
+    { label: "Problems", to: "/student/questions", active: true },
+    {
+      label: "Submissions",
+      to: questionId
+        ? `/student/submissions?questionId=${questionId}`
+        : "/student/submissions",
+    },
+  ];
+
   return (
-    <header className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] px-5 py-3 shadow-[var(--shadow-card)]">
-      <div>
-        <h1 className="text-xl font-bold text-[var(--text-primary)]">
-          PlayGround
-        </h1>
-        <p className="text-xs text-[var(--text-muted)]">
-          SQL Practice Environment
-        </p>
+    <header className="z-30 flex h-14 w-full shrink-0 items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 shadow-[var(--shadow-card)] sm:px-5">
+      <div className="flex shrink-0 items-center gap-2">
+        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-primary)] text-sm font-bold text-[var(--button-primary-text)]">
+          PG
+        </div>
+        <span className="hidden text-base font-bold tracking-tight text-[var(--text-primary)] sm:inline">
+          Play<span className="text-[var(--color-primary)]">Ground</span>
+        </span>
       </div>
 
-      <nav className="hidden items-center gap-6 md:flex">
-        {navItems.map(({ label, to }) => (
+      <nav aria-label="Main navigation" className="flex items-center gap-0.5">
+        {navItems.map(({ label, to, active }) => (
           <button
             key={label}
             type="button"
             onClick={() => navigate(to)}
-            className="cursor-pointer border-none bg-transparent text-sm font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--color-primary)]"
+            aria-current={active ? "page" : undefined}
+            className={`cursor-pointer rounded-md px-1.5 py-1.5 text-[10px] font-medium transition-colors sm:px-3 sm:text-xs ${
+              active
+                ? "bg-[var(--bg-muted)] font-semibold text-[var(--color-primary)]"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            }`}
           >
             {label}
           </button>
         ))}
       </nav>
-
-      <button
-        type="button"
-        onClick={() => {
-          if (questionId) {
-            navigate(`/student/submissions?questionId=${questionId}`);
-          }
-        }}
-        disabled={!questionId}
-        className="cursor-pointer rounded-lg border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        My Submissions
-      </button>
     </header>
   );
 };

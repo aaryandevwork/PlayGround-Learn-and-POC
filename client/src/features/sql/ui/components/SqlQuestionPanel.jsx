@@ -11,6 +11,7 @@ const DIFFICULTY_STYLES = {
  * Left panel displaying SQL question metadata, tabs, description, and schema.
  */
 const SqlQuestionPanel = ({
+  questionId,
   question,
   questionsLoading,
   questionsError,
@@ -25,51 +26,63 @@ const SqlQuestionPanel = ({
     "bg-[var(--bg-warning-subtle)] text-[var(--color-warning)]";
 
   return (
-    <section className="overflow-hidden rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
+    <section className="flex h-full min-h-0 flex-col overflow-hidden bg-[var(--bg-surface)]">
       {/* Question Header */}
-      <div className="border-b border-[var(--border-default)] p-5">
+      <div className="flex shrink-0 flex-col gap-1.5 border-b border-[var(--border-default)] bg-[var(--bg-muted)] px-5 py-3.5">
         {questionsLoading ? (
-          <p className="text-sm text-[var(--text-muted)]">
-            Loading question...
-          </p>
+          <>
+            <p className="text-xs font-mono text-[var(--text-secondary)]">
+              Loading question...
+            </p>
+            <div className="mt-1 h-7 w-48 animate-pulse rounded bg-[var(--bg-hover)]" />
+          </>
         ) : questionsError ? (
-          <div className="text-[var(--color-danger)]">
-            <h2 className="font-semibold">Could not load question</h2>
-            <p className="mt-2 text-sm">{questionsError}</p>
+          <div className="py-1 text-[var(--color-danger)]">
+            <h2 className="text-lg font-bold">Error Loading Problem</h2>
+            <p className="mt-1 text-xs">{questionsError}</p>
           </div>
         ) : question ? (
           <>
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span className="rounded bg-[var(--bg-muted)] px-2 py-1 text-xs font-semibold text-[var(--color-primary)]">
-                SQL TRACK
+            <div className="flex items-center gap-2 text-[11px] font-mono">
+              <span className="rounded bg-[var(--bg-hover)] px-1.5 py-0.5 font-semibold uppercase tracking-wider text-[var(--color-primary)]">
+                SQL Track
               </span>
-              <span
-                className={`rounded px-2 py-1 text-xs font-semibold uppercase ${difficultyClass}`}
-              >
-                {question.difficulty}
-              </span>
+              {questionId && (
+                <>
+                  <span className="text-[var(--border-strong)]">•</span>
+                  <span className="max-w-[140px] truncate text-[var(--text-secondary)]">
+                    ID: {questionId}
+                  </span>
+                </>
+              )}
             </div>
-            <h2 className="text-xl font-bold text-[var(--text-primary)]">
-              {question.title}
-            </h2>
-            <p className="mt-2 text-xs text-[var(--text-muted)]">
-              Solve this SQL problem using PostgreSQL.
-            </p>
+            <div className="mt-0.5 flex items-baseline justify-between gap-2">
+              <h2 className="text-xl font-bold tracking-tight text-[var(--text-primary)]">
+                {question.title}
+              </h2>
+              {question.difficulty && (
+                <span
+                  className={`shrink-0 rounded-full border border-[var(--border-default)] px-2.5 py-0.5 text-[11px] font-mono font-semibold uppercase ${difficultyClass}`}
+                >
+                  {question.difficulty}
+                </span>
+              )}
+            </div>
           </>
         ) : null}
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-6 overflow-x-auto border-b border-[var(--border-default)] px-5">
+      <div className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-4">
         {["description", "schema"].map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => onTabChange(tab)}
-            className={`cursor-pointer whitespace-nowrap border-b-2 py-3 text-sm font-semibold capitalize transition ${
+            className={`cursor-pointer whitespace-nowrap border-b-2 px-3 py-2 text-xs font-medium capitalize transition ${
               activeTab === tab
-                ? "border-[var(--color-primary)] text-[var(--color-primary)]"
-                : "border-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                ? "border-[var(--color-primary)] font-semibold text-[var(--color-primary)]"
+                : "border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
             }`}
           >
             {tab === "description" ? "Description" : "Database Schema"}
@@ -78,7 +91,7 @@ const SqlQuestionPanel = ({
       </div>
 
       {/* Panel Content */}
-      <div className="max-h-[calc(100vh-220px)] min-h-[450px] overflow-y-auto p-5">
+      <div className="min-h-0 flex-1 overflow-y-auto p-5 text-sm leading-relaxed">
         {activeTab === "description" ? (
           <SqlQuestionDescription question={question} />
         ) : (
