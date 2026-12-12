@@ -14,6 +14,8 @@ const useSubmissionHistory = (questionId) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [selectedCode, setSelectedCode] = useState(null);
+  const [codeCopied, setCodeCopied] = useState(false);
+  const [clipboardError, setClipboardError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
   const [languageFilter, setLanguageFilter] = useState("all");
@@ -133,6 +135,37 @@ const useSubmissionHistory = (questionId) => {
     setPage(1);
   };
 
+  const openCode = (submission) => {
+    setSelectedCode(submission);
+    setCodeCopied(false);
+    setClipboardError("");
+  };
+
+  const closeCode = () => {
+    setSelectedCode(null);
+    setCodeCopied(false);
+    setClipboardError("");
+  };
+
+  const copySelectedCode = async () => {
+    if (!selectedCode) return;
+
+    try {
+      if (typeof navigator.clipboard?.writeText !== "function") {
+        throw new Error("Clipboard access is unavailable.");
+      }
+
+      await navigator.clipboard.writeText(selectedCode.code);
+      setCodeCopied(true);
+      setClipboardError("");
+    } catch {
+      setCodeCopied(false);
+      setClipboardError(
+        "Could not copy code. Check clipboard permissions and try again.",
+      );
+    }
+  };
+
   const paginationItems = [];
   const firstVisiblePage = Math.max(
     1,
@@ -174,6 +207,8 @@ const useSubmissionHistory = (questionId) => {
     verdictFilter,
     dateFilter,
     newestFirst,
+    codeCopied,
+    clipboardError,
     paginationItems,
     clearFilters,
     changeSearchTerm,
@@ -188,8 +223,9 @@ const useSubmissionHistory = (questionId) => {
       setPage((current) =>
         Math.min(pagination.totalPages, current + 1),
       ),
-    openCode: setSelectedCode,
-    closeCode: () => setSelectedCode(null),
+    openCode,
+    closeCode,
+    copySelectedCode,
   };
 };
 
