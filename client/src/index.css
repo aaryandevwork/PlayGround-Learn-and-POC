@@ -43,6 +43,18 @@
   --button-secondary-bg: #EEF2FF;
   --button-secondary-text: #4338CA;
 
+  /* Status and editor surfaces */
+  --bg-success-subtle: #ECFDF5;
+  --bg-danger-subtle: #FEF2F2;
+  --bg-warning-subtle: #FFFBEB;
+  --bg-info-subtle: #EEF2FF;
+  --bg-code-editor: #0F172A;
+  --bg-code-editor-header: #1E293B;
+  --bg-code-editor-hover: #1E293B;
+  --bg-overlay: rgb(15 23 42 / 45%);
+  --text-code-editor: #F8FAFC;
+  --text-code-muted: #94A3B8;
+
   /* Typography */
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
@@ -97,6 +109,18 @@
   --button-secondary-bg: #252B50;
   --button-secondary-text: #C7D2FE;
 
+  /* Status and editor surfaces */
+  --bg-success-subtle: #064E3B;
+  --bg-danger-subtle: #450A0A;
+  --bg-warning-subtle: #451A03;
+  --bg-info-subtle: #252B50;
+  --bg-code-editor: #0F172A;
+  --bg-code-editor-header: #1E293B;
+  --bg-code-editor-hover: #334155;
+  --bg-overlay: rgb(0 0 0 / 60%);
+  --text-code-editor: #F8FAFC;
+  --text-code-muted: #94A3B8;
+
   /* Shadows */
   --shadow-card: 0 1px 3px rgb(0 0 0 / 25%);
   --shadow-dropdown: 0 8px 24px rgb(0 0 0 / 30%);
@@ -133,5 +157,5 @@ pre {
 
 ::selection {
   background: var(--color-primary);
-  color: #FFFFFF;
+  color: var(--button-primary-text);
 }
