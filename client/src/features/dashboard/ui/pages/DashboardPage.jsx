@@ -28,7 +28,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <main className="min-h-screen bg-[#faf8ff] text-[#131b2e] font-[Inter,sans-serif] pt-4 px-8 pb-12 w-full max-w-[1600px] mx-auto">
+    <main className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)] font-[Inter,sans-serif] pt-4 px-8 pb-12 w-full max-w-[1600px] mx-auto">
       <div className="flex flex-col gap-6">
         {/* Top Summary Statistics Bento (Requirement 5: Functional Problem Stats) */}
         <TotalProblemsBento />
@@ -43,14 +43,14 @@ export default function DashboardPage() {
           {/* Right Focus & Status Sidebar (Col 4) */}
           <div className="col-span-12 lg:col-span-4 flex flex-col gap-6">
             {/* Card 1: Urgent Assignment Card */}
-            <div className="bg-gradient-to-br from-[#3525cd] to-[#4f46e5] rounded-xl p-5 text-white shadow-md relative overflow-hidden">
+            <div className="bg-gradient-to-br from-[var(--color-primary-hover)] to-[var(--color-primary)] rounded-xl p-5 text-[var(--button-primary-text)] shadow-md relative overflow-hidden">
               <div className="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
 
               <div className="flex items-center justify-between">
-                <span className="px-2 py-0.5 rounded bg-white/20 text-white font-mono text-[11px] font-semibold uppercase tracking-wider">
+                <span className="px-2 py-0.5 rounded bg-white/20 text-[var(--button-primary-text)] font-mono text-[11px] font-semibold uppercase tracking-wider">
                   Required Lab
                 </span>
-                <span className="flex items-center gap-1 font-mono text-[11px] text-[#e2dfff] bg-black/25 px-2 py-0.5 rounded">
+                <span className="flex items-center gap-1 font-mono text-[11px] text-white/90 bg-black/25 px-2 py-0.5 rounded">
                   <Clock size={12} /> 36h remaining
                 </span>
               </div>
@@ -59,7 +59,7 @@ export default function DashboardPage() {
                 <h3 className="text-xl font-bold leading-tight">
                   CS-301 Algorithmic Sandbox
                 </h3>
-                <p className="mt-1.5 text-xs text-[#c3c0ff] leading-relaxed">
+                <p className="mt-1.5 text-xs text-white/80 leading-relaxed">
                   Due Friday at 11:59 PM. Includes 4 dynamic programming
                   subproblems and memory benchmark analysis.
                 </p>
@@ -67,10 +67,10 @@ export default function DashboardPage() {
 
               <div className="mt-5 flex items-center justify-between pt-1">
                 <div className="flex flex-col">
-                  <span className="font-mono text-[10px] text-[#c3c0ff]">
+                  <span className="font-mono text-[10px] text-white/75">
                     Assigned by
                   </span>
-                  <span className="text-xs font-semibold text-white">
+                  <span className="text-xs font-semibold text-[var(--button-primary-text)]">
                     Prof. Vance
                   </span>
                 </div>
@@ -78,7 +78,7 @@ export default function DashboardPage() {
                 <button
                   type="button"
                   onClick={() => navigate("/student/questions")}
-                  className="px-3 py-1.5 rounded bg-white text-[#3525cd] hover:bg-[#f2f3ff] text-xs font-semibold shadow-xs transition-colors flex items-center gap-1"
+                  className="px-3 py-1.5 rounded bg-[var(--bg-surface)] text-[var(--color-primary)] hover:bg-[var(--bg-hover)] text-xs font-semibold shadow-xs transition-colors flex items-center gap-1"
                 >
                   <span>Open Lab Specs</span>
                   <ExternalLink size={13} />
@@ -87,27 +87,27 @@ export default function DashboardPage() {
             </div>
 
             {/* Card 2: Weekly Progress with Mini Bar Chart */}
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-[#eaedff] flex flex-col">
+            <div className="bg-[var(--bg-surface)] rounded-xl p-5 shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Flag size={17} className="text-[#3525cd]" />
-                  <span className="text-sm font-semibold text-[#131b2e]">
+                  <Flag size={17} className="text-[var(--color-primary)]" />
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
                     Weekly Goal
                   </span>
                 </div>
-                <span className="font-mono text-[11px] text-[#777587]">
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
                   2 days left in cycle
                 </span>
               </div>
 
               <div className="mt-4 flex items-baseline justify-between">
                 <div className="flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold tracking-tight text-[#131b2e]">
+                  <span className="text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                     5
                   </span>
-                  <span className="text-xs text-[#777587]">of 7 problems</span>
+                  <span className="text-xs text-[var(--text-muted)]">of 7 problems</span>
                 </div>
-                <span className="font-mono text-xs font-bold text-emerald-700">
+                <span className="font-mono text-xs font-bold text-[var(--color-success)]">
                   71% reached
                 </span>
               </div>
@@ -118,15 +118,15 @@ export default function DashboardPage() {
                   {/* Mon */}
                   <div className="flex flex-col items-center gap-1 flex-1">
                     <div
-                      className="w-5 bg-[#eaedff] rounded-t flex items-end"
+                      className="w-5 bg-[var(--bg-muted)] rounded-t flex items-end"
                       style={{ height: "48px" }}
                     >
                       <div
-                        className="w-full bg-[#4f46e5] rounded-t"
+                        className="w-full bg-[var(--color-secondary)] rounded-t"
                         style={{ height: "100%" }}
                       ></div>
                     </div>
-                    <span className="font-mono text-[10px] text-[#777587]">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
                       M (2)
                     </span>
                   </div>
@@ -134,15 +134,15 @@ export default function DashboardPage() {
                   {/* Tue */}
                   <div className="flex flex-col items-center gap-1 flex-1">
                     <div
-                      className="w-5 bg-[#eaedff] rounded-t flex items-end"
+                      className="w-5 bg-[var(--bg-muted)] rounded-t flex items-end"
                       style={{ height: "24px" }}
                     >
                       <div
-                        className="w-full bg-[#4f46e5] rounded-t"
+                        className="w-full bg-[var(--color-secondary)] rounded-t"
                         style={{ height: "100%" }}
                       ></div>
                     </div>
-                    <span className="font-mono text-[10px] text-[#777587]">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
                       T (1)
                     </span>
                   </div>
@@ -150,10 +150,10 @@ export default function DashboardPage() {
                   {/* Wed */}
                   <div className="flex flex-col items-center gap-1 flex-1">
                     <div
-                      className="w-5 bg-[#eaedff] rounded-t"
+                      className="w-5 bg-[var(--bg-muted)] rounded-t"
                       style={{ height: "4px" }}
                     ></div>
-                    <span className="font-mono text-[10px] text-[#777587]">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
                       W (0)
                     </span>
                   </div>
@@ -161,15 +161,15 @@ export default function DashboardPage() {
                   {/* Thu */}
                   <div className="flex flex-col items-center gap-1 flex-1">
                     <div
-                      className="w-5 bg-[#eaedff] rounded-t flex items-end"
+                      className="w-5 bg-[var(--bg-muted)] rounded-t flex items-end"
                       style={{ height: "24px" }}
                     >
                       <div
-                        className="w-full bg-[#4f46e5] rounded-t"
+                        className="w-full bg-[var(--color-secondary)] rounded-t"
                         style={{ height: "100%" }}
                       ></div>
                     </div>
-                    <span className="font-mono text-[10px] text-[#777587]">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
                       T (1)
                     </span>
                   </div>
@@ -177,15 +177,15 @@ export default function DashboardPage() {
                   {/* Fri */}
                   <div className="flex flex-col items-center gap-1 flex-1">
                     <div
-                      className="w-5 bg-[#eaedff] rounded-t flex items-end"
+                      className="w-5 bg-[var(--bg-muted)] rounded-t flex items-end"
                       style={{ height: "24px" }}
                     >
                       <div
-                        className="w-full bg-[#4f46e5] rounded-t"
+                        className="w-full bg-[var(--color-secondary)] rounded-t"
                         style={{ height: "100%" }}
                       ></div>
                     </div>
-                    <span className="font-mono text-[10px] text-[#777587]">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
                       F (1)
                     </span>
                   </div>
@@ -193,15 +193,15 @@ export default function DashboardPage() {
                   {/* Sat (Today) */}
                   <div className="flex flex-col items-center gap-1 flex-1">
                     <div
-                      className="w-5 bg-[#eaedff] rounded-t flex items-end"
+                      className="w-5 bg-[var(--bg-muted)] rounded-t flex items-end"
                       style={{ height: "60px" }}
                     >
                       <div
-                        className="w-full bg-[#3525cd] rounded-t"
+                        className="w-full bg-[var(--color-primary)] rounded-t"
                         style={{ height: "40px" }}
                       ></div>
                     </div>
-                    <span className="font-mono text-[10px] font-bold text-[#3525cd]">
+                    <span className="font-mono text-[10px] font-bold text-[var(--color-primary)]">
                       S (0/2)
                     </span>
                   </div>
@@ -209,81 +209,81 @@ export default function DashboardPage() {
                   {/* Sun */}
                   <div className="flex flex-col items-center gap-1 flex-1">
                     <div
-                      className="w-5 bg-[#f2f3ff] rounded-t border-dashed border border-slate-300"
+                      className="w-5 bg-[var(--bg-muted)] rounded-t border-dashed border border-[var(--border-strong)]"
                       style={{ height: "12px" }}
                     ></div>
-                    <span className="font-mono text-[10px] text-[#777587]">
+                    <span className="font-mono text-[10px] text-[var(--text-muted)]">
                       S
                     </span>
                   </div>
                 </div>
               </div>
 
-              <p className="mt-4 text-[#464555] text-xs leading-relaxed">
+              <p className="mt-4 text-[var(--text-secondary)] text-xs leading-relaxed">
                 Solve 2 more questions before Sunday midnight to maintain your
                 weekly performance rank.
               </p>
             </div>
 
             {/* Card 3: MicroVM Sandbox Engine Real-time status */}
-            <div className="bg-white rounded-xl p-5 shadow-sm border border-[#eaedff] flex flex-col">
+            <div className="bg-[var(--bg-surface)] rounded-xl p-5 shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col">
               <div className="flex items-center justify-between pb-2">
                 <div className="flex items-center gap-2">
-                  <Cpu size={17} className="text-emerald-700" />
-                  <span className="text-sm font-semibold text-[#131b2e]">
+                  <Cpu size={17} className="text-[var(--color-success)]" />
+                  <span className="text-sm font-semibold text-[var(--text-primary)]">
                     MicroVM Engine
                   </span>
                 </div>
 
-                <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 font-mono text-[11px] font-semibold flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
+                <span className="px-2 py-0.5 rounded bg-[var(--bg-success-subtle)] text-[var(--color-success)] font-mono text-[11px] font-semibold flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--color-success)] animate-pulse"></span>
                   Node 04 Online
                 </span>
               </div>
 
-              <div className="mt-2 flex flex-col gap-1.5 font-mono text-[11px] text-[#464555]">
-                <div className="flex items-center justify-between p-2 rounded bg-[#f2f3ff]">
+              <div className="mt-2 flex flex-col gap-1.5 font-mono text-[11px] text-[var(--text-secondary)]">
+                <div className="flex items-center justify-between p-2 rounded bg-[var(--bg-muted)]">
                   <span>Runtimes Loaded</span>
-                  <span className="font-semibold text-[#131b2e]">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     Python 3.12.3 • PG 16.1
                   </span>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded bg-[#f2f3ff]">
+                <div className="flex items-center justify-between p-2 rounded bg-[var(--bg-muted)]">
                   <span>IPC Gateway Latency</span>
-                  <span className="font-semibold text-emerald-700">
+                  <span className="font-semibold text-[var(--color-success)]">
                     &lt; 42 ms
                   </span>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded bg-[#f2f3ff]">
+                <div className="flex items-center justify-between p-2 rounded bg-[var(--bg-muted)]">
                   <span>Cgroup Confinement</span>
-                  <span className="font-semibold text-[#131b2e]">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     256MB RAM / 0.5 vCPU
                   </span>
                 </div>
-                <div className="flex items-center justify-between p-2 rounded bg-[#f2f3ff]">
+                <div className="flex items-center justify-between p-2 rounded bg-[var(--bg-muted)]">
                   <span>SQL Ephemeral Storage</span>
-                  <span className="font-semibold text-[#131b2e]">
+                  <span className="font-semibold text-[var(--text-primary)]">
                     TempFS (read-committed)
                   </span>
                 </div>
               </div>
 
               {diagnosticsResult && (
-                <div className="mt-3 p-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-mono flex items-center gap-1.5">
-                  <Check size={14} className="text-emerald-600" />
+                <div className="mt-3 p-2 rounded bg-[var(--bg-success-subtle)] border border-[var(--color-success)] text-[var(--color-success)] text-xs font-mono flex items-center gap-1.5">
+                  <Check size={14} className="text-[var(--color-success)]" />
                   <span>{diagnosticsResult}</span>
                 </div>
               )}
 
-              <div className="mt-4 pt-2 border-t border-[#eaedff]/60 flex items-center justify-between">
-                <span className="font-mono text-[11px] text-[#777587]">
+              <div className="mt-4 pt-2 border-t border-[var(--border-default)] flex items-center justify-between">
+                <span className="font-mono text-[11px] text-[var(--text-muted)]">
                   v2.4 Kernel-level isolation
                 </span>
                 <button
                   type="button"
                   onClick={handleTestDiagnostics}
                   disabled={diagnosticsRunning}
-                  className="font-mono text-[11px] text-[#3525cd] hover:text-[#4f46e5] font-semibold transition-colors disabled:opacity-50"
+                  className="font-mono text-[11px] text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] font-semibold transition-colors disabled:opacity-50"
                 >
                   {diagnosticsRunning ? "Running..." : "Test Diagnostics"}
                 </button>

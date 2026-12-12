@@ -26,22 +26,22 @@ import useContinuePracticing from "../../hooks/useContinuePracticing";
 // ── Mapping helpers ─────────────────────────────────────────────────────────
 
 const ICON_MAP = {
-  python: { icon: Code2, iconColor: "text-[#3525cd]" },
-  sql: { icon: Database, iconColor: "text-[#4648d4]" },
+  python: { icon: Code2, iconColor: "text-[var(--color-primary)]" },
+  sql: { icon: Database, iconColor: "text-[var(--color-secondary)]" },
 };
 
 const DIFFICULTY_MAP = {
   easy: {
     label: "Easy",
-    bg: "bg-[#ECFDF5] text-[#059669]",
+    bg: "bg-[var(--bg-success-subtle)] text-[var(--color-success)]",
   },
   medium: {
     label: "Medium",
-    bg: "bg-[#FFFBEB] text-[#D97706]",
+    bg: "bg-[var(--bg-warning-subtle)] text-[var(--color-warning)]",
   },
   hard: {
     label: "Hard",
-    bg: "bg-[#FEF2F2] text-[#DC2626]",
+    bg: "bg-[var(--bg-danger-subtle)] text-[var(--color-danger)]",
   },
 };
 
@@ -113,17 +113,17 @@ export default function ContinuePracticing() {
   return (
     <div className="flex flex-col gap-4">
       {/* ── Section Toolbar ───────────────────────────────────────────── */}
-      <div className="bg-white rounded-xl p-4 shadow-sm border border-[#eaedff] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+      <div className="bg-[var(--bg-surface)] rounded-xl p-4 shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
         <div className="flex items-center gap-4 flex-wrap">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#3525cd]" />
-            <span className="text-base font-semibold text-[#131b2e]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[var(--color-primary)]" />
+            <span className="text-base font-semibold text-[var(--text-primary)]">
               Continue Practicing
             </span>
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-1 bg-[#eaedff] p-1 rounded-lg">
+          <div className="flex items-center gap-1 bg-[var(--bg-muted)] p-1 rounded-lg">
             {["all", "python", "sql"].map((f) => (
               <button
                 key={f}
@@ -131,8 +131,8 @@ export default function ContinuePracticing() {
                 onClick={() => setActiveFilter(f)}
                 className={`px-3 py-1 rounded text-xs font-mono font-semibold transition-all ${
                   activeFilter === f
-                    ? "bg-white text-[#3525cd] shadow-xs"
-                    : "text-[#464555] hover:text-[#131b2e]"
+                    ? "bg-[var(--bg-surface)] text-[var(--color-primary)] shadow-xs"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {f === "all"
@@ -147,7 +147,7 @@ export default function ContinuePracticing() {
 
         <Link
           to="/student/questions"
-          className="flex items-center gap-1 text-xs font-mono font-semibold text-[#3525cd] hover:text-[#4f46e5] transition-colors"
+          className="flex items-center gap-1 text-xs font-mono font-semibold text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] transition-colors"
         >
           <span>Browse Complete Library</span>
           <ArrowRight size={14} />
@@ -159,7 +159,7 @@ export default function ContinuePracticing() {
         {/* Loading */}
         {loading && (
           <div className="flex justify-center items-center py-10">
-            <span className="text-sm text-[#777587] font-mono animate-pulse">
+            <span className="text-sm text-[var(--text-muted)] font-mono animate-pulse">
               Loading challenges...
             </span>
           </div>
@@ -167,7 +167,7 @@ export default function ContinuePracticing() {
 
         {/* Error */}
         {!loading && error && (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-4 text-sm text-red-600 font-mono flex items-center gap-2">
+          <div className="bg-[var(--bg-danger-subtle)] border border-[var(--color-danger)] rounded-xl p-4 text-sm text-[var(--color-danger)] font-mono flex items-center gap-2">
             <AlertCircle size={16} />
             {error}
           </div>
@@ -175,7 +175,7 @@ export default function ContinuePracticing() {
 
         {/* Empty */}
         {!loading && !error && filteredChallenges.length === 0 && (
-          <div className="bg-white rounded-xl p-6 text-center text-sm text-[#777587] font-mono border border-[#eaedff]">
+          <div className="bg-[var(--bg-surface)] rounded-xl p-6 text-center text-sm text-[var(--text-muted)] font-mono border border-[var(--border-default)]">
             No challenges found.
           </div>
         )}
@@ -189,18 +189,18 @@ export default function ContinuePracticing() {
             return (
               <div
                 key={challenge.id}
-                className="bg-white rounded-xl p-4 shadow-sm hover:shadow-md transition-all border border-[#eaedff] flex flex-col md:flex-row md:items-center justify-between gap-4"
+                className="bg-[var(--bg-surface)] rounded-xl p-4 shadow-[var(--shadow-card)] hover:shadow-md transition-all border border-[var(--border-default)] flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 {/* Left — icon + meta */}
                 <div className="flex items-start gap-4 min-w-0">
-                  <div className="w-10 h-10 rounded-lg bg-[#eaedff] flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-[var(--bg-muted)] flex items-center justify-center shrink-0">
                     <Icon size={20} className={challenge.iconColor} />
                   </div>
 
                   <div className="flex flex-col min-w-0">
                     {/* Title row */}
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-semibold text-[#131b2e] truncate">
+                      <span className="text-base font-semibold text-[var(--text-primary)] truncate">
                         {challenge.title}
                       </span>
                       <span
@@ -208,33 +208,33 @@ export default function ContinuePracticing() {
                       >
                         {challenge.difficulty}
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-[#eaedff] text-[#131b2e] text-[11px] font-mono">
+                      <span className="px-2 py-0.5 rounded bg-[var(--bg-muted)] text-[var(--text-primary)] text-[11px] font-mono">
                         {challenge.engine}
                       </span>
                       {challenge.tag && (
-                        <span className="px-2 py-0.5 rounded bg-[#3525cd]/10 text-[#3525cd] text-[11px] font-mono font-semibold">
+                        <span className="px-2 py-0.5 rounded bg-[var(--bg-info-subtle)] text-[var(--color-primary)] text-[11px] font-mono font-semibold">
                           {challenge.tag}
                         </span>
                       )}
                     </div>
 
                     {/* Sub-row */}
-                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[#464555] text-xs">
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-[var(--text-secondary)] text-xs">
                       <span className="truncate max-w-[260px]">
                         {challenge.topic}
                       </span>
-                      <span className="text-[#c7c4d8]">•</span>
+                      <span className="text-[var(--border-strong)]">•</span>
                       {challenge.isError ? (
-                        <span className="font-mono text-[11px] text-red-600 flex items-center gap-1 font-medium">
+                        <span className="font-mono text-[11px] text-[var(--color-danger)] flex items-center gap-1 font-medium">
                           <AlertCircle size={13} /> {challenge.testsInfo}
                         </span>
                       ) : (
-                        <span className="font-mono text-[11px] text-emerald-700 flex items-center gap-1 font-medium">
+                        <span className="font-mono text-[11px] text-[var(--color-success)] flex items-center gap-1 font-medium">
                           <CheckCircle2 size={13} /> {challenge.testsInfo}
                         </span>
                       )}
-                      <span className="text-[#c7c4d8]">•</span>
-                      <span className="font-mono text-[11px] text-[#777587]">
+                      <span className="text-[var(--border-strong)]">•</span>
+                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
                         {challenge.stats}
                       </span>
                     </div>
@@ -248,14 +248,14 @@ export default function ContinuePracticing() {
                       <span
                         className={`font-mono text-[11px] ${
                           challenge.isError
-                            ? "text-red-600 font-semibold"
-                            : "text-[#777587]"
+                            ? "text-[var(--color-danger)] font-semibold"
+                            : "text-[var(--text-muted)]"
                         }`}
                       >
                         {challenge.lastRunStatus}
                       </span>
                       {challenge.lastRun && (
-                        <span className="font-mono text-[11px] text-[#131b2e]">
+                        <span className="font-mono text-[11px] text-[var(--text-primary)]">
                           {challenge.lastRun}
                         </span>
                       )}
@@ -267,10 +267,10 @@ export default function ContinuePracticing() {
                     onClick={() => navigate(challenge.link)}
                     className={`px-4 py-2 rounded text-xs font-semibold flex items-center gap-1.5 shadow-xs transition-all active:scale-[0.99] ${
                       challenge.actionType === "primary"
-                        ? "bg-[#3525cd] hover:bg-[#4f46e5] text-white"
+                        ? "bg-[var(--color-primary)] hover:bg-[var(--color-primary-hover)] text-[var(--button-primary-text)]"
                         : challenge.actionType === "secondary"
-                          ? "bg-[#f2f3ff] hover:bg-[#eaedff] text-[#131b2e] border border-[#eaedff]"
-                          : "bg-[#f2f3ff] hover:bg-[#eaedff] text-[#3525cd] border border-[#dae2fd]"
+                          ? "bg-[var(--bg-muted)] hover:bg-[var(--bg-hover)] text-[var(--text-primary)] border border-[var(--border-default)]"
+                          : "bg-[var(--button-secondary-bg)] hover:bg-[var(--bg-hover)] text-[var(--button-secondary-text)] border border-[var(--border-default)]"
                     }`}
                   >
                     <span>{challenge.actionText}</span>
@@ -283,22 +283,22 @@ export default function ContinuePracticing() {
       </div>
 
       {/* ── Interactive Scratchpad ─────────────────────────────────────── */}
-      <div className="bg-white rounded-xl p-4 shadow-sm border border-[#eaedff]">
+      <div className="bg-[var(--bg-surface)] rounded-xl p-4 shadow-[var(--shadow-card)] border border-[var(--border-default)]">
         <div className="flex items-center justify-between pb-3">
           <div className="flex items-center gap-2">
-            <Terminal size={18} className="text-[#3525cd]" />
-            <span className="text-sm font-semibold text-[#131b2e]">
+            <Terminal size={18} className="text-[var(--color-primary)]" />
+            <span className="text-sm font-semibold text-[var(--text-primary)]">
               Interactive Scratchpad
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded bg-[#eaedff] font-mono text-[11px] text-[#131b2e]">
+            <span className="px-2 py-0.5 rounded bg-[var(--bg-muted)] font-mono text-[11px] text-[var(--text-primary)]">
               Auto-evaluate
             </span>
             <button
               type="button"
               onClick={handleResetScratchpad}
-              className="p-1 rounded text-[#777587] hover:text-[#131b2e] hover:bg-[#eaedff] transition-colors"
+              className="p-1 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition-colors"
               title="Reset Scratchpad"
             >
               <RotateCcw size={15} />
@@ -306,24 +306,24 @@ export default function ContinuePracticing() {
           </div>
         </div>
 
-        <div className="bg-[#1e2433] rounded-lg p-4 font-mono text-xs text-white shadow-inner">
-          <div className="flex items-center justify-between text-[#94a3b8] text-[11px] pb-2 border-b border-slate-700/50">
+        <div className="bg-[var(--bg-code-editor)] rounded-lg p-4 font-mono text-xs text-[var(--text-code-editor)] shadow-inner">
+          <div className="flex items-center justify-between text-[var(--text-code-muted)] text-[11px] pb-2 border-b border-[var(--border-default)]/40">
             <span># Fast Python REPL Test</span>
-            <span className="text-emerald-400">Mem: 14.2 MB</span>
+            <span className="text-[var(--color-tertiary)]">Mem: 14.2 MB</span>
           </div>
           <div className="mt-3 space-y-1">
-            <p className="text-slate-300">
+            <p className="text-[var(--text-code-editor)]">
               &gt;&gt;&gt;{" "}
-              <span className="text-emerald-400 font-semibold">from</span>{" "}
+              <span className="text-[var(--color-tertiary)] font-semibold">from</span>{" "}
               collections{" "}
-              <span className="text-emerald-400 font-semibold">import</span>{" "}
+              <span className="text-[var(--color-tertiary)] font-semibold">import</span>{" "}
               deque
             </p>
-            <p className="text-slate-300">
+            <p className="text-[var(--text-code-editor)]">
               &gt;&gt;&gt; q = deque([10, 20, 30])
             </p>
-            <p className="text-slate-300">&gt;&gt;&gt; {scratchpadInput}</p>
-            <p className="text-emerald-300 pt-1 font-semibold">
+            <p className="text-[var(--text-code-editor)]">&gt;&gt;&gt; {scratchpadInput}</p>
+            <p className="text-[var(--color-tertiary)] pt-1 font-semibold">
               {scratchpadOutput}
             </p>
           </div>

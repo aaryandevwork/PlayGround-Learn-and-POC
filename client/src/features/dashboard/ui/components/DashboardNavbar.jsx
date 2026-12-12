@@ -10,11 +10,11 @@ export default function DashboardNavbar({ onSearch }) {
 
 
   return (
-    <header className="fixed top-0 left-64 right-0 h-16 bg-[#faf8ff]/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 px-8 flex items-center justify-between gap-4 border-b border-[#eaedff]">
+    <header className="fixed top-0 left-64 right-0 h-16 bg-[var(--bg-surface)]/85 backdrop-blur-xl shadow-[var(--shadow-card)] z-40 px-8 flex items-center justify-between gap-4 border-b border-[var(--border-default)]">
       {/* Left: Greeting and Class Tag */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
-          <span className="text-base font-semibold text-[#131b2e] tracking-tight">
+          <span className="text-base font-semibold text-[var(--text-primary)] tracking-tight">
             Welcome back, {displayName}!
           </span>
           <span className="text-base">👋</span>
@@ -47,23 +47,23 @@ export default function DashboardNavbar({ onSearch }) {
         <button
           type="button"
           aria-label="Notifications"
-          className="relative p-2 rounded-xl text-[#464555] hover:bg-[#f2f3ff] hover:text-[#131b2e] transition-colors"
+          className="relative p-2 rounded-xl text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] transition-colors"
         >
           <Bell size={19} />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white"></span>
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[var(--color-danger)] ring-2 ring-[var(--bg-surface)]"></span>
         </button>
 
         {/* User Badge */}
-        <div className="flex items-center gap-3 pl-3 border-l border-[#eaedff]">
+        <div className="flex items-center gap-3 pl-3 border-l border-[var(--border-default)]">
           <div className="hidden sm:flex flex-col text-right">
-            <span className="text-xs font-semibold text-[#131b2e] leading-tight">
+            <span className="text-xs font-semibold text-[var(--text-primary)] leading-tight">
               {displayName}
             </span>
-            <span className="font-mono text-[10px] text-[#777587]">
+            <span className="font-mono text-[10px] text-[var(--text-muted)]">
               {displayRole}
             </span>
           </div>
-          <div className="w-8 h-8 rounded-full bg-[#3525cd] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+          <div className="w-8 h-8 rounded-full bg-[var(--color-primary)] text-[var(--button-primary-text)] flex items-center justify-center font-bold text-xs shadow-xs">
             {displayName.charAt(0).toUpperCase()}
           </div>
         </div>
