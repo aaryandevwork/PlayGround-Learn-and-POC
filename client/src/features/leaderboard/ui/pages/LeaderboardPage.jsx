@@ -95,7 +95,7 @@ const LeaderboardPage = () => {
               <button
                 onClick={nextPage}
                 disabled={!pagination?.hasNextPage || loading}
-                className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-40"
               >
                 Next
               </button>
