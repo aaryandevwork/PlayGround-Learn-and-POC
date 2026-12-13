@@ -93,7 +93,7 @@ const AppRoutes = () => {
             },
             {
               path: "python",
-              element: <PythonEditorPageSecond />,
+              element: <PythonEditorPage />,
             },
             {
               path: "sql",

@@ -1,12 +1,12 @@
 import { useNavigate } from "react-router";
-import { UserRound } from "lucide-react";
 import { useSelector } from "react-redux";
+import { UserRound, ArrowLeft } from "lucide-react";
 
 const SqlEditorHeader = ({ questionId }) => {
   const navigate = useNavigate();
   const { user } = useSelector((state) => state.auth);
 
-  const currentDate  = new Intl.DateTimeFormat("en-IN", {
+  const currentDate = new Intl.DateTimeFormat("en-IN", {
     day: "2-digit",
     month: "short",
     year: "numeric",
@@ -29,13 +29,26 @@ const SqlEditorHeader = ({ questionId }) => {
   return (
     <header className="z-30 flex h-14 w-full shrink-0 items-center justify-between gap-2 border-b border-[var(--border-default)] bg-[var(--bg-surface)] px-3 shadow-[var(--shadow-card)] sm:px-5">
       {/* Logo */}
-      <div className="flex shrink-0 items-center gap-2">
-        <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-primary)] text-sm font-bold text-[var(--button-primary-text)]">
-          PG
+      {/* Logo + Back to Problems */}
+      <div className="flex shrink-0 items-center gap-3">
+        <div className="flex items-center gap-2">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-primary)] text-sm font-bold text-[var(--button-primary-text)]">
+            PG
+          </div>
+
+          <span className="hidden text-base font-bold tracking-tight text-[var(--text-primary)] sm:inline">
+            Play<span className="text-[var(--color-primary)]">Ground</span>
+          </span>
         </div>
-        <span className="hidden text-base font-bold tracking-tight text-[var(--text-primary)] sm:inline">
-          Play<span className="text-[var(--color-primary)]">Ground</span>
-        </span>
+
+        <button
+          type="button"
+          onClick={() => navigate(-1)}
+          className="flex cursor-pointer items-center gap-1.5 rounded-md  px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border border-[var(--border-default)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+        >
+          <ArrowLeft size={14} />
+          Back to problems
+        </button>
       </div>
 
       {/* Navigation */}
@@ -65,7 +78,7 @@ const SqlEditorHeader = ({ questionId }) => {
 
         <div className="flex items-center gap-2 rounded-md border-2 border-[var(--border-default)] bg-[var(--bg-surface)] py-1 pl-2 pr-1.5">
           <span className="max-w-24 truncate text-xs font-semibold text-[var(--text-primary)] sm:max-w-32">
-            {user.name}
+            {user?.name || "Student"}
           </span>
 
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[var(--color-primary)] text-[var(--button-primary-text)]">
