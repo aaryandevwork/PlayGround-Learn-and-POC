@@ -1,4 +1,5 @@
 import useSqlhook from "../../hooks/useSqlhook";
+import useResizablePanel from "../../hooks/useResizablePanel";
 import SqlEditorHeader from "../components/SqlEditorHeader";
 import SqlQuestionPanel from "../components/SqlQuestionPanel";
 import SqlCodeEditorPanel from "../components/SqlCodeEditorPanel";
@@ -33,6 +34,7 @@ const SQLQuestionEditor = () => {
     submitSQL,
   } = useSqlhook();
 
+  const { leftWidth, containerRef, startDragging } = useResizablePanel(40);
   const isEditorDisabled = questionsLoading || !question;
 
   return (
@@ -40,7 +42,11 @@ const SQLQuestionEditor = () => {
       <div className="mx-auto max-w-[1600px]">
         <SqlEditorHeader questionId={questionId} />
 
-        <div className="grid grid-cols-1 items-start lg:grid-cols-[40%_minmax(0,1fr)]">
+        <div
+          ref={containerRef}
+          className="flex flex-col items-stretch lg:flex-row"
+          style={{ "--left-panel-width": `${leftWidth}%` }}
+        >
           <SqlQuestionPanel
             questionId={questionId}
             question={question}
@@ -53,7 +59,24 @@ const SQLQuestionEditor = () => {
             schemaError={schemaError}
           />
 
-          <section className="flex min-w-0 flex-col gap-4">
+          <div
+            onMouseDown={startDragging}
+            className="group hidden w-1.5 shrink-0 cursor-col-resize items-center justify-center transition-colors lg:flex"
+            style={{ background: "var(--border-default)" }}
+            onMouseEnter={(event) => {
+              event.currentTarget.style.background = "var(--color-primary)";
+            }}
+            onMouseLeave={(event) => {
+              event.currentTarget.style.background = "var(--border-default)";
+            }}
+          >
+            <div
+              className="h-8 w-0.5 rounded-full"
+              style={{ background: "var(--border-strong)" }}
+            />
+          </div>
+
+          <section className="flex min-w-0 flex-1 flex-col gap-4">
             <SqlCodeEditorPanel
               query={query}
               onQueryChange={handleQueryChange}

@@ -26,7 +26,9 @@ const SqlQuestionPanel = ({
     "bg-[var(--bg-warning-subtle)] text-[var(--color-warning)]";
 
   return (
-    <section className="flex h-full min-h-0 flex-col overflow-hidden bg-[var(--bg-surface)]">
+    <section
+      className="flex min-h-0 w-full shrink-0 flex-col overflow-hidden bg-[var(--bg-surface)] lg:w-[var(--left-panel-width)] lg:min-w-[320px] lg:max-w-[65%]"
+    >
       {/* Question Header */}
       <div className="flex shrink-0 flex-col gap-1.5 border-b border-[var(--border-default)] bg-[var(--bg-muted)] px-5 py-3.5">
         {questionsLoading ? (
