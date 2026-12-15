@@ -57,121 +57,6 @@ export const createQuestions = async (req, res) => {
   }
 };
 
-// export const getQuestions = async (req, res) => {
-//   try {
-//     const questions = await Question.find()
-//       .select("-testCases -setupSql")
-//       .sort({ createdAt: -1 });
-
-//     return res.status(200).json({
-//       success: true,
-//       count: questions.length,
-//       data: questions,
-//     });
-//   } catch (error) {
-//     return res.status(500).json({
-//       success: false,
-//       message: "Failed to fetch questions",
-//     });
-//   }
-// };
-
-// export const getQuestions = async (req, res) => {
-//   try {
-//     const {
-//       type,
-//       difficulty,
-//       search,
-//       status,
-//       page = 1,
-//       limit = 10,
-//     } = req.query;
-
-//     const pageNumber = Math.max(1, Number(page) || 1);
-//     const pageSize = Math.min(50, Math.max(1, Number(limit) || 10));
-
-//     const validTypes = ["python", "sql"];
-//     const validDifficulties = ["easy", "medium", "hard"];
-
-//     if (type && !validTypes.includes(type)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid question type",
-//       });
-//     }
-
-//     if (difficulty && !validDifficulties.includes(difficulty)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid difficulty",
-//       });
-//     }
-
-//     if (status && !["published", "draft"].includes(status)) {
-//       return res.status(400).json({
-//         success: false,
-//         message: "Invalid question status",
-//       });
-//     }
-
-//     const filter = {};
-
-//     // Students can see only published questions.
-//     if (req.user.role !== "admin") {
-//       filter.isPublished = true;
-//     }
-
-//     // Type filter
-//     if (type) {
-//       filter.type = type;
-//     }
-
-//     // Difficulty filter
-//     if (difficulty) {
-//       filter.difficulty = difficulty;
-//     }
-
-//     // Search by question title
-//     if (search?.trim()) {
-//       filter.title = {
-//         $regex: search.trim(),
-//         $options: "i",
-//       };
-//     }
-
-//     // Status filter (admin only)
-//     if (req.user.role === "admin" && status) {
-//       filter.isPublished = status === "published";
-//     }
-
-//     const [questions, totalQuestions] = await Promise.all([
-//       Question.find(filter)
-//         .select("-testCases -sqlTestCases")
-//         .sort({ createdAt: -1 })
-//         .skip((pageNumber - 1) * pageSize)
-//         .limit(pageSize),
-
-//       Question.countDocuments(filter),
-//     ]);
-
-//     return res.status(200).json({
-//       success: true,
-//       count: questions.length,
-//       totalQuestions,
-//       currentPage: pageNumber,
-//       totalPages: Math.ceil(totalQuestions / pageSize),
-//       data: questions,
-//     });
-//   } catch (error) {
-//     console.error("Get questions error:", error);
-
-//     return res.status(500).json({
-//       success: false,
-//       message: "Failed to fetch questions",
-//     });
-//   }
-// };
-
 export const getQuestions = async (req, res) => {
   try {
     const {
@@ -749,6 +634,134 @@ export const getQuestionStats = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to fetch question statistics",
+    });
+  }
+};
+
+
+
+const escapeRegex = (value) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export const importQuestions = async (req, res) => {
+  try {
+    const { questions } = req.body;
+
+    const imported = [];
+    const failed = [];
+    const duplicates = [];
+
+    for (const [index, question] of questions.entries()) {
+      // 1. Check validation errors for this question
+      const validationErrors = req.importValidationErrors?.[index];
+
+      if (validationErrors?.length) {
+        failed.push({
+          index,
+          title: question?.title || null,
+          errors: validationErrors,
+        });
+
+        continue;
+      }
+
+      // 2. Normalize title
+      const normalizedTitle = question.title.trim();
+
+      // 3. Check duplicate in database
+      const existingQuestion = await Question.findOne({
+        title: {
+          $regex: `^${escapeRegex(normalizedTitle)}$`,
+          $options: "i",
+        },
+        type: question.type,
+      });
+
+      if (existingQuestion) {
+        duplicates.push({
+          index,
+          title: normalizedTitle,
+          type: question.type,
+          reason: "Question with this title and type already exists",
+        });
+
+        continue;
+      }
+
+      // 4. Prepare allowed question fields
+      const questionData = {
+        title: normalizedTitle,
+        type: question.type,
+        difficulty: question.difficulty ?? "easy",
+        description: question.description.trim(),
+        examples: question.examples,
+        constraints: question.constraints ?? [],
+        starterCode: question.starterCode ?? "",
+        points: question.points ?? 10,
+        isPublished: question.isPublished ?? false,
+      };
+
+      // Add Python-specific fields
+      if (question.type === "python") {
+        questionData.testCases = question.testCases;
+      }
+
+      // Add SQL-specific fields
+      if (question.type === "sql") {
+        questionData.sampleSetupSql = question.sampleSetupSql;
+        questionData.sqlTestCases = question.sqlTestCases;
+      }
+
+      // 5. Save question
+      try {
+        const createdQuestion = await Question.create(questionData);
+
+        imported.push({
+          index,
+          _id: createdQuestion._id,
+          title: createdQuestion.title,
+          type: createdQuestion.type,
+        });
+      } catch (error) {
+        failed.push({
+          index,
+          title: normalizedTitle,
+          errors: [
+            {
+              message:
+                error.name === "ValidationError"
+                  ? Object.values(error.errors)
+                      .map((item) => item.message)
+                      .join(", ")
+                  : "Failed to save question",
+            },
+          ],
+        });
+      }
+    }
+
+    // 6. Return import summary
+    return res.status(200).json({
+      success: true,
+      message: "Question import completed",
+      summary: {
+        total: questions.length,
+        imported: imported.length,
+        failed: failed.length,
+        duplicates: duplicates.length,
+      },
+      data: {
+        imported,
+        failed,
+        duplicates,
+      },
+    });
+  } catch (error) {
+    console.error("Import questions error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to import questions",
     });
   }
 };

@@ -1,7 +1,7 @@
 import express from 'express';
-import { createQuestions, deleteQuestion, getAdminQuestionById, getQuestionById, getQuestions, getQuestionStats, updateQuestion, updateQuestionPublishStatus } from '../controllers/question.controller.js';
+import { createQuestions, deleteQuestion, getAdminQuestionById, getQuestionById, getQuestions, getQuestionStats, importQuestions, updateQuestion, updateQuestionPublishStatus } from '../controllers/question.controller.js';
 import { authenticate, authorizeAdmin } from "../middlewares/auth.middleware.js"
-import { createQuestionValidator, updateQuestionValidator } from '../validators/question.validator.js';
+import { createQuestionValidator, importQuestionsValidator, updateQuestionValidator } from '../validators/question.validator.js';
 
 const router = express.Router();
 
@@ -17,6 +17,9 @@ router.patch("/:id/publish-status",authenticate, authorizeAdmin, updateQuestionP
 
 // Get student question statistics
 router.get("/stats", authenticate, getQuestionStats);
+
+// add questions in bulk
+router.post("/import", authenticate, authorizeAdmin, importQuestionsValidator, importQuestions)
 
 //get single published question
 router.get("/:id",authenticate,getQuestionById);
