@@ -22,8 +22,7 @@ export const createQuestions = async (req, res) => {
     }
 
     const question = await Question.create({
-      ...data,
-      createdBy: req.user.userId,
+      ...data
     });
 
     return res.status(201).json({
@@ -37,7 +36,6 @@ export const createQuestions = async (req, res) => {
         description: question.description,
         points: question.points,
         isPublished: question.isPublished,
-        createdBy: question.createdBy,
         createdAt: question.createdAt,
       },
     });
