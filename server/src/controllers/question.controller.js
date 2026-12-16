@@ -541,10 +541,12 @@ export const updateQuestion = async (req, res) => {
   }
 };
 
+
 export const deleteQuestion = async (req, res) => {
   try {
     const { id } = req.params;
 
+    // 1. Validate question ID
     if (!mongoose.Types.ObjectId.isValid(id)) {
       return res.status(400).json({
         success: false,
@@ -552,7 +554,8 @@ export const deleteQuestion = async (req, res) => {
       });
     }
 
-    const question = await Question.findByIdAndDelete(id);
+    // 2. Check whether question exists
+    const question = await Question.findById(id);
 
     if (!question) {
       return res.status(404).json({
@@ -561,12 +564,25 @@ export const deleteQuestion = async (req, res) => {
       });
     }
 
+    // 3. Delete all submissions related to this question
+    const deletedSubmissions = await Submission.deleteMany({
+      question: question._id,
+    });
+
+    // 4. Delete the question
+    await Question.deleteOne({
+      _id: question._id,
+    });
+
+    // 5. Send response
     return res.status(200).json({
       success: true,
-      message: "Question deleted successfully",
+      message: "Question and related submissions deleted successfully",
       data: {
         _id: question._id,
+        questionNumber: question.questionNumber,
         title: question.title,
+        deletedSubmissions: deletedSubmissions.deletedCount,
       },
     });
   } catch (error) {
@@ -578,6 +594,7 @@ export const deleteQuestion = async (req, res) => {
     });
   }
 };
+
 
 export const getQuestionStats = async (req, res) => {
   try {
