@@ -22,7 +22,7 @@ export const createQuestions = async (req, res) => {
     }
 
     const question = await Question.create({
-      ...data
+      ...data,
     });
 
     return res.status(201).json({
@@ -557,7 +557,6 @@ export const deleteQuestion = async (req, res) => {
   }
 };
 
-
 export const getQuestionStats = async (req, res) => {
   try {
     const userId = req.user.userId;
@@ -579,11 +578,7 @@ export const getQuestionStats = async (req, res) => {
           _id: "$question",
           hasAccepted: {
             $max: {
-              $cond: [
-                { $eq: ["$verdict", "ACCEPTED"] },
-                1,
-                0,
-              ],
+              $cond: [{ $eq: ["$verdict", "ACCEPTED"] }, 1, 0],
             },
           },
         },
@@ -601,7 +596,7 @@ export const getQuestionStats = async (req, res) => {
       .lean();
 
     const publishedQuestionIds = new Set(
-      publishedQuestions.map((question) => question._id.toString())
+      publishedQuestions.map((question) => question._id.toString()),
     );
 
     // 4. Calculate completed and attempted counts
@@ -638,10 +633,7 @@ export const getQuestionStats = async (req, res) => {
   }
 };
 
-
-
-const escapeRegex = (value) =>
-  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export const importQuestions = async (req, res) => {
   try {
@@ -762,6 +754,114 @@ export const importQuestions = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to import questions",
+    });
+  }
+};
+
+export const exportQuestions = async (req, res) => {
+  try {
+    const { type = "all" } = req.query;
+
+    // Validate question type
+    if (!["all", "python", "sql"].includes(type)) {
+      return res.status(400).json({
+        success: false,
+        message: "Type must be all, python, or sql",
+      });
+    }
+
+    // Pagination
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(
+      200,
+      Math.max(1, parseInt(req.query.limit, 10) || 100),
+    );
+
+    const skip = (page - 1) * limit;
+
+    // Build filter
+    const filter = {};
+
+    if (type !== "all") {
+      filter.type = type;
+    }
+
+    // Fetch questions and total count
+    const [questions, total] = await Promise.all([
+      Question.find(filter)
+        .select(
+          "title type difficulty description examples constraints starterCode testCases sampleSetupSql sqlTestCases points",
+        )
+        .sort({ createdAt: -1, _id: 1 })
+        .skip(skip)
+        .limit(limit)
+        .lean(),
+
+      Question.countDocuments(filter),
+    ]);
+
+    const exportData = questions.map((question) => {
+      const commonData = {
+        title: question.title,
+        type: question.type,
+        difficulty: question.difficulty,
+        description: question.description,
+
+        examples: question.examples.map(({ input, output, explanation }) => ({
+          input,
+          output,
+          ...(explanation !== undefined && { explanation }),
+        })),
+
+        constraints: question.constraints,
+        points: question.points,
+      };
+
+      if (question.type === "python") {
+        return {
+          ...commonData,
+          starterCode: question.starterCode,
+          testCases: question.testCases.map(({ input, expectedOutput }) => ({
+            input,
+            expectedOutput,
+          })),
+        };
+      }
+
+      return {
+        ...commonData,
+        sampleSetupSql: question.sampleSetupSql,
+        sqlTestCases: question.sqlTestCases.map(
+          ({ setupSql, expectedColumns, expectedRows, orderMatters }) => ({
+            setupSql,
+            expectedColumns,
+            expectedRows,
+            orderMatters,
+          }),
+        ),
+      };
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Questions exported successfully",
+      pagination: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+        hasNextPage: page * limit < total,
+      },
+      data: {
+        questions : exportData,
+      },
+    });
+  } catch (error) {
+    console.error("Export questions error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to export questions",
     });
   }
 };
