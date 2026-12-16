@@ -2,6 +2,7 @@ import { matchedData } from "express-validator";
 import Question from "../models/question.model.js";
 import mongoose from "mongoose";
 import Submission from "../models/submission.model.js";
+import { getNextQuestionNumber } from "../utils/questionNumberGenerator.js";
 
 export const createQuestions = async (req, res) => {
   try {
@@ -9,6 +10,7 @@ export const createQuestions = async (req, res) => {
       locations: ["body"],
     });
 
+    // 1. Check duplicate question
     const existingQuestion = await Question.findOne({
       title: data.title,
       type: data.type,
@@ -21,15 +23,30 @@ export const createQuestions = async (req, res) => {
       });
     }
 
-    const question = await Question.create({
+    // 2. Validate question before generating number
+    const validationQuestion = new Question({
       ...data,
+      questionNumber: 0,
     });
 
+    await validationQuestion.validate();
+
+    // 3. Generate next global question number
+    const questionNumber = await getNextQuestionNumber();
+
+    // 4. Save question with generated number
+    const question = await Question.create({
+      ...data,
+      questionNumber,
+    });
+
+    // 5. Send response
     return res.status(201).json({
       success: true,
       message: "Question created successfully",
       data: {
         _id: question._id,
+        questionNumber: question.questionNumber,
         title: question.title,
         type: question.type,
         difficulty: question.difficulty,
@@ -420,9 +437,14 @@ export const updateQuestion = async (req, res) => {
     const newTitle = req.body.title ?? question.title;
     const newType = req.body.type ?? question.type;
 
+    const normalizedTitle = newTitle.trim();
+
     const duplicateQuestion = await Question.findOne({
       _id: { $ne: question._id },
-      title: newTitle,
+      title: {
+        $regex: `^${escapeRegex(normalizedTitle)}$`,
+        $options: "i",
+      },
       type: newType,
     });
 
@@ -704,13 +726,28 @@ export const importQuestions = async (req, res) => {
         questionData.sqlTestCases = question.sqlTestCases;
       }
 
-      // 5. Save question
       try {
-        const createdQuestion = await Question.create(questionData);
+        // 5. Validate question before allocating a number
+        const validationQuestion = new Question({
+          ...questionData,
+          questionNumber: 0,
+        });
+
+        await validationQuestion.validate();
+
+        // 6. Generate global question number
+        const questionNumber = await getNextQuestionNumber();
+
+        // 7. Save question with generated number
+        const createdQuestion = await Question.create({
+          ...questionData,
+          questionNumber,
+        });
 
         imported.push({
           index,
           _id: createdQuestion._id,
+          questionNumber: createdQuestion.questionNumber,
           title: createdQuestion.title,
           type: createdQuestion.type,
         });
@@ -732,7 +769,7 @@ export const importQuestions = async (req, res) => {
       }
     }
 
-    // 6. Return import summary
+    // 8. Return import summary
     return res.status(200).json({
       success: true,
       message: "Question import completed",
@@ -790,7 +827,7 @@ export const exportQuestions = async (req, res) => {
     // Fetch questions and total count
     const questionsQuery = Question.find(filter)
       .select(
-        "title type difficulty description examples constraints starterCode testCases sampleSetupSql sqlTestCases points",
+        "title type difficulty description examples constraints starterCode testCases sampleSetupSql sqlTestCases points questionNumber",
       )
       .sort({ createdAt: -1, _id: 1 });
 
@@ -818,6 +855,7 @@ export const exportQuestions = async (req, res) => {
 
         constraints: question.constraints,
         points: question.points,
+        questionNumber: question.questionNumber,
       };
 
       if (question.type === "python") {

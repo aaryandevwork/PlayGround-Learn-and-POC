@@ -8,6 +8,12 @@ const questionSchema = new mongoose.Schema(
       trim: true,
     },
 
+    questionNumber: {
+      type: Number,
+      required: true,
+      immutable: true,
+    },
+
     type: {
       type: String,
       enum: ["python", "sql"],
@@ -90,6 +96,8 @@ const questionSchema = new mongoose.Schema(
     timestamps: true,
   },
 );
+
+questionSchema.index({ questionNumber: 1 }, { unique: true });
 
 const Question = mongoose.model("Questions", questionSchema);
 
