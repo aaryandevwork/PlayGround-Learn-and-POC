@@ -760,7 +760,8 @@ export const importQuestions = async (req, res) => {
 
 export const exportQuestions = async (req, res) => {
   try {
-    const { type = "all" } = req.query;
+    const { type = "all", download = "false" } = req.query;
+    const isDownload = download === "true";
 
     // Validate question type
     if (!["all", "python", "sql"].includes(type)) {
@@ -787,16 +788,18 @@ export const exportQuestions = async (req, res) => {
     }
 
     // Fetch questions and total count
-    const [questions, total] = await Promise.all([
-      Question.find(filter)
-        .select(
-          "title type difficulty description examples constraints starterCode testCases sampleSetupSql sqlTestCases points",
-        )
-        .sort({ createdAt: -1, _id: 1 })
-        .skip(skip)
-        .limit(limit)
-        .lean(),
+    const questionsQuery = Question.find(filter)
+      .select(
+        "title type difficulty description examples constraints starterCode testCases sampleSetupSql sqlTestCases points",
+      )
+      .sort({ createdAt: -1, _id: 1 });
 
+    if (!isDownload) {
+      questionsQuery.skip(skip).limit(limit);
+    }
+
+    const [questions, total] = await Promise.all([
+      questionsQuery.lean(),
       Question.countDocuments(filter),
     ]);
 
@@ -842,6 +845,27 @@ export const exportQuestions = async (req, res) => {
       };
     });
 
+    if (isDownload) {
+      const fileName = `playground-questions-${type}.json`;
+
+      return res
+        .status(200)
+        .setHeader("Content-Type", "application/json")
+        .setHeader("Content-Disposition", `attachment; filename="${fileName}"`)
+        .send(
+          JSON.stringify(
+            {
+              success: true,
+              data: {
+                questions: exportData,
+              },
+            },
+            null,
+            2,
+          ),
+        );
+    }
+
     return res.status(200).json({
       success: true,
       message: "Questions exported successfully",
@@ -853,7 +877,7 @@ export const exportQuestions = async (req, res) => {
         hasNextPage: page * limit < total,
       },
       data: {
-        questions : exportData,
+        questions: exportData,
       },
     });
   } catch (error) {
