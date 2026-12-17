@@ -140,15 +140,27 @@ export const getQuestions = async (req, res) => {
     }
 
     // Search in both title and description
+    // Search in title, description and question number
     if (search?.trim()) {
-      const escapedSearch = search
-        .trim()
-        .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const searchTerm = search.trim();
 
-      filter.$or = [
+      const escapedSearch = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+      const searchConditions = [
         { title: { $regex: escapedSearch, $options: "i" } },
         { description: { $regex: escapedSearch, $options: "i" } },
       ];
+
+      // Support Q-0012 and 12 formats
+      const questionNumber = searchTerm.match(/^(?:Q-)?0*(\d+)$/i);
+
+      if (questionNumber) {
+        searchConditions.push({
+          questionNumber: Number(questionNumber[1]),
+        });
+      }
+
+      filter.$or = searchConditions;
     }
 
     // Admin publication status filter
@@ -541,7 +553,6 @@ export const updateQuestion = async (req, res) => {
   }
 };
 
-
 export const deleteQuestion = async (req, res) => {
   try {
     const { id } = req.params;
@@ -594,7 +605,6 @@ export const deleteQuestion = async (req, res) => {
     });
   }
 };
-
 
 export const getQuestionStats = async (req, res) => {
   try {

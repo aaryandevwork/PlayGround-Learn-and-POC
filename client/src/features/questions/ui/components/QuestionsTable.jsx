@@ -7,6 +7,7 @@ const QuestionsTable = ({
   getStatus,
   getDifficultyStyle,
 }) => {
+  console.log(questions);
   return (
     <section className="overflow-hidden rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)]">
       {/* Table Header */}

@@ -1,4 +1,3 @@
-
 import {
   CheckCircle2,
   Circle,
@@ -30,12 +29,19 @@ const QuestionRow = ({
       </td>
 
       {/* Problem Details */}
+      {/* Problem Details */}
       <td className="max-w-md px-4 py-4">
         <button
           type="button"
           onClick={() => openQuestion(question._id)}
-          className="group flex max-w-full items-center gap-1 text-left font-semibold text-[var(--text-primary)] transition hover:text-[var(--color-primary)]"
+          className="group flex max-w-full items-center gap-2 text-left font-semibold text-[var(--text-primary)] transition hover:text-[var(--color-primary)]"
         >
+          {/* Question Number */}
+          <span className="shrink-0 rounded bg-[var(--bg-muted)] px-2 py-1 text-[10px] font-semibold tracking-wide text-[var(--text-muted)]">
+            Q-{String(question.questionNumber).padStart(4, "0")}
+          </span>
+
+          {/* Question Title */}
           <span className="break-words font-semibold">{question.title}</span>
 
           <ArrowUpRight
@@ -53,15 +59,9 @@ const QuestionRow = ({
       <td className="px-4 py-4">
         <div className="inline-flex items-center gap-2 rounded-md bg-[var(--bg-muted)] px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)]">
           {question.type === "python" ? (
-            <Code2
-              size={16}
-              className="text-[var(--color-primary)]"
-            />
+            <Code2 size={16} className="text-[var(--color-primary)]" />
           ) : (
-            <Database
-              size={16}
-              className="text-[var(--color-secondary)]"
-            />
+            <Database size={16} className="text-[var(--color-secondary)]" />
           )}
 
           <span className="capitalize">
