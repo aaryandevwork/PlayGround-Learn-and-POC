@@ -14,3 +14,17 @@ export const getNextQuestionNumber = async () => {
 
   return counter.seq;
 };
+
+export const getNextSubmissionNumber = async () => {
+  const counter = await Counter.findOneAndUpdate(
+    { _id: "submission" },
+    { $inc: { seq: 1 } },
+    {
+      new: true,
+      upsert: true,
+      setDefaultsOnInsert: true,
+    },
+  );
+
+  return counter.seq;
+};

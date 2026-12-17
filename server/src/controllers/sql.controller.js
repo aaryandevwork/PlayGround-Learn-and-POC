@@ -19,6 +19,7 @@ import { executeStudentQuery } from "../services/sqlExecution.service.js";
 import { compareSqlResults } from "../services/sqlJudge.service.js";
 import { getSQLSchema } from "../services/sqlSchema.service.js";
 import { calculateSubmissionScore } from "../utils/submissionScoring.js";
+import { getNextSubmissionNumber } from "../utils/numberGenerator.js";
 
 const MAX_ROWS = 1000;
 const BATCH_SIZE = 25;
@@ -424,8 +425,12 @@ export const submitSQL = async (req, res) => {
       questionPoints: question.points,
     });
 
-    // 6. Save submission
+    // 6. Generate global submission number
+    const submissionNumber = await getNextSubmissionNumber();
+
+    // 7. Save submission
     const submission = await Submission.create({
+      submissionNumber,
       user: userId,
       question: question._id,
       language: "sql",
@@ -442,6 +447,7 @@ export const submitSQL = async (req, res) => {
       message: "SQL submission evaluated successfully",
       data: {
         submissionId: submission._id,
+        submissionNumber : submission.submissionNumber,
         verdict,
         passedTestCases,
         totalTestCases: testCases.length,

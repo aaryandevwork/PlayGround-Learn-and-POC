@@ -3,6 +3,7 @@ import Question from "../models/question.model.js";
 import { executePython } from "../services/pythonExecution.service.js";
 import Submission from "../models/submission.model.js";
 import { calculateSubmissionScore } from "../utils/submissionScoring.js";
+import { getNextSubmissionNumber } from "../utils/numberGenerator.js";
 
 // Existing: Run Code
 export const executePythonController = async (req, res) => {
@@ -131,8 +132,12 @@ export const submitPythonController = async (req, res) => {
       questionPoints: question.points,
     });
 
-    // 4. Save submission in MongoDB
+    // 4. Generate global submission number
+    const submissionNumber = await getNextSubmissionNumber();
+
+    // 5. Save submission in MongoDB
     const submission = await Submission.create({
+      submissionNumber,
       user: userId,
       question: question._id,
       language: "python",
@@ -144,10 +149,11 @@ export const submitPythonController = async (req, res) => {
       pointsAwarded,
     });
 
-    // 5. Return verdict without exposing hidden test cases
+    // 6. Return verdict without exposing hidden test cases
     return res.status(200).json({
       success: true,
       submissionId: submission._id,
+      submissionNumber: submission.submissionNumber,
       verdict,
       totalTestCases: testCases.length,
       passedTestCases,

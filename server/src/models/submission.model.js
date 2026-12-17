@@ -2,6 +2,14 @@ import mongoose from "mongoose";
 
 const submissionSchema = new mongoose.Schema(
   {
+    submissionNumber: {
+      type: Number,
+      required: true,
+      unique: true,
+      immutable: true,
+      min: 1,
+      validate: Number.isInteger,
+    },
     user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "users",

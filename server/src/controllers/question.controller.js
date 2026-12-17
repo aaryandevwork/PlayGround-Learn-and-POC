@@ -2,7 +2,7 @@ import { matchedData } from "express-validator";
 import Question from "../models/question.model.js";
 import mongoose from "mongoose";
 import Submission from "../models/submission.model.js";
-import { getNextQuestionNumber } from "../utils/questionNumberGenerator.js";
+import { getNextQuestionNumber } from "../utils/numberGenerator.js";
 
 export const createQuestions = async (req, res) => {
   try {
