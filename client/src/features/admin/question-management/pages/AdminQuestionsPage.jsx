@@ -8,6 +8,10 @@ import {
 } from "../services/questionApi";
 import QuestionFilters from "../components/QuestionFilters";
 import QuestionsPagination from "../components/QuestionsPagination";
+import ImportQuestionsModal from "../components/ImportQuestionsModal";
+import ExportQuestionsModal from "../components/ExportQuestionsModal";
+import { Download, Upload, Sparkles } from "lucide-react";
+import AIQuestionGuideModal from "../components/AIQuestionGuideModal";
 
 const AdminQuestionsPage = () => {
   const navigate = useNavigate();
@@ -26,6 +30,10 @@ const AdminQuestionsPage = () => {
   const [status, setStatus] = useState("");
 
   const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  const [showImportModal, setShowImportModal] = useState(false);
+  const [showExportModal, setShowExportModal] = useState(false);
+  const [showAIGuideModal, setShowAIGuideModal] = useState(false);
 
   const fetchQuestions = async () => {
     try {
@@ -84,16 +92,17 @@ const AdminQuestionsPage = () => {
   }, [currentPage, debouncedSearch, type, difficulty, status]);
 
   //Debounce Concept
-useEffect(() => {
-  const timer = setTimeout(() => {
-    setDebouncedSearch(search);
-  }, 400);
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 400);
 
-  return () => clearTimeout(timer);
-}, [search]);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   return (
     <div className="space-y-6 p-6">
+      {/* Page Header */}
       {/* Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
@@ -106,13 +115,55 @@ useEffect(() => {
           </p>
         </div>
 
-        <button
-          onClick={() => navigate("/admin/questions/new")}
-          className="rounded-lg bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
-        >
-          + Create Question
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => setShowImportModal(true)}
+            className="inline-flex items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-muted)]"
+          >
+            <Upload size={16} />
+            Import
+          </button>
+
+          <button
+            onClick={() => setShowAIGuideModal(true)}
+            className="inline-flex items-center gap-2 rounded-md border border-purple-500/30 bg-purple-500/10 px-4 py-2 text-sm font-medium text-purple-600 transition-colors hover:border-purple-500/50 hover:bg-purple-500/15 dark:text-purple-400"
+          >
+            <Sparkles size={16} />
+            AI Question Guide
+          </button>
+
+          <button
+            onClick={() => setShowExportModal(true)}
+            className="inline-flex items-center gap-2 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-muted)]"
+          >
+            <Download size={16} />
+            Export
+          </button>
+
+          <button
+            onClick={() => navigate("/admin/questions/new")}
+            className="rounded-md bg-[var(--color-primary)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+          >
+            + Create Question
+          </button>
+        </div>
       </div>
+
+      <ImportQuestionsModal
+        isOpen={showImportModal}
+        onClose={() => setShowImportModal(false)}
+        onImportSuccess={fetchQuestions}
+      />
+
+      <ExportQuestionsModal
+        isOpen={showExportModal}
+        onClose={() => setShowExportModal(false)}
+      />
+
+      <AIQuestionGuideModal
+        isOpen={showAIGuideModal}
+        onClose={() => setShowAIGuideModal(false)}
+      />
 
       <QuestionFilters
         search={search}
@@ -163,7 +214,11 @@ useEffect(() => {
           />
 
           {/* Pagination */}
-          <QuestionsPagination currentPage={currentPage} setCurrentPage={setCurrentPage} totalPages={totalPages} />
+          <QuestionsPagination
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            totalPages={totalPages}
+          />
         </>
       )}
     </div>

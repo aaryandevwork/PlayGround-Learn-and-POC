@@ -62,3 +62,25 @@ export const updateQuestionPublishStatus = async (id, isPublished) => {
 
   return response.data;
 };
+
+
+export const exportQuestions = async (type = "all") => {
+  const response = await axiosInstance.get("/questions/export", {
+    params: {
+      type,
+      download: true,
+    },
+    responseType: "blob",
+  });
+
+  return response;
+};
+
+
+export const importQuestions = async (questions) => {
+  const response = await axiosInstance.post("/questions/import", {
+    questions,
+  });
+
+  return response.data;
+};

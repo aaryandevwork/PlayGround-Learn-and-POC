@@ -101,7 +101,7 @@ const EditQuestionPage = () => {
         </div>
       )}
 
-      <div className="max-w-3xl rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-6">
+      <div className="max-w-7xl rounded border border-[var(--border-default)] bg-[var(--bg-surface)] p-6">
         <QuestionForm
           initialData={question}
           onSubmit={handleUpdateQuestion}

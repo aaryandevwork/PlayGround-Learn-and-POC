@@ -874,11 +874,13 @@ export const exportQuestions = async (req, res) => {
         difficulty: question.difficulty,
         description: question.description,
 
-        examples: question.examples.map(({ input, output, explanation }) => ({
-          input,
-          output,
-          ...(explanation !== undefined && { explanation }),
-        })),
+        examples: (question.examples || []).map(
+          ({ input, output, explanation }) => ({
+            input,
+            output,
+            ...(explanation !== undefined && { explanation }),
+          }),
+        ),
 
         constraints: question.constraints,
         points: question.points,
