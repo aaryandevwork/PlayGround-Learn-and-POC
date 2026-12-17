@@ -1,4 +1,3 @@
-
 import { Search, FilterX } from "lucide-react";
 
 const QuestionFilters = ({
@@ -10,8 +9,8 @@ const QuestionFilters = ({
   onDifficultyChange,
   status,
   onStatusChange,
-  resetFilters,
   questionCount,
+  resetFilters,
 }) => {
   const typeOptions = [
     { label: "All Types", value: "" },
@@ -40,10 +39,11 @@ const QuestionFilters = ({
           type="button"
           onClick={() => onChange(item.value)}
           aria-pressed={value === item.value}
-          className={`shrink-0 rounded-md px-3 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${value === item.value
-            ? "bg-[var(--bg-surface)] text-[var(--color-primary)] shadow-sm"
-            : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
+          className={`shrink-0 rounded-md px-3 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm ${
+            value === item.value
+              ? "bg-[var(--bg-surface)] text-[var(--color-primary)] shadow-sm"
+              : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          }`}
         >
           {item.label}
         </button>
@@ -54,7 +54,6 @@ const QuestionFilters = ({
   return (
     <section className="rounded border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] sm:p-5">
       <div className="flex flex-col gap-4">
-
         {/* Search and Type */}
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative min-w-0 flex-1">
@@ -79,18 +78,13 @@ const QuestionFilters = ({
         {/* Difficulty and Status */}
         <div className="flex flex-col gap-4 border-t border-[var(--border-default)] pt-4">
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-
             {/* Difficulty */}
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <span className="w-24 shrink-0 text-sm font-medium text-[var(--text-muted)]">
                 Difficulty
               </span>
 
-              {renderSlider(
-                difficultyOptions,
-                difficulty,
-                onDifficultyChange
-              )}
+              {renderSlider(difficultyOptions, difficulty, onDifficultyChange)}
             </div>
 
             {/* Status */}
@@ -99,11 +93,7 @@ const QuestionFilters = ({
                 Status
               </span>
 
-              {renderSlider(
-                statusOptions,
-                status,
-                onStatusChange
-              )}
+              {renderSlider(statusOptions, status, onStatusChange)}
             </div>
           </div>
 

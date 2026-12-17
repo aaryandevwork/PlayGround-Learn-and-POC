@@ -28,6 +28,7 @@ const AdminQuestionsPage = () => {
   const [type, setType] = useState("");
   const [difficulty, setDifficulty] = useState("");
   const [status, setStatus] = useState("");
+  const [totalQuestions, setTotalQuestions] = useState(0);
 
   const [debouncedSearch, setDebouncedSearch] = useState("");
 
@@ -51,6 +52,7 @@ const AdminQuestionsPage = () => {
 
       setQuestions(response.data || []);
       setTotalPages(response.totalPages || 1);
+      setTotalQuestions(response.totalQuestions || 0);
     } catch (error) {
       console.error("Fetch questions error:", error);
 
@@ -85,6 +87,15 @@ const AdminQuestionsPage = () => {
     } finally {
       setDeleteLoading(false);
     }
+  };
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setDebouncedSearch("");
+    setType("");
+    setDifficulty("");
+    setStatus("");
+    setCurrentPage(1);
   };
 
   useEffect(() => {
@@ -186,6 +197,8 @@ const AdminQuestionsPage = () => {
           setStatus(value);
           setCurrentPage(1);
         }}
+        questionCount={totalQuestions}
+        resetFilters={handleResetFilters}
       />
 
       {/* Questions Table */}
