@@ -44,11 +44,7 @@ export const getMySubmissions = async (req, res) => {
     }
     const language = languageValue?.trim().toLowerCase();
     const validLanguages = ["python", "sql"];
-    if (
-      language &&
-      language !== "all" &&
-      !validLanguages.includes(language)
-    ) {
+    if (language && language !== "all" && !validLanguages.includes(language)) {
       return res.status(400).json({
         success: false,
         message: "Invalid language",
@@ -97,16 +93,20 @@ export const getMySubmissions = async (req, res) => {
         message: "Invalid date filter",
       });
     }
-    const normalizedDate = String(dateValue).toLowerCase().replace(/[\s_-]/g, "");
+    const normalizedDate = String(dateValue)
+      .toLowerCase()
+      .replace(/[\s_-]/g, "");
     const dateDaysByFilter = {
-      "7": 7,
+      7: 7,
       last7days: 7,
-      "30": 30,
+      30: 30,
       last30days: 30,
       all: null,
       alltime: null,
     };
-    if (!Object.prototype.hasOwnProperty.call(dateDaysByFilter, normalizedDate)) {
+    if (
+      !Object.prototype.hasOwnProperty.call(dateDaysByFilter, normalizedDate)
+    ) {
       return res.status(400).json({
         success: false,
         message: "Invalid date filter",
@@ -179,74 +179,104 @@ export const getMySubmissions = async (req, res) => {
       };
     }
 
-    if (search) {
-      const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (search?.trim()) {
+      const searchTerm = search.trim();
+
+      const escapedSearch = searchTerm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       const searchPattern = new RegExp(escapedSearch, "i");
+
       const verdictSearchPattern = new RegExp(
         escapedSearch.replace(/\s+/g, "[_\\s]+"),
         "i",
       );
-      const searchConditions = [
-        { language: searchPattern },
-        { verdict: verdictSearchPattern },
-      ];
 
-      const submissionId = search.replace(/^#/, "");
-      if (mongoose.isValidObjectId(submissionId)) {
-        searchConditions.push({
-          _id: new mongoose.Types.ObjectId(submissionId),
-        });
-      }
+      const searchConditions = [];
 
-      const testRatio = search.match(/^(\d+)\s*\/\s*(\d+)$/);
-      if (testRatio) {
-        searchConditions.push({
-          passedTestCases: Number(testRatio[1]),
-          totalTestCases: Number(testRatio[2]),
-        });
-      } else if (/^\d+$/.test(search)) {
-        searchConditions.push({
-          $or: [
-            { passedTestCases: Number(search) },
-            { totalTestCases: Number(search) },
-          ],
-        });
-      }
+      // Search by submission number
+      const submissionNumberMatch = searchTerm.match(/^(?:SUB-?)?0*(\d+)$/i);
 
-      const Question = mongoose.models.Questions;
-      if (Question) {
-        const matchingQuestionIds = await Question.find({
-          title: searchPattern,
-        }).distinct("_id");
-        searchConditions.push({ question: { $in: matchingQuestionIds } });
+      if (submissionNumberMatch) {
+        const number = Number(submissionNumberMatch[1]);
+
+        if (Number.isSafeInteger(number) && number > 0) {
+          searchConditions.push({
+            submissionNumber: number,
+          });
+        }
+      } else {
+        // Search by language and verdict
+        searchConditions.push(
+          { language: searchPattern },
+          { verdict: verdictSearchPattern },
+        );
+
+        // Search by MongoDB ObjectId
+        const submissionId = searchTerm.replace(/^#/, "");
+
+        if (mongoose.isValidObjectId(submissionId)) {
+          searchConditions.push({
+            _id: new mongoose.Types.ObjectId(submissionId),
+          });
+        }
+
+        // Search by test case ratio
+        const testRatio = searchTerm.match(/^(\d+)\s*\/\s*(\d+)$/);
+
+        if (testRatio) {
+          searchConditions.push({
+            passedTestCases: Number(testRatio[1]),
+            totalTestCases: Number(testRatio[2]),
+          });
+        } else if (/^\d+$/.test(searchTerm)) {
+          searchConditions.push({
+            $or: [
+              { passedTestCases: Number(searchTerm) },
+              { totalTestCases: Number(searchTerm) },
+            ],
+          });
+        }
+
+        // Search by question title
+        const Question = mongoose.models.Questions;
+
+        if (Question) {
+          const matchingQuestionIds = await Question.find({
+            title: searchPattern,
+          }).distinct("_id");
+
+          searchConditions.push({
+            question: { $in: matchingQuestionIds },
+          });
+        }
       }
 
       filter.$or = searchConditions;
     }
 
-    const [submissions, total, statsTotal, accepted, failed] = await Promise.all([
-      Submission.find(filter)
-        .populate("question", "title type difficulty")
-        .select("-__v")
-        .sort({ createdAt: sortDirection, _id: sortDirection })
-        .skip((page - 1) * limit)
-        .limit(limit)
-        .lean(),
+    const [submissions, total, statsTotal, accepted, failed] =
+      await Promise.all([
+        Submission.find(filter)
+          .populate("question", "title type difficulty")
+          .select("-__v")
+          .sort({ createdAt: sortDirection, _id: sortDirection })
+          .skip((page - 1) * limit)
+          .limit(limit)
+          .lean(),
 
-      Submission.countDocuments(filter),
+        Submission.countDocuments(filter),
 
-      Submission.countDocuments(scopeFilter),
+        Submission.countDocuments(scopeFilter),
 
-      Submission.countDocuments({
-        ...scopeFilter,
-        verdict: "ACCEPTED",
-      }),
+        Submission.countDocuments({
+          ...scopeFilter,
+          verdict: "ACCEPTED",
+        }),
 
-      Submission.countDocuments({
-        ...scopeFilter,
-        verdict: { $ne: "ACCEPTED" },
-      }),
-    ]);
+        Submission.countDocuments({
+          ...scopeFilter,
+          verdict: { $ne: "ACCEPTED" },
+        }),
+      ]);
 
     const acceptanceRate =
       statsTotal > 0 ? Number(((accepted / statsTotal) * 100).toFixed(1)) : 0;

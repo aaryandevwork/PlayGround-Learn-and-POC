@@ -19,7 +19,8 @@ const verdictStyles = {
   RUNTIME_ERROR: "bg-[var(--bg-warning-subtle)] text-[var(--color-warning)]",
   TIME_LIMIT_EXCEEDED:
     "bg-[var(--bg-warning-subtle)] text-[var(--color-warning)]",
-  OUTPUT_LIMIT_EXCEEDED: "bg-[var(--bg-info-subtle)] text-[var(--color-secondary)]",
+  OUTPUT_LIMIT_EXCEEDED:
+    "bg-[var(--bg-info-subtle)] text-[var(--color-secondary)]",
 };
 
 const formatDate = (date) =>
@@ -79,9 +80,8 @@ export default function SubmissionHistory({ questionId }) {
         )
       : 0;
   const selectedLanguage =
-    languageOptions.find(
-      (option) => option.value === selectedCode?.language,
-    )?.label || selectedCode?.language;
+    languageOptions.find((option) => option.value === selectedCode?.language)
+      ?.label || selectedCode?.language;
 
   return (
     <section className="space-y-5">
@@ -118,12 +118,16 @@ export default function SubmissionHistory({ questionId }) {
                 {stats.total}
               </h2>
 
-              <p className="mt-2 text-xs text-[var(--text-muted)]">All your attempts</p>
+              <p className="mt-2 text-xs text-[var(--text-muted)]">
+                All your attempts
+              </p>
             </div>
 
             {/* Accepted */}
             <div className="rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)]">
-              <p className="text-sm font-medium text-[var(--text-secondary)]">Accepted</p>
+              <p className="text-sm font-medium text-[var(--text-secondary)]">
+                Accepted
+              </p>
 
               <h2 className="mt-3 text-3xl font-bold text-[var(--color-success)]">
                 {stats.accepted}
@@ -171,16 +175,15 @@ export default function SubmissionHistory({ questionId }) {
       </div>
 
       {loading && (
-        <p className="py-8 text-center text-[var(--text-secondary)]">Loading submissions...</p>
+        <p className="py-8 text-center text-[var(--text-secondary)]">
+          Loading submissions...
+        </p>
       )}
 
       {!loading && error && (
         <div className="rounded border border-[var(--color-danger)] bg-[var(--bg-danger-subtle)] p-4 text-[var(--color-danger)]">
           {error}
-          <button
-            onClick={retry}
-            className="ml-2 underline"
-          >
+          <button onClick={retry} className="ml-2 underline">
             Retry
           </button>
         </div>
@@ -213,9 +216,7 @@ export default function SubmissionHistory({ questionId }) {
                 <span className="sr-only">Filter by language</span>
                 <select
                   value={languageFilter}
-                  onChange={(event) =>
-                    changeLanguageFilter(event.target.value)
-                  }
+                  onChange={(event) => changeLanguageFilter(event.target.value)}
                   className="w-full cursor-pointer appearance-none rounded bg-[var(--bg-muted)] py-2 pl-3 pr-9 text-sm text-[var(--text-primary)] outline-none transition hover:bg-[var(--bg-hover)] focus:ring-2 focus:ring-[var(--focus-ring)]"
                 >
                   <option value="all">All Languages</option>
@@ -318,7 +319,9 @@ export default function SubmissionHistory({ questionId }) {
 
       {!loading && !error && stats.total === 0 && (
         <div className="rounded border border-[var(--border-default)] p-8 text-center">
-          <p className="font-medium text-[var(--text-primary)]">No submissions yet</p>
+          <p className="font-medium text-[var(--text-primary)]">
+            No submissions yet
+          </p>
           <p className="mt-1 text-sm text-[var(--text-secondary)]">
             Your submitted solutions will appear here.
           </p>
@@ -349,6 +352,9 @@ export default function SubmissionHistory({ questionId }) {
                       </th>
                     )}
                     <th className="whitespace-nowrap px-4 py-3 font-semibold">
+                      Submission ID
+                    </th>
+                    <th className="whitespace-nowrap px-4 py-3 font-semibold">
                       Language
                     </th>
                     <th className="whitespace-nowrap px-4 py-3 font-semibold">
@@ -377,6 +383,13 @@ export default function SubmissionHistory({ questionId }) {
                           {submission.question?.title || "Deleted question"}
                         </td>
                       )}
+
+                      <td className="whitespace-nowrap px-4 py-3.5">
+                        <span className="inline-flex rounded bg-[var(--bg-muted)] px-2 py-1 text-xs font-semibold tracking-wide text-[var(--text-secondary)]">
+                          SUB-
+                          {String(submission.submissionNumber).padStart(6, "0")}
+                        </span>
+                      </td>
 
                       <td className="whitespace-nowrap px-4 py-3.5">
                         <span className="inline-flex items-center rounded bg-[var(--bg-muted)] px-2 py-1 text-xs font-medium uppercase text-[var(--color-primary)]">
@@ -537,7 +550,10 @@ export default function SubmissionHistory({ questionId }) {
                   className="inline-flex items-center gap-1.5 rounded bg-[var(--bg-muted)] px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
                 >
                   {codeCopied ? (
-                    <Check aria-hidden="true" className="h-4 w-4 text-[var(--color-success)]" />
+                    <Check
+                      aria-hidden="true"
+                      className="h-4 w-4 text-[var(--color-success)]"
+                    />
                   ) : (
                     <Copy aria-hidden="true" className="h-4 w-4" />
                   )}
@@ -566,7 +582,9 @@ export default function SubmissionHistory({ questionId }) {
 
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <div className="rounded bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)]">
-                  <p className="text-[11px] text-[var(--text-secondary)]">Language</p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Language
+                  </p>
                   <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">
                     {selectedLanguage}
                   </p>
@@ -576,7 +594,9 @@ export default function SubmissionHistory({ questionId }) {
                 </div>
 
                 <div className="rounded bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)]">
-                  <p className="text-[11px] text-[var(--text-secondary)]">Verdict</p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Verdict
+                  </p>
                   <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                     {selectedCode.verdict.replaceAll("_", " ")}
                   </p>
@@ -586,7 +606,9 @@ export default function SubmissionHistory({ questionId }) {
                 </div>
 
                 <div className="rounded bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)]">
-                  <p className="text-[11px] text-[var(--text-secondary)]">Test Cases</p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Test Cases
+                  </p>
                   <p className="mt-1 text-sm font-semibold text-[var(--color-success)]">
                     {selectedCode.passedTestCases} /{" "}
                     {selectedCode.totalTestCases} Passed
@@ -597,7 +619,9 @@ export default function SubmissionHistory({ questionId }) {
                 </div>
 
                 <div className="rounded bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)]">
-                  <p className="text-[11px] text-[var(--text-secondary)]">Submitted</p>
+                  <p className="text-[11px] text-[var(--text-secondary)]">
+                    Submitted
+                  </p>
                   <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
                     {formatDate(selectedCode.createdAt)}
                   </p>
@@ -621,7 +645,9 @@ export default function SubmissionHistory({ questionId }) {
                         : "solution.py"}
                     </span>
                   </div>
-                  <span className="text-[var(--text-code-muted)]">UTF-8 · LF</span>
+                  <span className="text-[var(--text-code-muted)]">
+                    UTF-8 · LF
+                  </span>
                 </div>
 
                 <pre className="max-h-[55vh] overflow-auto py-3 font-mono text-xs leading-6">
@@ -671,8 +697,7 @@ export default function SubmissionHistory({ questionId }) {
                 <div className="flex items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
                   <span>{testCasePercentage}% of test cases passed</span>
                   <span>
-                    {selectedCode.totalTestCases -
-                      selectedCode.passedTestCases}{" "}
+                    {selectedCode.totalTestCases - selectedCode.passedTestCases}{" "}
                     not passed
                   </span>
                 </div>
