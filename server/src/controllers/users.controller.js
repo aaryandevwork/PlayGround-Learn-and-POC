@@ -1,3 +1,6 @@
+import mongoose from "mongoose";
+import { matchedData } from "express-validator";
+import bcrypt from "bcryptjs";
 import userModel from "../models/user.model.js";
 
 const allowedRoles = ["student", "admin", "team"];
@@ -81,4 +84,181 @@ export const getAllUsersController = async (req, res) => {
       },
     },
   });
+};
+
+export const updateUserController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID",
+      });
+    }
+
+    const { name, email, role } = matchedData(req, {
+      locations: ["body"],
+    });
+    const existingUser = await userModel.findById(id).select("role");
+
+    if (!existingUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    if (id === req.user?.userId && existingUser.role !== role) {
+      return res.status(403).json({
+        success: false,
+        message: "You cannot change your own role",
+      });
+    }
+
+    const update = {
+      $set: { name, email, role },
+    };
+
+    if (existingUser.role !== role) {
+      update.$unset = { refreshToken: 1 };
+    }
+
+    const updatedUser = await userModel
+      .findByIdAndUpdate(id, update, {
+        new: true,
+        runValidators: true,
+      })
+      .select("name email role createdAt updatedAt");
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User updated successfully",
+      data: { user: updatedUser },
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "A user with this email address already exists",
+      });
+    }
+
+    console.error("updateUserController error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update user",
+    });
+  }
+};
+
+export const changeUserPasswordController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID",
+      });
+    }
+
+    if (String(req.user?.userId) === id) {
+      return res.status(403).json({
+        success: false,
+        message: "You can only change another user's password",
+      });
+    }
+
+    const { password } = matchedData(req, {
+      locations: ["body"],
+    });
+    const existingUser = await userModel.findById(id).select("_id");
+
+    if (!existingUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 12);
+    const updatedUser = await userModel.findByIdAndUpdate(
+      id,
+      {
+        $set: { passwordHash },
+        $unset: { refreshToken: 1 },
+      },
+      { runValidators: true },
+    );
+
+    if (!updatedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User password changed successfully",
+    });
+  } catch (error) {
+    console.error("changeUserPasswordController error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to change user password",
+    });
+  }
+};
+
+export const deleteUserController = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid user ID",
+      });
+    }
+
+    if (id === req.user?.userId) {
+      return res.status(403).json({
+        success: false,
+        message: "You cannot delete your own account",
+      });
+    }
+
+    const deletedUser = await userModel.findByIdAndDelete(id).select("_id");
+
+    if (!deletedUser) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "User deleted successfully",
+      data: { id: deletedUser._id },
+    });
+  } catch (error) {
+    console.error("deleteUserController error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to delete user",
+    });
+  }
 };
