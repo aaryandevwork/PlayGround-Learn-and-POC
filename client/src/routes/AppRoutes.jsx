@@ -26,8 +26,7 @@ import AdminSubmissionsPage from "../features/admin/submissions/pages/AdminSubmi
 import CodeEditorLayout from "../app/layouts/CodeEditorLayout";
 import LeaderboardPage from "../features/leaderboard/ui/pages/LeaderboardPage";
 
-const AppRoutes = () => {
-  const router = createBrowserRouter([
+const router = createBrowserRouter([
     {
       path: "/",
       element: <PublicProtected />,
@@ -150,8 +149,9 @@ const AppRoutes = () => {
       path: "/HeroPage",
       element: <HeroPage />,
     },
-  ]);
+]);
 
+const AppRoutes = () => {
   return <RouterProvider router={router} />;
 };
 

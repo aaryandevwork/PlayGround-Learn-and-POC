@@ -52,8 +52,8 @@ export default function RegisterPage() {
         "Account created successfully! Redirecting to sign in..."
       );
       setTimeout(() => {
-        navigate("/", { state: { registeredEmail: data.email } });
-      }, 1500);
+        navigate("/");
+      }, 1000);
     } else {
       setServerError(
         resultAction.payload || "Registration failed. Please try again."
