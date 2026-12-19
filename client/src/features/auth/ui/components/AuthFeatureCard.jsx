@@ -1,13 +1,17 @@
 const AuthFeatureCard = ({ icon: Icon, title, description }) => {
   return (
-    <div className="p-4 bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow">
-      <div className="w-8 h-8 rounded bg-[#e2e7ff] flex items-center justify-center text-[#3525cd] mb-2">
+    <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-[var(--shadow-card)] transition-shadow hover:shadow-md">
+      <div className="mb-2 flex h-8 w-8 items-center justify-center rounded bg-[var(--bg-muted)] text-[var(--color-primary)]">
         <Icon size={18} />
       </div>
 
-      <div className="font-semibold text-base">{title}</div>
+      <div className="text-base font-semibold text-[var(--text-primary)]">
+        {title}
+      </div>
 
-      <p className="text-sm leading-5 text-[#464555] mt-1">{description}</p>
+      <p className="mt-1 text-sm leading-5 text-[var(--text-secondary)]">
+        {description}
+      </p>
     </div>
   );
 };

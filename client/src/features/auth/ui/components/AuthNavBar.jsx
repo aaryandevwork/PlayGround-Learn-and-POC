@@ -1,47 +1,50 @@
-import {
-  Code2,
-  UserRound
-} from "lucide-react";
-import { useNavigate } from "react-router";
+import { Code2, UserRound } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { APP_CONFIG } from "../../../../shared/constants/constant";
 
 const AuthNavBar = () => {
+  const navigate = useNavigate();
 
-      const navigate = useNavigate();
-
-    return (
-        <header className="sticky top-0 z-30 border-b border-slate-100 bg-white/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-10">
-          <div to="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-700 text-white shadow-sm">
-              <Code2 size={20} />
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-lg font-bold tracking-tight">PlayGround</span>
-              <span className="hidden rounded bg-indigo-50 px-2 py-1 text-[9px] font-bold tracking-wider text-indigo-700 sm:inline-flex">
-                STUDENT PORTAL
-              </span>
-            </div>
+  return (
+    <header className="sticky top-0 z-30 border-b border-[var(--border-default)] bg-[var(--bg-surface)]/90 backdrop-blur-xl">
+      <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-10">
+        {/* Project Logo & Name */}
+        <Link to="/" className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary)] text-[var(--button-primary-text)] shadow-sm">
+            <Code2 size={20} />
           </div>
-
-          <nav className="hidden items-center gap-8 text-sm text-slate-500 md:flex">
-            <p onClick={() => navigate("/")} className="font-bold text-indigo-700 hover:text-indigo-800">
-                Sign In
-            </p>
-            <p className="transition font-semibold hover:text-slate-900">
-              Documentation
-            </p>
-            <p  className="transition font-semibold hover:text-slate-900">
-              Student Community
-            </p>
-          </nav>
-
-          <div className="flex h-9 w-9 items-center justify-center rounded-full bg-indigo-700 text-white">
-            <UserRound size={17} />
+          <div className="flex items-center gap-2">
+            <span className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
+              {APP_CONFIG.name}
+            </span>
+            <span className="hidden rounded bg-[var(--bg-muted)] px-2 py-1 text-[9px] font-bold tracking-wider text-[var(--color-primary)] sm:inline-flex">
+              STUDENT PORTAL
+            </span>
           </div>
+        </Link>
+
+        <nav className="hidden items-center gap-8 text-sm text-[var(--text-secondary)] md:flex">
+          <button
+            type="button"
+            onClick={() => navigate("/")}
+            className="cursor-pointer font-bold text-[var(--color-primary)] transition hover:text-[var(--color-primary-hover)]"
+          >
+            Sign In
+          </button>
+          <p className="cursor-pointer font-semibold transition hover:text-[var(--text-primary)]">
+            Documentation
+          </p>
+          <p className="cursor-pointer font-semibold transition hover:text-[var(--text-primary)]">
+            Student Community
+          </p>
+        </nav>
+
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--color-primary)] text-[var(--button-primary-text)]">
+          <UserRound size={17} />
         </div>
-      </header>
-    )
-}
-
+      </div>
+    </header>
+  );
+};
 
 export default AuthNavBar;

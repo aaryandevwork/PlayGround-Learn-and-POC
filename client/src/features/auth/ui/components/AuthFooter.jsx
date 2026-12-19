@@ -1,29 +1,40 @@
+import { APP_CONFIG } from "../../../../shared/constants/constant";
+
 const AuthFooter = () => {
-    return (
-        <footer className="w-full bg-white shadow-[0_-1px_6px_rgba(0,0,0,0.02)]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-[#464555]">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span>
-            <strong className="text-indigo-700">PlayGround</strong> © 2026 · Student Coding Platform
+  return (
+    <footer className="w-full border-t border-[var(--border-default)] bg-[var(--bg-surface)]">
+      <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 px-4 py-6 text-xs text-[var(--text-secondary)] sm:flex-row sm:px-6 sm:text-sm lg:px-8">
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span>
+            <strong className="text-[var(--color-primary)]">
+              {APP_CONFIG.name}
+            </strong>{" "}
+            © 2026 · {APP_CONFIG.description}
           </span>
-          </div>
-
-          <div className="flex items-center gap-6">
-            <a href="#" className="hover:text-[#131b2e] transition-colors">
-              Help Center
-            </a>
-
-            <a href="#" className="hover:text-[#131b2e] transition-colors">
-              Privacy & Terms
-            </a>
-
-            <span className="text-[11px] px-2 py-1 bg-[#eaedff] text-[#464555]">
-              v2.4.0-stable
-            </span>
-          </div>
         </div>
-      </footer>
-    )
-}
+
+        <div className="flex items-center gap-6">
+          <a
+            href="#"
+            className="transition-colors hover:text-[var(--text-primary)]"
+          >
+            Help Center
+          </a>
+
+          <a
+            href="#"
+            className="transition-colors hover:text-[var(--text-primary)]"
+          >
+            Privacy &amp; Terms
+          </a>
+
+          <span className="rounded bg-[var(--bg-muted)] px-2 py-1 text-[11px] text-[var(--text-secondary)]">
+            v{APP_CONFIG.version}
+          </span>
+        </div>
+      </div>
+    </footer>
+  );
+};
 
 export default AuthFooter;
