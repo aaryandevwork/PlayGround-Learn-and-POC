@@ -10,10 +10,13 @@ import leaderboardRoutes from "../routes/leaderboard.routes.js"
 
 import cors from 'cors';
 import cookieParser from "cookie-parser";
+import morgan from "morgan";
 
 const app = express();
 
+
 app.use(express.json({ limit: "2mb" }));
+app.use(morgan("dev"));
 app.use(cookieParser());
 app.use(cors({
     origin: 'http://localhost:5173',
