@@ -1,7 +1,7 @@
 
 const LeaderboardLoading = () => {
   return (
-    <div className="py-10 text-center text-gray-500">
+    <div className="py-10 text-center text-[var(--text-secondary)]">
       Loading leaderboard...
     </div>
   );

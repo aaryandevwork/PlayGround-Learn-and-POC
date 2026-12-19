@@ -46,27 +46,27 @@ const QuestionDetailsPage = () => {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <div className="h-10 w-10 animate-spin rounded-md border-4 border-indigo-600 border-t-transparent" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)]">
+        <div className="h-10 w-10 animate-spin rounded-md border-4 border-[var(--color-primary)] border-t-transparent" />
       </div>
     );
   }
 
   if (error || !question) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-        <div className="w-full max-w-md rounded-md border border-red-100 bg-white p-8 text-center shadow-sm">
-          <h2 className="text-xl font-bold text-slate-800">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-app)] px-4">
+        <div className="w-full max-w-md rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-8 text-center shadow-[var(--shadow-card)]">
+          <h2 className="text-xl font-bold text-[var(--text-primary)]">
             Question unavailable
           </h2>
 
-          <p className="mt-3 text-sm text-red-600">
+          <p className="mt-3 text-sm text-[var(--color-danger)]">
             {error || "Question not found."}
           </p>
 
           <button
             onClick={() => navigate("/questions")}
-            className="mt-6 rounded-md bg-indigo-600 px-5 py-3 font-medium text-white transition hover:bg-indigo-700"
+            className="mt-6 rounded-md bg-[var(--color-primary)] px-5 py-3 font-medium text-[var(--button-primary-text)] transition hover:bg-[var(--color-primary-hover)]"
           >
             Back to Questions
           </button>
@@ -76,76 +76,76 @@ const QuestionDetailsPage = () => {
   }
 
   const difficultyStyles = {
-    easy: "bg-emerald-50 text-emerald-700",
-    medium: "bg-amber-50 text-amber-700",
-    hard: "bg-red-50 text-red-700",
+    easy: "bg-[var(--bg-success-subtle)] text-[var(--color-success)]",
+    medium: "bg-[var(--bg-warning-subtle)] text-[var(--color-warning)]",
+    hard: "bg-[var(--bg-danger-subtle)] text-[var(--color-danger)]",
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
 
       <main className="mx-auto w-full px-4 py-8 sm:px-6 lg:px-8">
         <div className="grid gap-6 lg:grid-cols-[1fr_280px]">
           <div className="space-y-6">
-            <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+            <section className="rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
               <div className="mb-4 flex flex-wrap items-center gap-3">
                 <span
                   className={`rounded-md px-3 py-1 text-xs font-semibold capitalize ${difficultyStyles[question.difficulty] ||
-                    "bg-slate-100 text-slate-700"
+                    "bg-[var(--bg-muted)] text-[var(--text-secondary)]"
                     }`}
                 >
                   {question.difficulty}
                 </span>
 
-                <span className="text-sm text-slate-500">Coding Challenge</span>
+                <span className="text-sm text-[var(--text-secondary)]">Coding Challenge</span>
               </div>
 
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
                 {question.title}
               </h1>
 
-              <div className="mt-6 whitespace-pre-wrap text-sm leading-7 text-slate-600 sm:text-base">
+              <div className="mt-6 whitespace-pre-wrap text-sm leading-7 text-[var(--text-secondary)] sm:text-base">
                 {question.description}
               </div>
             </section>
 
             {question.examples?.length > 0 && (
-              <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <h2 className="text-lg font-bold text-slate-900">Examples</h2>
+              <section className="rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">Examples</h2>
 
                 <div className="mt-5 space-y-5">
                   {question.examples.map((example, index) => (
                     <div
                       key={index}
-                      className="rounded-md border border-slate-200 bg-slate-50 p-4"
+                      className="rounded-md border border-[var(--border-default)] bg-[var(--bg-muted)] p-4"
                     >
-                      <h3 className="mb-3 text-sm font-semibold text-slate-800">
+                      <h3 className="mb-3 text-sm font-semibold text-[var(--text-primary)]">
                         Example {index + 1}
                       </h3>
 
                       <div className="grid gap-4 sm:grid-cols-2">
                         <div>
-                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                             Input
                           </p>
-                          <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-white p-3 font-mono text-sm text-slate-800">
+                          <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-[var(--bg-code-editor)] p-3 font-mono text-sm text-[var(--text-code-editor)]">
                             {example.input || "No input"}
                           </pre>
                         </div>
 
                         <div>
-                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                          <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
                             Output
                           </p>
-                          <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-white p-3 font-mono text-sm text-slate-800">
+                          <pre className="overflow-x-auto whitespace-pre-wrap rounded-md bg-[var(--bg-code-editor)] p-3 font-mono text-sm text-[var(--text-code-editor)]">
                             {example.output || "No output"}
                           </pre>
                         </div>
                       </div>
 
                       {example.explanation && (
-                        <p className="mt-4 text-sm leading-6 text-slate-600">
-                          <span className="font-semibold text-slate-800">
+                        <p className="mt-4 text-sm leading-6 text-[var(--text-secondary)]">
+                          <span className="font-semibold text-[var(--text-primary)]">
                             Explanation:{" "}
                           </span>
                           {example.explanation}
@@ -158,8 +158,8 @@ const QuestionDetailsPage = () => {
             )}
 
             {question.constraints?.length > 0 && (
-              <section className="rounded-md border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-                <h2 className="text-lg font-bold text-slate-900">
+              <section className="rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)] sm:p-8">
+                <h2 className="text-lg font-bold text-[var(--text-primary)]">
                   Constraints
                 </h2>
 
@@ -167,9 +167,9 @@ const QuestionDetailsPage = () => {
                   {question.constraints.map((constraint, index) => (
                     <li
                       key={index}
-                      className="flex items-start gap-3 text-sm leading-6 text-slate-600"
+                      className="flex items-start gap-3 text-sm leading-6 text-[var(--text-secondary)]"
                     >
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-md bg-indigo-500" />
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-md bg-[var(--color-primary)]" />
                       <span>{constraint}</span>
                     </li>
                   ))}
@@ -178,26 +178,26 @@ const QuestionDetailsPage = () => {
             )}
           </div>
 
-          <aside className="h-fit rounded-md border border-slate-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">
-            <h2 className="text-lg font-bold text-slate-900">
+          <aside className="h-fit rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-6 shadow-[var(--shadow-card)] lg:sticky lg:top-6">
+            <h2 className="text-lg font-bold text-[var(--text-primary)]">
               Ready to solve?
             </h2>
 
-            <p className="mt-2 text-sm leading-6 text-slate-500">
+            <p className="mt-2 text-sm leading-6 text-[var(--text-secondary)]">
               Read the problem carefully, write your solution, and test it.
             </p>
 
-            <div className="mt-5 space-y-3 border-y border-slate-100 py-4 text-sm">
+            <div className="mt-5 space-y-3 border-y border-[var(--border-default)] py-4 text-sm">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-slate-500">Language</span>
-                <span className="font-semibold capitalize text-slate-800">
+                <span className="text-[var(--text-secondary)]">Language</span>
+                <span className="font-semibold capitalize text-[var(--text-primary)]">
                   {question.type}
                 </span>
               </div>
 
               <div className="flex items-center justify-between gap-3">
-                <span className="text-slate-500">Difficulty</span>
-                <span className="font-semibold capitalize text-slate-800">
+                <span className="text-[var(--text-secondary)]">Difficulty</span>
+                <span className="font-semibold capitalize text-[var(--text-primary)]">
                   {question.difficulty}
                 </span>
               </div>
@@ -205,7 +205,7 @@ const QuestionDetailsPage = () => {
 
             <button
               onClick={handleSolve}
-              className="mt-5 w-full rounded-md bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-200"
+              className="mt-5 w-full rounded-md bg-[var(--color-primary)] px-5 py-3 font-semibold text-[var(--button-primary-text)] shadow-sm transition hover:bg-[var(--color-primary-hover)] focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
             >
               Solve Question →
             </button>

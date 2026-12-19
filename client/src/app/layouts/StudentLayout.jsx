@@ -4,7 +4,7 @@ import DashboardNavbar from "../../features/dashboard/ui/components/DashboardNav
 
 const StudentLayout = () => {
     return (
-        <div className="min-h-screen bg-[#faf8ff]">
+        <div className="min-h-screen bg-[var(--bg-app)] text-[var(--text-primary)]">
       <DashboardSidebar />
 
       <div className="ml-64 min-h-screen">

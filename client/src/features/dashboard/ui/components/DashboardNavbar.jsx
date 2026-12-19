@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Search, Bell, User } from "lucide-react";
 import { useAuth } from "../../../auth/hooks/useAuth";
+import ThemeToggle from "../../../../shared/ui/components/ThemeToggle";
 
 export default function DashboardNavbar({ onSearch }) {
   const { user } = useAuth();
@@ -10,7 +11,7 @@ export default function DashboardNavbar({ onSearch }) {
 
 
   return (
-    <header className="fixed top-0 left-64 right-0 h-16 bg-[var(--bg-surface)]/85 backdrop-blur-xl shadow-[var(--shadow-card)] z-40 px-8 flex items-center justify-between gap-4 border-b border-[var(--border-default)]">
+    <header className="fixed top-0 left-64 right-0 h-16 bg-[var(--bg-surface)] shadow-[var(--shadow-card)] z-40 px-8 flex items-center justify-between gap-4 border-b border-[var(--border-default)]">
       {/* Left: Greeting and Class Tag */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-1.5">
@@ -26,6 +27,8 @@ export default function DashboardNavbar({ onSearch }) {
 
       {/* Right: Search, Notification, Profile */}
       <div className="flex items-center gap-4">
+        <ThemeToggle />
+
         {/* Search Bar */}
         {/* <div className="relative hidden md:flex items-center">
           <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border border-[#eaedff] text-[#464555]">
