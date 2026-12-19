@@ -1,13 +1,19 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { axiosInstance } from "../../../config/axiosInstance";
+import {
+  loginApi,
+  registerApi,
+  getCurrentUserApi,
+  refreshSessionApi,
+  logoutApi,
+} from "../api/auth.api";
 
 // 1. Async Thunk: Login
 export const loginUser = createAsyncThunk(
   "auth/loginUser",
   async (credentials, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.post("/auth/login", credentials);
-      const { user, accessToken } = response.data.data;
+      const response = await loginApi(credentials);
+      const { user, accessToken } = response.data;
 
       // Store access token in localStorage
       localStorage.setItem("accessToken", accessToken);
@@ -28,8 +34,8 @@ export const registerUser = createAsyncThunk(
   "auth/registerUser",
   async (userData, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.post("/auth/register", userData);
-      return response.data;
+      const response = await registerApi(userData);
+      return response;
     } catch (error) {
       const message =
         error.response?.data?.message ||
@@ -45,8 +51,8 @@ export const fetchCurrentUser = createAsyncThunk(
   "auth/fetchCurrentUser",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.get("/auth/me");
-      return response.data.data; // { id, name, email, role }
+      const response = await getCurrentUserApi();
+      return response.data; // { id, name, email, role }
     } catch (error) {
       return rejectWithValue(
         error.response?.data?.message || "Failed to load user profile."
@@ -60,8 +66,8 @@ export const refreshSession = createAsyncThunk(
   "auth/refreshSession",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axiosInstance.post("/auth/refresh");
-      const { user, accessToken } = response.data.data;
+      const response = await refreshSessionApi();
+      const { user, accessToken } = response.data;
 
       localStorage.setItem("accessToken", accessToken);
       return { user, accessToken };
@@ -79,7 +85,7 @@ export const logoutUser = createAsyncThunk(
   "auth/logoutUser",
   async (_, { rejectWithValue }) => {
     try {
-      await axiosInstance.post("/auth/logout");
+      await logoutApi();
     } catch (error) {
       console.error("Logout error:", error);
     } finally {
