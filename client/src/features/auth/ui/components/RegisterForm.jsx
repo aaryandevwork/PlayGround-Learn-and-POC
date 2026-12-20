@@ -294,11 +294,12 @@ const RegisterForm = ({
           )}
         </div>
 
-        {/* 5. Student Roll / ID & Class (Optional text inputs) */}
+        {/* 5. Student Roll / ID & Class */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <label className="block text-sm font-semibold text-[var(--text-primary)]">
-              Student Roll / ID Number
+              Student Roll / ID Number{" "}
+              <span className="text-[var(--color-danger)]">*</span>
             </label>
             <div className="relative">
               <BadgeCheck
@@ -310,15 +311,28 @@ const RegisterForm = ({
                 type="text"
                 disabled={isFormLoading}
                 placeholder="e.g. CS-2025-0842"
-                className={getInputClass(false)}
-                {...registerField("studentId")}
+                className={getInputClass(!!errors.studentId)}
+                {...registerField("studentId", {
+                  required: "Student ID is required",
+                  maxLength: {
+                    value: 50,
+                    message: "Student ID must not exceed 50 characters",
+                  },
+                })}
               />
             </div>
+            {errors.studentId && (
+              <p className="flex items-center gap-1 text-xs text-[var(--color-danger)]">
+                <AlertCircle size={13} />
+                {errors.studentId.message}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
             <label className="block text-sm font-semibold text-[var(--text-primary)]">
-              Class / Academic Section
+              Class / Academic Section{" "}
+              <span className="text-[var(--color-danger)]">*</span>
             </label>
             <div className="relative">
               <BookOpen
@@ -330,10 +344,22 @@ const RegisterForm = ({
                 type="text"
                 disabled={isFormLoading}
                 placeholder="e.g. Class 10th"
-                className={getInputClass(false)}
-                {...registerField("academicSection")}
+                className={getInputClass(!!errors.academicSection)}
+                {...registerField("academicSection", {
+                  required: "Academic section is required",
+                  maxLength: {
+                    value: 100,
+                    message: "Academic section must not exceed 100 characters",
+                  },
+                })}
               />
             </div>
+            {errors.academicSection && (
+              <p className="flex items-center gap-1 text-xs text-[var(--color-danger)]">
+                <AlertCircle size={13} />
+                {errors.academicSection.message}
+              </p>
+            )}
           </div>
         </div>
 

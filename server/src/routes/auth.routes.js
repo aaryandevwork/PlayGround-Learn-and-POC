@@ -14,7 +14,7 @@ router.get("/",(req, res) => {
 /**
  * @POST /api/auth/register
  * @param req Express req
- * @param req.body = { email,name,password, confirmPassword }
+ * @param req.body = { email, name, studentId, academicSection, password, confirmPassword }
  * @response res.status = 201 (if successful)
  */
 

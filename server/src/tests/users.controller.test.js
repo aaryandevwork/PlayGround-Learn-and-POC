@@ -62,6 +62,8 @@ const createUpdateRequest = (overrides = {}) => ({
   body: {
     name: "Updated User",
     email: "updated@example.com",
+    studentId: "STU-1001",
+    academicSection: "Class 10 - A",
     role: "admin",
   },
   user: { userId: "507f1f77bcf86cd799439012", role: "admin" },
@@ -84,6 +86,8 @@ describe("admin user controllers", () => {
       _id: userId,
       name: "Updated User",
       email: "updated@example.com",
+      studentId: "STU-1001",
+      academicSection: "Class 10 - A",
       role: "admin",
     };
 
@@ -99,6 +103,8 @@ describe("admin user controllers", () => {
         $set: {
           name: "Updated User",
           email: "updated@example.com",
+          studentId: "STU-1001",
+          academicSection: "Class 10 - A",
           role: "admin",
         },
         $unset: { refreshToken: 1 },
@@ -114,6 +120,8 @@ describe("admin user controllers", () => {
       body: {
         name: "Updated User",
         email: "updated@example.com",
+        studentId: "STU-1001",
+        academicSection: "Class 10 - A",
         role: "owner",
       },
     });
@@ -125,6 +133,28 @@ describe("admin user controllers", () => {
     expect(res.body.errors).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ field: "role" }),
+      ]),
+    );
+    expect(userModel.findByIdAndUpdate).not.toHaveBeenCalled();
+  });
+
+  it("requires a student ID and academic section when updating a user", async () => {
+    const req = createUpdateRequest({
+      body: {
+        name: "Updated User",
+        email: "updated@example.com",
+        role: "student",
+      },
+    });
+    const res = createResponse();
+
+    await runValidators(updateUserValidator, req, res);
+
+    expect(res.statusCode).toBe(400);
+    expect(res.body.errors).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ field: "studentId" }),
+        expect.objectContaining({ field: "academicSection" }),
       ]),
     );
     expect(userModel.findByIdAndUpdate).not.toHaveBeenCalled();

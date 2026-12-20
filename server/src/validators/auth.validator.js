@@ -13,6 +13,16 @@ export const registerValidator = [
         .normalizeEmail()
         .isLowercase().withMessage("Email must be in lowerCase")
         .isEmail().withMessage("Enter a valid email address"),
+    body("studentId")
+        .exists().withMessage("Student ID is required").bail()
+        .isString().withMessage("Student ID must be a string").bail()
+        .trim()
+        .isLength({min : 1, max : 50}).withMessage("Student ID must be between 1 and 50 characters"),
+    body("academicSection")
+        .exists().withMessage("Academic section is required").bail()
+        .isString().withMessage("Academic section must be a string").bail()
+        .trim()
+        .isLength({min : 1, max : 100}).withMessage("Academic section must be between 1 and 100 characters"),
     body("password")
         .exists().withMessage("Password is required").bail()
         .isString().withMessage("Password must be String").bail()

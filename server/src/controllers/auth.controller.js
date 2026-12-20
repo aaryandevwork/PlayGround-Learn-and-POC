@@ -9,27 +9,56 @@ import {
 } from "../utils/auth.util.js";
 
 export const registerUserController = async (req, res) => {
-  const { name, email, password } = matchedData(req);
+  const { name, email, studentId, academicSection, password } = matchedData(req);
 
-  const isUserAllreadyExists = await userModel.findOne({ email });
+  const existingUser = await userModel.findOne({
+    $or: [{ email }, { studentId }],
+  });
 
-  if (isUserAllreadyExists) {
+  if (existingUser) {
+    const duplicateField = existingUser.email === email ? "email" : "studentId";
+    const message =
+      duplicateField === "email"
+        ? "User already exists with this email address"
+        : "A user with this student ID already exists";
+
     return res.status(400).json({
-      message: "User allready exists with this Email address",
+      message,
       errors: [
         {
-          field: "email",
-          message: "User allready exists with this Email address",
+          field: duplicateField,
+          message,
         },
       ],
     });
   }
 
-  const user = await userModel.create({
-    name,
-    email,
-    passwordHash: await bcrypt.hash(password, 12),
-  });
+  let user;
+
+  try {
+    user = await userModel.create({
+      name,
+      email,
+      studentId,
+      academicSection,
+      passwordHash: await bcrypt.hash(password, 12),
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      const duplicateField = error.keyPattern?.studentId ? "studentId" : "email";
+      const message =
+        duplicateField === "email"
+          ? "User already exists with this email address"
+          : "A user with this student ID already exists";
+
+      return res.status(409).json({
+        message,
+        errors: [{ field: duplicateField, message }],
+      });
+    }
+
+    throw error;
+  }
 
   res.status(201).json({
     message: "User registered successfully",
@@ -37,6 +66,8 @@ export const registerUserController = async (req, res) => {
       user: {
         name: user.name,
         email: user.email,
+        studentId: user.studentId,
+        academicSection: user.academicSection,
         id: user._id,
       },
     },
@@ -88,6 +119,8 @@ export const loginUserController = async (req, res) => {
       user: {
         email: user.email,
         name: user.name,
+        studentId: user.studentId,
+        academicSection: user.academicSection,
         id: user._id,
         role : user.role
       },
@@ -106,6 +139,8 @@ export const getMeController = async (req, res) => {
     data: {
       email: user.email,
       name: user.name,
+      studentId: user.studentId,
+      academicSection: user.academicSection,
       id: user._id,
       role: user.role,
     },
@@ -164,6 +199,8 @@ export const refreshController = async (req, res) => {
         user: {
           name: user.name,
           email: user.email,
+          studentId: user.studentId,
+          academicSection: user.academicSection,
           id: user._id,
         },
         accessToken,

@@ -43,6 +43,8 @@ export default function RegisterPage() {
     const resultAction = await registerAuth({
       name: data.name.trim(),
       email: data.email.trim().toLowerCase(),
+      studentId: data.studentId.trim(),
+      academicSection: data.academicSection.trim(),
       password: data.password,
       confirmPassword: data.confirmPassword,
     });

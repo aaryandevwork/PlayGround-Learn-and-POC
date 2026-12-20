@@ -51,6 +51,8 @@ export const getAllUsersController = async (req, res) => {
     filter.$or = [
       { name: { $regex: safeSearch, $options: "i" } },
       { email: { $regex: safeSearch, $options: "i" } },
+      { studentId: { $regex: safeSearch, $options: "i" } },
+      { academicSection: { $regex: safeSearch, $options: "i" } },
     ];
   }
 
@@ -63,7 +65,7 @@ export const getAllUsersController = async (req, res) => {
   const [users, totalUsers] = await Promise.all([
     userModel
       .find(filter)
-      .select("name email role createdAt updatedAt")
+      .select("name email studentId academicSection role createdAt updatedAt")
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(pageSize)
@@ -97,7 +99,7 @@ export const updateUserController = async (req, res) => {
       });
     }
 
-    const { name, email, role } = matchedData(req, {
+    const { name, email, studentId, academicSection, role } = matchedData(req, {
       locations: ["body"],
     });
     const existingUser = await userModel.findById(id).select("role");
@@ -117,7 +119,7 @@ export const updateUserController = async (req, res) => {
     }
 
     const update = {
-      $set: { name, email, role },
+      $set: { name, email, studentId, academicSection, role },
     };
 
     if (existingUser.role !== role) {
@@ -129,7 +131,7 @@ export const updateUserController = async (req, res) => {
         new: true,
         runValidators: true,
       })
-      .select("name email role createdAt updatedAt");
+      .select("name email studentId academicSection role createdAt updatedAt");
 
     if (!updatedUser) {
       return res.status(404).json({
@@ -145,9 +147,11 @@ export const updateUserController = async (req, res) => {
     });
   } catch (error) {
     if (error.code === 11000) {
+      const field = error.keyPattern?.studentId ? "student ID" : "email address";
+
       return res.status(409).json({
         success: false,
-        message: "A user with this email address already exists",
+        message: `A user with this ${field} already exists`,
       });
     }
 

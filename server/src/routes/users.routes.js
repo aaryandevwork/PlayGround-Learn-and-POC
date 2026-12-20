@@ -18,6 +18,7 @@ import {
 const router = express.Router();
 
 router.get("/", authenticate, authorizeAdmin, getAllUsersController);
+
 router.patch(
   "/:id/password",
   authenticate,
@@ -25,6 +26,8 @@ router.patch(
   changeUserPasswordValidator,
   changeUserPasswordController,
 );
+
+// Update a user's profile, including student ID and academic section.
 router.patch(
   "/:id",
   authenticate,
@@ -32,6 +35,7 @@ router.patch(
   updateUserValidator,
   updateUserController,
 );
+
 router.delete(
   "/:id",
   authenticate,

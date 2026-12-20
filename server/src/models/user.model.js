@@ -15,6 +15,22 @@ const userSchema = new mongoose.Schema({
         trim : true,
         lowercase : true
     },
+    studentId : {
+        type : String,
+        required : true,
+        unique : true,
+        sparse : true,
+        trim : true,
+        minLength : [1, "Student ID is required"],
+        maxLength : [50, "Student ID must be within 50 characters"]
+    },
+    academicSection : {
+        type : String,
+        required : true,
+        trim : true,
+        minLength : [1, "Academic section is required"],
+        maxLength : [100, "Academic section must be within 100 characters"]
+    },
     passwordHash : {
         type : String,
         required : true,
