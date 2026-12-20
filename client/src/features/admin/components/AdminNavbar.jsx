@@ -16,6 +16,7 @@ const pageTitles = [
   { path: "/admin/questions", title: "Questions" },
   { path: "/admin/users", title: "Users" },
   { path: "/admin/submissions", title: "Submissions" },
+  { path: "/admin/leaderboard", title: "Leaderboard" },
 ];
 
 const AdminNavbar = () => {

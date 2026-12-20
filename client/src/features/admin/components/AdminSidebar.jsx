@@ -8,6 +8,7 @@ import {
   ClipboardList,
   Code2,
   LogOut,
+  Trophy,
 } from "lucide-react";
 
 // Adjust this import path according to your auth folder structure
@@ -33,6 +34,11 @@ const navigationItems = [
     label: "Submissions",
     path: "/admin/submissions",
     icon: ClipboardList,
+  },
+  {
+    label: "Leaderboard",
+    path: "/admin/leaderboard",
+    icon: Trophy,
   },
 ];
 

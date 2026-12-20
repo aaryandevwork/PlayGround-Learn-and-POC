@@ -7,7 +7,7 @@ const LeaderboardTable = ({ leaderboard, currentUserId }) => {
       <div className="flex items-center justify-between border-b border-[var(--border-default)] px-5 py-4">
         <div>
           <h2 className="font-semibold text-[var(--text-primary)]">
-            Class Rankings
+            Student Rankings
           </h2>
           <p className="mt-1 text-sm text-[var(--text-muted)]">
             All students ranked by total points

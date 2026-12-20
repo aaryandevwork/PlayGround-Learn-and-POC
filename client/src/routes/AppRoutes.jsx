@@ -142,6 +142,10 @@ const router = createBrowserRouter([
               path: "submissions",
               element: <AdminSubmissionsPage />,
             },
+            {
+              path: "leaderboard",
+              element: <LeaderboardPage />,
+            },
           ],
         },
       ],

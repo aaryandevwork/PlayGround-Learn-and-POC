@@ -5,9 +5,13 @@ import LeaderboardPodium from "../components/LeaderboardPodium";
 import LeaderboardLoading from "../components/LeaderboardLoading";
 import LeaderboardError from "../components/LeaderboardError";
 import LeaderboardStanding from "../components/LeaderboardStanding";
+import { useAuth } from "../../../auth/hooks/useAuth";
+import { ShieldCheck } from "lucide-react";
 
 
 const LeaderboardPage = () => {
+  const { user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const {
     leaderboard,
     currentUserStats,
@@ -20,7 +24,6 @@ const LeaderboardPage = () => {
   } = useLeaderboard();
 
 
-  // Find the logged-in student on the current page
   const currentStudent = currentUserStats;
 
   const topStudents = page === 1 ? leaderboard.slice(0, 3) : [];
@@ -31,11 +34,13 @@ const LeaderboardPage = () => {
       {/* Page Heading */}
       <section>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--text-primary)] md:text-3xl">
-          Leaderboard
+          {isAdmin ? "Student Leaderboard" : "Leaderboard"}
         </h1>
 
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          See how you rank among fellow students.
+          {isAdmin
+            ? "Review student progress and rankings across the platform."
+            : "See how you rank among fellow students."}
         </p>
       </section>
 
@@ -45,8 +50,36 @@ const LeaderboardPage = () => {
         <LeaderboardError message={error} />
       ) : (
         <>
+          {isAdmin && (
+            <section className="flex flex-col gap-4 rounded-md border border-[var(--border-default)] bg-[var(--bg-surface)] p-5 shadow-[var(--shadow-card)] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--bg-muted)] text-[var(--color-primary)]">
+                  <ShieldCheck aria-hidden="true" size={20} />
+                </span>
+                <div>
+                  <h2 className="font-semibold text-[var(--text-primary)]">
+                    Admin overview
+                  </h2>
+                  <p className="mt-1 max-w-2xl text-sm text-[var(--text-secondary)]">
+                    Admin accounts are not included in student scoring or
+                    rankings. Use this page to review student performance.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-lg bg-[var(--bg-muted)] px-4 py-3 sm:min-w-32">
+                <p className="text-xs font-medium text-[var(--text-secondary)]">
+                  Students ranked
+                </p>
+                <p className="mt-1 text-xl font-bold text-[var(--text-primary)]">
+                  {pagination?.totalStudents ?? 0}
+                </p>
+              </div>
+            </section>
+          )}
+
           {/* Current Student Standing */}
-          {currentStudent && (
+          {!isAdmin && currentStudent && (
             <LeaderboardStanding
               student={currentStudent}
               totalStudents={pagination?.totalStudents ?? 0}
@@ -73,7 +106,7 @@ const LeaderboardPage = () => {
           {/* Complete Rankings */}
           <LeaderboardTable
             leaderboard={leaderboard}
-            currentUserId={currentStudent?.userId}
+            currentUserId={!isAdmin ? currentStudent?.userId : undefined}
           />
 
           {/* Pagination */}
