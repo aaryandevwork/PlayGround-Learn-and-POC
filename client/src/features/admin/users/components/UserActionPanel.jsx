@@ -19,6 +19,8 @@ const UserActionPanel = ({
   const [formData, setFormData] = useState({
     name: user?.name || "",
     email: user?.email || "",
+    studentId: user?.studentId || "",
+    academicSection: user?.academicSection || "",
     role: user?.role || "student",
   });
   const [saving, setSaving] = useState(false);
@@ -215,6 +217,46 @@ const UserActionPanel = ({
                   onChange={handleFieldChange}
                   required
                   placeholder="name@example.com"
+                  className="w-full rounded border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--focus-ring)]/30"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="user-student-id"
+                  className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]"
+                >
+                  Student ID
+                </label>
+                <input
+                  id="user-student-id"
+                  name="studentId"
+                  type="text"
+                  value={formData.studentId}
+                  onChange={handleFieldChange}
+                  maxLength={50}
+                  required
+                  placeholder="Enter student ID"
+                  className="w-full rounded border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--focus-ring)]/30"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="user-academic-section"
+                  className="mb-1.5 block text-sm font-medium text-[var(--text-primary)]"
+                >
+                  Class / Academic section
+                </label>
+                <input
+                  id="user-academic-section"
+                  name="academicSection"
+                  type="text"
+                  value={formData.academicSection}
+                  onChange={handleFieldChange}
+                  maxLength={100}
+                  required
+                  placeholder="Enter class or academic section"
                   className="w-full rounded border border-[var(--input-border)] bg-[var(--input-bg)] px-3 py-2.5 text-sm text-[var(--text-primary)] outline-none transition focus:border-[var(--color-primary)] focus:ring-2 focus:ring-[var(--focus-ring)]/30"
                 />
               </div>

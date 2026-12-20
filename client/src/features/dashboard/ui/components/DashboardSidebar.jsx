@@ -51,7 +51,7 @@ export default function DashboardSidebar() {
     {
       label: "Profile",
       icon: User,
-      path: "/student/questions",
+      path: "/student/profile",
       activePaths: ["/student/profile"],
     },
   ];

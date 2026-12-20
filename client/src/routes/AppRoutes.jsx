@@ -25,6 +25,7 @@ import AdminUsersPage from "../features/admin/users/pages/AdminUsersPage";
 import AdminSubmissionsPage from "../features/admin/submissions/pages/AdminSubmissionsPage";
 import CodeEditorLayout from "../app/layouts/CodeEditorLayout";
 import LeaderboardPage from "../features/leaderboard/ui/pages/LeaderboardPage";
+import StudentProfilePage from "../features/dashboard/ui/pages/StudentProfilePage";
 
 const router = createBrowserRouter([
     {
@@ -78,7 +79,11 @@ const router = createBrowserRouter([
             {
               path: "leaderboard",
               element: <LeaderboardPage />,
-            }
+            },
+            {
+              path: "profile",
+              element: <StudentProfilePage />,
+            },
           ],
         },
         {

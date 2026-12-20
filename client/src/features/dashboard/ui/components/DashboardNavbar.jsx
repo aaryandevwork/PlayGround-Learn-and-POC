@@ -1,14 +1,16 @@
-import { useState } from "react";
-import { Search, Bell, User } from "lucide-react";
+import { Link } from "react-router";
+import { Bell } from "lucide-react";
 import { useAuth } from "../../../auth/hooks/useAuth";
 import ThemeToggle from "../../../../shared/ui/components/ThemeToggle";
 
-export default function DashboardNavbar({ onSearch }) {
+export default function DashboardNavbar() {
   const { user } = useAuth();
 
-  const displayName = user?.name || "Alex";
-  const displayRole = user?.role ? `${user.role.toUpperCase()} • Year 3` : "CS Year 3";
-
+  const displayName = user?.name || "Student";
+  const studentDetails =
+    [user?.studentId, user?.academicSection].filter(Boolean).join(" • ") ||
+    user?.role ||
+    "";
 
   return (
     <header className="fixed top-0 left-64 right-0 h-16 bg-[var(--bg-surface)] shadow-[var(--shadow-card)] z-40 px-8 flex items-center justify-between gap-4 border-b border-[var(--border-default)]">
@@ -20,31 +22,10 @@ export default function DashboardNavbar({ onSearch }) {
           </span>
           <span className="text-base">👋</span>
         </div>
-        {/* <span className="hidden sm:inline-flex px-3 py-1 rounded-full bg-[#eaedff] text-[#464555] font-mono text-[11px] font-medium border border-[#dae2fd]">
-          Fall 2024 • CS-301
-        </span> */}
       </div>
-
-      {/* Right: Search, Notification, Profile */}
+      {/* Right: Notifications and profile */}
       <div className="flex items-center gap-4">
         <ThemeToggle />
-
-        {/* Search Bar */}
-        {/* <div className="relative hidden md:flex items-center">
-          <div className="flex items-center gap-2 bg-white px-3 py-1.5 rounded-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] border border-[#eaedff] text-[#464555]">
-            <Search size={16} className="text-[#777587]" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={handleSearchChange}
-              placeholder="Search problems, tags, SQL..."
-              className="bg-transparent border-0 outline-none text-[#131b2e] text-xs w-56 placeholder:text-[#94a3b8]"
-            />
-            <kbd className="font-mono text-[10px] bg-[#eaedff] px-1.5 py-0.5 rounded text-[#464555] font-semibold border border-[#dae2fd]">
-              ⌘K
-            </kbd>
-          </div>
-        </div> */}
 
         {/* Notifications */}
         <button
@@ -63,12 +44,16 @@ export default function DashboardNavbar({ onSearch }) {
               {displayName}
             </span>
             <span className="font-mono text-[10px] text-[var(--text-muted)]">
-              {displayRole}
+              {studentDetails}
             </span>
           </div>
-          <div className="w-8 h-8 rounded-full bg-[var(--color-primary)] text-[var(--button-primary-text)] flex items-center justify-center font-bold text-xs shadow-xs">
-            {displayName.charAt(0).toUpperCase()}
-          </div>
+          <Link
+            to="/student/profile"
+            aria-label="View your profile"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-primary)] text-xs font-bold text-[var(--button-primary-text)] shadow-xs focus:outline-none focus:ring-2 focus:ring-[var(--focus-ring)]"
+          >
+            {displayName.trim().charAt(0).toUpperCase() || "?"}
+          </Link>
         </div>
       </div>
     </header>

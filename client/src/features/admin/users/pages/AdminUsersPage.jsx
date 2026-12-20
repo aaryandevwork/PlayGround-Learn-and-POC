@@ -194,7 +194,7 @@ const AdminUsersPage = () => {
                   setSearch(event.target.value);
                   setCurrentPage(1);
                 }}
-                placeholder="Search users by name or email..."
+                placeholder="Search by name, email, student ID, or section..."
                 aria-label="Search users"
                 className="min-w-0 flex-1 bg-transparent text-sm text-[var(--text-primary)] outline-none placeholder:text-[var(--text-secondary)]"
               />

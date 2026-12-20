@@ -85,11 +85,15 @@ const UsersTable = ({
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] border-collapse text-left text-sm">
+            <table className="w-full min-w-[1100px] border-collapse text-left text-sm">
               <thead className="bg-[var(--bg-muted)] text-xs uppercase tracking-wide text-[var(--text-secondary)]">
                 <tr>
                   <th className="px-4 py-3 font-semibold sm:px-5">User</th>
                   <th className="px-4 py-3 font-semibold sm:px-5">Email</th>
+                  <th className="px-4 py-3 font-semibold sm:px-5">Student ID</th>
+                  <th className="px-4 py-3 font-semibold sm:px-5">
+                    Academic Section
+                  </th>
                   <th className="px-4 py-3 font-semibold sm:px-5">Role</th>
                   <th className="px-4 py-3 font-semibold sm:px-5">Joined</th>
                   <th className="px-4 py-3 text-right font-semibold sm:px-5">
@@ -116,6 +120,12 @@ const UsersTable = ({
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-[var(--text-secondary)] sm:px-5">
                       {user.email}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3.5 text-[var(--text-secondary)] sm:px-5">
+                      {user.studentId || "—"}
+                    </td>
+                    <td className="whitespace-nowrap px-4 py-3.5 text-[var(--text-secondary)] sm:px-5">
+                      {user.academicSection || "—"}
                     </td>
                     <td className="px-4 py-3.5 sm:px-5">
                       <span
