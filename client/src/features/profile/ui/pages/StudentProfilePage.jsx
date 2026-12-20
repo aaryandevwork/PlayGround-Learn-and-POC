@@ -5,10 +5,11 @@ import {
   ShieldCheck,
   UserRound,
 } from "lucide-react";
-import { useAuth } from "../../../auth/hooks/useAuth";
+import { useSelector } from "react-redux";
 
 const StudentProfilePage = () => {
-  const { user } = useAuth();
+  const { user } =
+    useSelector((state) => state.auth);
 
   const profileDetails = [
     { label: "Full name", value: user?.name, icon: UserRound },
