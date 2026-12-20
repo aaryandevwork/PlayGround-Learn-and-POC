@@ -83,25 +83,8 @@ const LoginPage = () => {
                   to="/register"
                   className="ml-1 font-semibold text-[var(--color-primary)] hover:underline"
                 >
-                  Create free student account
+                  Create student account
                 </Link>
-              </div>
-
-              {/* Institution Login */}
-              <div className="mt-5 flex items-center gap-2 rounded bg-[var(--bg-muted)] p-3 text-sm text-[var(--text-secondary)]">
-                <GraduationCap
-                  size={20}
-                  className="shrink-0 text-[var(--color-primary)]"
-                />
-                <span>
-                  Enrolled in a partner CS course?{" "}
-                  <a
-                    href="#"
-                    className="font-medium text-[var(--color-primary)] hover:underline"
-                  >
-                    Log in via Canvas/LTI
-                  </a>
-                </span>
               </div>
             </div>
 

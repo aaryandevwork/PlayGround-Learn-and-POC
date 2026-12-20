@@ -12,6 +12,7 @@ import {
   Radio,
 } from "lucide-react";
 import { useAuth } from "../../../auth/hooks/useAuth";
+import { APP_CONFIG } from "../../../../shared/constants/constant";
 
 export default function DashboardSidebar() {
   const location = useLocation();
@@ -80,14 +81,17 @@ export default function DashboardSidebar() {
         <div className="h-16 px-6 flex items-center justify-between border-b border-[var(--border-default)]">
           <Link to="/student/dashboard" className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center text-[var(--button-primary-text)] font-bold text-sm shadow-sm">
-              PG
+              <Code2 size={20} />
             </div>
             <div className="flex flex-col">
-              <span className="font-bold text-[var(--text-primary)] tracking-tight leading-none text-base">
-                PlayGround
+              <span className="hidden text-base font-bold tracking-tight text-[var(--text-primary)] sm:inline">
+                {APP_CONFIG.name_one}
+                <span className="text-[var(--color-primary)]">
+                  {APP_CONFIG.name_two}
+                </span>
               </span>
               <span className="text-[11px] text-[var(--text-secondary)] font-mono mt-0.5">
-                v2.4 • Python &amp; SQL
+                {APP_CONFIG.version} : {APP_CONFIG.languages}
               </span>
             </div>
           </Link>
@@ -110,12 +114,20 @@ export default function DashboardSidebar() {
               <Link
                 key={item.label}
                 to={item.path}
-                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive
+                className={`flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  isActive
                     ? "bg-[var(--bg-muted)] text-[var(--color-primary)] font-semibold shadow-xs"
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                  }`}
+                }`}
               >
-                <Icon size={18} className={isActive ? "text-[var(--color-primary)]" : "text-[var(--text-muted)]"} />
+                <Icon
+                  size={18}
+                  className={
+                    isActive
+                      ? "text-[var(--color-primary)]"
+                      : "text-[var(--text-muted)]"
+                  }
+                />
                 <span>{item.label}</span>
               </Link>
             );
@@ -134,10 +146,11 @@ export default function DashboardSidebar() {
               <Link
                 key={track.label}
                 to={track.path}
-                className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${isActive
+                className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+                  isActive
                     ? "bg-[var(--bg-muted)] text-[var(--color-primary)] font-semibold"
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                  }`}
+                }`}
               >
                 <div className="flex items-center gap-3">
                   <Icon size={18} className={track.iconColor} />

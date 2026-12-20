@@ -10,13 +10,20 @@ const AuthNavBar = () => {
       <div className="mx-auto flex h-[68px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-10">
         {/* Project Logo & Name */}
         <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary)] text-[var(--button-primary-text)] shadow-sm">
-            <Code2 size={20} />
-          </div>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-              {APP_CONFIG.name}
-            </span>
+            <div className="flex items-center gap-2">
+              <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-primary)] text-sm font-bold text-[var(--button-primary-text)]">
+                <Code2 size={20} />
+              </div>
+
+              <span className="hidden text-base font-bold tracking-tight text-[var(--text-primary)] sm:inline">
+                {APP_CONFIG.name_one}
+                <span className="text-[var(--color-primary)]">
+                  {APP_CONFIG.name_two}
+                </span>
+              </span>
+            </div>
+            
             <span className="hidden rounded bg-[var(--bg-muted)] px-2 py-1 text-[9px] font-bold tracking-wider text-[var(--color-primary)] sm:inline-flex">
               STUDENT PORTAL
             </span>

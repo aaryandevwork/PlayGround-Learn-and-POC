@@ -138,7 +138,7 @@ const RegisterForm = ({
         {/* 2. Email */}
         <div className="space-y-1.5">
           <label className="block text-sm font-semibold text-[var(--text-primary)]">
-            College / University Email{" "}
+            Email / University Email{" "}
             <span className="text-[var(--color-danger)]">*</span>
           </label>
           <div className="relative">

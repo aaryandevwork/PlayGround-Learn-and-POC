@@ -1,7 +1,8 @@
 
 import { useNavigate } from "react-router";
 import { useSelector } from "react-redux";
-import { UserRound, ArrowLeft } from "lucide-react";
+import { UserRound, ArrowLeft, Code2 } from "lucide-react";
+import { APP_CONFIG } from "../../../../shared/constants/constant"
 
 const PythonEditorHeader = ({ questionId }) => {
   const navigate = useNavigate();
@@ -33,13 +34,13 @@ const PythonEditorHeader = ({ questionId }) => {
       <div className="flex shrink-0 items-center gap-3">
         <div className="flex items-center gap-2">
           <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[var(--color-primary)] text-sm font-bold text-[var(--button-primary-text)]">
-            PG
+            <Code2 size={20} />
           </div>
 
           <span className="hidden text-base font-bold tracking-tight text-[var(--text-primary)] sm:inline">
-            Play
+            {APP_CONFIG.name_one}
             <span className="text-[var(--color-primary)]">
-              Ground
+              {APP_CONFIG.name_two}
             </span>
           </span>
         </div>

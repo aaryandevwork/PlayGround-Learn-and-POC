@@ -7,7 +7,7 @@ const AuthFooter = () => {
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span>
             <strong className="text-[var(--color-primary)]">
-              {APP_CONFIG.name}
+              {APP_CONFIG.name_one}{APP_CONFIG.name_two}
             </strong>{" "}
             © 2026 · {APP_CONFIG.description}
           </span>
@@ -29,7 +29,7 @@ const AuthFooter = () => {
           </a>
 
           <span className="rounded bg-[var(--bg-muted)] px-2 py-1 text-[11px] text-[var(--text-secondary)]">
-            v{APP_CONFIG.version}
+            {APP_CONFIG.version}
           </span>
         </div>
       </div>

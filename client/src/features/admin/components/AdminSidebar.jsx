@@ -1,4 +1,3 @@
-
 import { NavLink, useNavigate } from "react-router";
 import { useDispatch } from "react-redux";
 import {
@@ -11,8 +10,8 @@ import {
   Trophy,
 } from "lucide-react";
 
-// Adjust this import path according to your auth folder structure
 import { logoutUser } from "../../auth/state/authSlice";
+import { APP_CONFIG } from "../../../shared/constants/constant";
 
 const navigationItems = [
   {
@@ -58,20 +57,20 @@ const AdminSidebar = () => {
 
   return (
     <aside className="fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-[var(--border-default)] bg-[var(--bg-surface)]">
-
       {/* Logo */}
       <div className="flex h-16 items-center gap-3 border-b border-[var(--border-default)] px-6">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-primary)] text-white shadow-sm">
+        <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center justify-center text-[var(--button-primary-text)] font-bold text-sm shadow-sm">
           <Code2 size={20} />
         </div>
 
-        <div>
-          <h1 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-            PlayGround
-          </h1>
-          <p className="text-xs text-[var(--text-muted)]">
-            Admin Panel
-          </p>
+        <div className="flex flex-col">
+          <span className="hidden text-base font-bold tracking-tight text-[var(--text-primary)] sm:inline">
+            {APP_CONFIG.name_one}
+            <span className="text-[var(--color-primary)]">
+              {APP_CONFIG.name_two}
+            </span>
+          </span>
+          <p className="text-xs text-[var(--text-muted)]">Admin Panel</p>
         </div>
       </div>
 
@@ -119,7 +118,6 @@ const AdminSidebar = () => {
 
       {/* Footer & Logout */}
       <div className="border-t border-[var(--border-default)] p-4 space-y-3">
-
         {/* Admin Footer Card */}
         <div className="rounded-xl bg-[var(--bg-muted)] p-3">
           <p className="text-xs font-semibold text-[var(--text-primary)]">
@@ -142,7 +140,6 @@ const AdminSidebar = () => {
 
           <span>Logout</span>
         </button>
-
       </div>
     </aside>
   );
