@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 import {
   LayoutGrid,
@@ -13,15 +14,73 @@ import {
 } from "lucide-react";
 import { useAuth } from "../../../auth/hooks/useAuth";
 import { APP_CONFIG } from "../../../../shared/constants/constant";
+import { getQuestions } from "../../../questions/api/questions.api";
+
+const getRandomIndex = (length) => Math.floor(Math.random() * length);
 
 export default function DashboardSidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const { logout } = useAuth();
+  const [loadingSqlQuestion, setLoadingSqlQuestion] = useState(false);
+  const [sqlQuestionError, setSqlQuestionError] = useState("");
 
   const handleLogout = async () => {
     await logout();
     navigate("/");
+  };
+
+  const handleOpenRandomSqlQuestion = async () => {
+    setLoadingSqlQuestion(true);
+    setSqlQuestionError("");
+
+    try {
+      const pageSize = 50;
+      const firstPage = await getQuestions({
+        type: "sql",
+        page: 1,
+        limit: pageSize,
+      });
+      const totalQuestions = Number(firstPage.totalQuestions);
+
+      if (
+        !Number.isFinite(totalQuestions) ||
+        totalQuestions < 1 ||
+        !firstPage.data?.length
+      ) {
+        throw new Error("No published SQL questions are currently available.");
+      }
+
+      const randomQuestionIndex = getRandomIndex(totalQuestions);
+      const randomPageNumber = Math.floor(randomQuestionIndex / pageSize) + 1;
+      const randomPage =
+        randomPageNumber === 1
+          ? firstPage
+          : await getQuestions({
+              type: "sql",
+              page: randomPageNumber,
+              limit: pageSize,
+            });
+      const question =
+        randomPage.data?.[randomQuestionIndex % pageSize] ??
+        firstPage.data[getRandomIndex(firstPage.data.length)];
+
+      if (!question?._id) {
+        throw new Error("Could not find a SQL question. Please try again.");
+      }
+
+      navigate(
+        `/student/codeEditor/sql/question?questionId=${question._id}`,
+      );
+    } catch (error) {
+      setSqlQuestionError(
+        error.response?.data?.message ||
+          error.message ||
+          "Unable to load a SQL question. Please try again.",
+      );
+    } finally {
+      setLoadingSqlQuestion(false);
+    }
   };
 
   const navItems = [
@@ -71,6 +130,7 @@ export default function DashboardSidebar() {
       path: "/student/codeEditor/sql/question",
       count: 110,
       iconColor: "text-[var(--color-secondary)]",
+      onSelect: handleOpenRandomSqlQuestion,
     },
   ];
 
@@ -141,27 +201,58 @@ export default function DashboardSidebar() {
           {tracks.map((track) => {
             const Icon = track.icon;
             const isActive = location.pathname.startsWith(track.path);
-
-            return (
-              <Link
-                key={track.label}
-                to={track.path}
-                className={`flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
-                  isActive
-                    ? "bg-[var(--bg-muted)] text-[var(--color-primary)] font-semibold"
-                    : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
-                }`}
-              >
+            const className = `flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium transition-colors ${
+              isActive
+                ? "bg-[var(--bg-muted)] text-[var(--color-primary)] font-semibold"
+                : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)]"
+            }`;
+            const content = (
+              <>
                 <div className="flex items-center gap-3">
                   <Icon size={18} className={track.iconColor} />
-                  <span>{track.label}</span>
+                  <span>
+                    {track.onSelect && loadingSqlQuestion
+                      ? "Finding question..."
+                      : track.label}
+                  </span>
                 </div>
                 <span className="px-1.5 py-0.5 rounded bg-[var(--bg-muted)] text-[11px] font-mono font-medium text-[var(--text-secondary)]">
-                  {track.count}
+                  {track.onSelect && loadingSqlQuestion ? "…" : track.count}
                 </span>
-              </Link>
+              </>
+            );
+
+            return (
+              track.onSelect ? (
+                <button
+                  key={track.label}
+                  type="button"
+                  onClick={track.onSelect}
+                  disabled={loadingSqlQuestion}
+                  aria-busy={loadingSqlQuestion}
+                  className={`${className} w-full disabled:cursor-wait disabled:opacity-70`}
+                >
+                  {content}
+                </button>
+              ) : (
+                <Link
+                  key={track.label}
+                  to={track.path}
+                  className={className}
+                >
+                  {content}
+                </Link>
+              )
             );
           })}
+          {sqlQuestionError && (
+            <p
+              role="alert"
+              className="px-3 py-2 text-xs text-[var(--color-danger)]"
+            >
+              {sqlQuestionError}
+            </p>
+          )}
         </nav>
       </div>
 
