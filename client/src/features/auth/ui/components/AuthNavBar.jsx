@@ -38,9 +38,12 @@ const AuthNavBar = () => {
           >
             Sign In
           </button>
-          <p className="cursor-pointer font-semibold transition hover:text-[var(--text-primary)]">
+          <Link
+            to="/guide"
+            className="font-semibold transition hover:text-[var(--text-primary)]"
+          >
             Documentation
-          </p>
+          </Link>
           <p className="cursor-pointer font-semibold transition hover:text-[var(--text-primary)]">
             Student Community
           </p>

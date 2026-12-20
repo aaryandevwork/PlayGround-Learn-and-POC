@@ -1,4 +1,5 @@
 import { APP_CONFIG } from "../../../../shared/constants/constant";
+import { Link } from "react-router";
 
 const AuthFooter = () => {
   return (
@@ -14,12 +15,12 @@ const AuthFooter = () => {
         </div>
 
         <div className="flex items-center gap-6">
-          <a
-            href="#"
+          <Link
+            to="/guide"
             className="transition-colors hover:text-[var(--text-primary)]"
           >
             Help Center
-          </a>
+          </Link>
 
           <a
             href="#"

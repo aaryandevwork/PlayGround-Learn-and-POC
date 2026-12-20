@@ -27,6 +27,7 @@ import AdminSubmissionsPage from "../features/admin/submissions/pages/AdminSubmi
 import CodeEditorLayout from "../app/layouts/CodeEditorLayout";
 import LeaderboardPage from "../features/leaderboard/ui/pages/LeaderboardPage";
 import StudentProfilePage from "../features/profile/ui/pages/StudentProfilePage";
+import DocumentationPage from "../features/auth/ui/pages/DocumentationPage";
 
 const router = createBrowserRouter([
     {
@@ -48,6 +49,10 @@ const router = createBrowserRouter([
           ],
         },
       ],
+    },
+    {
+      path: "/guide",
+      element: <DocumentationPage />,
     },
     {
       path: "/student",
