@@ -21,6 +21,7 @@ import AdminDashboardPage from "../features/admin/dashboard/pages/AdminDashboard
 import AdminQuestionsPage from "../features/admin/question-management/pages/AdminQuestionsPage";
 import CreateQuestionPage from "../features/admin/question-management/pages/CreateQuestionPage";
 import EditQuestionPage from "../features/admin/question-management/pages/EditQuestionPage";
+import AdminQuestionDetailsPage from "../features/admin/question-management/pages/AdminQuestionDetailsPage";
 import AdminUsersPage from "../features/admin/users/pages/AdminUsersPage";
 import AdminSubmissionsPage from "../features/admin/submissions/pages/AdminSubmissionsPage";
 import CodeEditorLayout from "../app/layouts/CodeEditorLayout";
@@ -129,6 +130,10 @@ const router = createBrowserRouter([
             {
               path: "questions/new",
               element: <CreateQuestionPage />,
+            },
+            {
+              path: "questions/:id",
+              element: <AdminQuestionDetailsPage />,
             },
             {
               path: "questions/:id/edit",

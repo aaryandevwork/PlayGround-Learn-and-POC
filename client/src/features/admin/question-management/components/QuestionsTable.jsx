@@ -1,6 +1,13 @@
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { useState } from "react";
-import { Code2, Database, Pencil, Trash2, Eye, EyeOff } from "lucide-react";
+import {
+  Code2,
+  Database,
+  Eye,
+  EyeOff,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 
 import DeleteQuestionModal from "./DeleteQuestionModal";
 
@@ -80,15 +87,12 @@ const QuestionsTable = ({
 
               {/* Title */}
               <td className="max-w-md px-5 py-4">
-                <span className="font-semibold text-[var(--text-primary)]">
+                <Link
+                  to={`/admin/questions/${question._id}`}
+                  className="font-semibold text-[var(--text-primary)] hover:text-[var(--color-primary)] hover:underline focus:outline-none focus:underline"
+                >
                   {question.title}
-                </span>
-
-                {question.description && (
-                  <p className="mt-1 line-clamp-1 text-xs text-[var(--text-muted)]">
-                    {question.description}
-                  </p>
-                )}
+                </Link>
               </td>
 
               {/* Type */}
