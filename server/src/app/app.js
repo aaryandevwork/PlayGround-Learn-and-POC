@@ -15,11 +15,22 @@ import morgan from "morgan";
 const app = express();
 
 
+const defaultOrigins = ["http://localhost:5173", "http://localhost:4173"];
+const envOrigins = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(",").map((origin) => origin.trim()).filter(Boolean)
+  : [];
+const allowedOrigins = [...new Set([...envOrigins, ...defaultOrigins])];
+
 app.use(express.json({ limit: "2mb" }));
 app.use(morgan("dev"));
 app.use(cookieParser());
 app.use(cors({
-    origin: 'http://localhost:4173',
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
 }));
 

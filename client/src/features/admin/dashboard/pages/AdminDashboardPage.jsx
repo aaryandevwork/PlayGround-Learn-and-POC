@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router";
 import { Activity } from "lucide-react";
 import ActivityFeed from "../components/ActivityFeed";
 import DashboardHeader from "../components/DashboardHeader";
@@ -11,6 +12,8 @@ import RecentSubmissions from "../components/RecentSubmissions";
 import { getAdminDashboard } from "../services/adminDashboardApi.js";
 
 export default function AdminDashboardPage() {
+  const navigate = useNavigate();
+
   const today = new Intl.DateTimeFormat("en-IN", {
     weekday: "long",
     day: "numeric",
@@ -41,7 +44,7 @@ export default function AdminDashboardPage() {
   }, []);
 
   const handleNavigation = (path) => {
-    window.location.href = path;
+    navigate(path);
   };
 
   return (

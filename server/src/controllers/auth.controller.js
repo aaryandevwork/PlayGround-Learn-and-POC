@@ -4,9 +4,21 @@ import bcrypt from "bcryptjs";
 import {
   generateAccessToken,
   generateRefreshToken,
-  readAccessToken,
   readRefreshToken,
 } from "../utils/auth.util.js";
+
+const REFRESH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
+
+const getRefreshCookieOptions = () => {
+  const isProduction = process.env.NODE_ENV === "production";
+
+  return {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+  };
+};
 
 export const registerUserController = async (req, res) => {
   const { name, email, studentId, academicSection, password } = matchedData(req);
@@ -108,9 +120,8 @@ export const loginUserController = async (req, res) => {
   });
 
   res.cookie("refreshToken", refreshToken, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "none",
+    ...getRefreshCookieOptions(),
+    maxAge: REFRESH_COOKIE_MAX_AGE,
   });
 
   res.status(200).json({
@@ -130,9 +141,15 @@ export const loginUserController = async (req, res) => {
 };
 
 export const getMeController = async (req, res) => {
-  const { userId, role } = req.user;
+  const { userId } = req.user;
 
   const user = await userModel.findById(userId);
+
+  if (!user) {
+    return res.status(404).json({
+      message: "User not found",
+    });
+  }
 
   res.status(200).json({
     message: "User data fetched successfully",
@@ -151,8 +168,8 @@ export const refreshController = async (req, res) => {
   const refreshToken = req.cookies.refreshToken;
 
   if (!refreshToken) {
-    return res.status(400).json({
-      message: "RefreshToken is required",
+    return res.status(401).json({
+      message: "Refresh token is required",
     });
   }
 
@@ -169,7 +186,7 @@ export const refreshController = async (req, res) => {
       });
     }
 
-   if (user.refreshToken != refreshToken) {
+    if (user.refreshToken !== refreshToken) {
       await userModel.findByIdAndUpdate(user._id, {
         refreshToken: null,
       });
@@ -188,9 +205,8 @@ export const refreshController = async (req, res) => {
     });
 
     res.cookie("refreshToken", newRefreshToken, {
-      httpOnly: true,
-      secure: true,
-      sameSite: "none",
+      ...getRefreshCookieOptions(),
+      maxAge: REFRESH_COOKIE_MAX_AGE,
     });
 
     res.status(200).json({
@@ -202,14 +218,14 @@ export const refreshController = async (req, res) => {
           studentId: user.studentId,
           academicSection: user.academicSection,
           id: user._id,
+          role: user.role,
         },
         accessToken,
       },
     });
   } catch (error) {
     return res.status(401).json({
-      message: "Invalid refresh Token",
-      error,
+      message: "Invalid or expired refresh token",
     });
   }
 };
@@ -237,13 +253,7 @@ export const logoutController = async (req, res) => {
     console.error("Logout token validation failed:", error.message);
   }
 
-  res.clearCookie("refreshToken", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite:
-      process.env.NODE_ENV === "production" ? "none" : "lax",
-    path: "/",
-  });
+  res.clearCookie("refreshToken", getRefreshCookieOptions());
 
   return res.status(200).json({
     message: "Logged out successfully",

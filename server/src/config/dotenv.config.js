@@ -12,7 +12,11 @@ const dotenv_config = {
   PG_PORT: Number(process.env.PG_PORT),
   PG_DATABASE: process.env.PG_DATABASE,
 
-  WORKSPACE_ENCRYPTION_KEY : process.env.WORKSPACE_ENCRYPTION_KEY
+  WORKSPACE_ENCRYPTION_KEY: process.env.WORKSPACE_ENCRYPTION_KEY,
+
+  NODE_ENV: process.env.NODE_ENV,
+  CLIENT_URL: process.env.CLIENT_URL
+
 };
 
 export default dotenv_config;
