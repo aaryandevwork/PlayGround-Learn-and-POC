@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import QuestionsTable from "../components/QuestionsTable";
 import { getQuestions } from "../services/questionApi";
@@ -8,10 +8,17 @@ import {
 } from "../services/questionApi";
 import QuestionFilters from "../components/QuestionFilters";
 import QuestionsPagination from "../components/QuestionsPagination";
-import ImportQuestionsModal from "../components/ImportQuestionsModal";
-import ExportQuestionsModal from "../components/ExportQuestionsModal";
 import { Download, Upload, Sparkles } from "lucide-react";
-import AIQuestionGuideModal from "../components/AIQuestionGuideModal";
+
+const ImportQuestionsModal = lazy(() =>
+  import("../components/ImportQuestionsModal"),
+);
+const ExportQuestionsModal = lazy(() =>
+  import("../components/ExportQuestionsModal"),
+);
+const AIQuestionGuideModal = lazy(() =>
+  import("../components/AIQuestionGuideModal"),
+);
 
 const AdminQuestionsPage = () => {
   const navigate = useNavigate();
@@ -160,21 +167,33 @@ const AdminQuestionsPage = () => {
         </div>
       </div>
 
-      <ImportQuestionsModal
-        isOpen={showImportModal}
-        onClose={() => setShowImportModal(false)}
-        onImportSuccess={fetchQuestions}
-      />
+      {showImportModal && (
+        <Suspense fallback={null}>
+          <ImportQuestionsModal
+            isOpen
+            onClose={() => setShowImportModal(false)}
+            onImportSuccess={fetchQuestions}
+          />
+        </Suspense>
+      )}
 
-      <ExportQuestionsModal
-        isOpen={showExportModal}
-        onClose={() => setShowExportModal(false)}
-      />
+      {showExportModal && (
+        <Suspense fallback={null}>
+          <ExportQuestionsModal
+            isOpen
+            onClose={() => setShowExportModal(false)}
+          />
+        </Suspense>
+      )}
 
-      <AIQuestionGuideModal
-        isOpen={showAIGuideModal}
-        onClose={() => setShowAIGuideModal(false)}
-      />
+      {showAIGuideModal && (
+        <Suspense fallback={null}>
+          <AIQuestionGuideModal
+            isOpen
+            onClose={() => setShowAIGuideModal(false)}
+          />
+        </Suspense>
+      )}
 
       <QuestionFilters
         search={search}

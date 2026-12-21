@@ -1,5 +1,11 @@
-import Editor from "@monaco-editor/react";
+import { lazy, Suspense } from "react";
 import { Code2, LoaderCircle, Play, Send } from "lucide-react";
+
+const Editor = lazy(() =>
+  import("@monaco-editor/react").then((module) => ({
+    default: module.default,
+  })),
+);
 
 /**
  * SQL Monaco editor container with toolbar and Run/Submit actions.
@@ -80,22 +86,30 @@ const SqlCodeEditorPanel = ({
 
       {/* Monaco Editor */}
       <div className="bg-[var(--bg-code-editor)]">
-        <Editor
-          height="480px"
-          language="sql"
-          theme="vs-dark"
-          value={query}
-          onChange={onQueryChange}
-          options={{
-            fontSize: 15,
-            fontFamily: "'JetBrains Mono', monospace",
-            minimap: { enabled: false },
-            padding: { top: 14 },
-            scrollBeyondLastLine: false,
-            automaticLayout: true,
-            readOnly: isDisabled,
-          }}
-        />
+        <Suspense
+          fallback={
+            <div className="flex h-[480px] items-center justify-center text-xs text-[var(--text-code-muted)]">
+              Loading SQL editor...
+            </div>
+          }
+        >
+          <Editor
+            height="480px"
+            language="sql"
+            theme="vs-dark"
+            value={query}
+            onChange={onQueryChange}
+            options={{
+              fontSize: 15,
+              fontFamily: "'JetBrains Mono', monospace",
+              minimap: { enabled: false },
+              padding: { top: 14 },
+              scrollBeyondLastLine: false,
+              automaticLayout: true,
+              readOnly: isDisabled,
+            }}
+          />
+        </Suspense>
       </div>
 
       <div className="flex h-6 shrink-0 items-center justify-between border-t border-[var(--border-default)] bg-[var(--bg-code-editor)] px-3 font-mono text-[10px] text-[var(--text-code-muted)] sm:px-4">

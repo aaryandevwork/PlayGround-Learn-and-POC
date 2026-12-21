@@ -1,6 +1,5 @@
 
-import { useState } from "react";
-import Editor from "@monaco-editor/react";
+import { lazy, Suspense, useState } from "react";
 import axios from "axios";
 import {
   Play,
@@ -11,6 +10,12 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
+
+const Editor = lazy(() =>
+  import("@monaco-editor/react").then((module) => ({
+    default: module.default,
+  })),
+);
 
 const SqlEditorPage = () => {
   const [query, setQuery] = useState(
@@ -147,21 +152,29 @@ const SqlEditorPage = () => {
             </div>
 
             <div className="bg-[#1e1e1e]">
-              <Editor
-                height="360px"
-                defaultLanguage="sql"
-                theme="vs-dark"
-                value={query}
-                onChange={(value) => setQuery(value || "")}
-                options={{
-                  minimap: { enabled: false },
-                  fontSize: 14,
-                  padding: { top: 16 },
-                  scrollBeyondLastLine: false,
-                  automaticLayout: true,
-                  tabSize: 2,
-                }}
-              />
+              <Suspense
+                fallback={
+                  <div className="flex h-[360px] items-center justify-center text-sm text-slate-400">
+                    Loading SQL editor...
+                  </div>
+                }
+              >
+                <Editor
+                  height="360px"
+                  defaultLanguage="sql"
+                  theme="vs-dark"
+                  value={query}
+                  onChange={(value) => setQuery(value || "")}
+                  options={{
+                    minimap: { enabled: false },
+                    fontSize: 14,
+                    padding: { top: 16 },
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    tabSize: 2,
+                  }}
+                />
+              </Suspense>
             </div>
           </div>
 

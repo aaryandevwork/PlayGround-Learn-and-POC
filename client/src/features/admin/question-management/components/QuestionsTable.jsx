@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import {
   Code2,
   Database,
@@ -9,7 +9,9 @@ import {
   Trash2,
 } from "lucide-react";
 
-import DeleteQuestionModal from "./DeleteQuestionModal";
+const DeleteQuestionModal = lazy(() =>
+  import("./DeleteQuestionModal"),
+);
 
 const QuestionsTable = ({
   questions,
@@ -194,18 +196,22 @@ const QuestionsTable = ({
         </tbody>
       </table>
 
-      <DeleteQuestionModal
-        question={selectedQuestion}
-        loading={deleteLoading}
-        onCancel={() => setSelectedQuestion(null)}
-        onConfirm={async () => {
-          const success = await onDelete(selectedQuestion._id);
+      {selectedQuestion && (
+        <Suspense fallback={null}>
+          <DeleteQuestionModal
+            question={selectedQuestion}
+            loading={deleteLoading}
+            onCancel={() => setSelectedQuestion(null)}
+            onConfirm={async () => {
+              const success = await onDelete(selectedQuestion._id);
 
-          if (success) {
-            setSelectedQuestion(null);
-          }
-        }}
-      />
+              if (success) {
+                setSelectedQuestion(null);
+              }
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

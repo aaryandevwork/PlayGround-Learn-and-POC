@@ -1,177 +1,235 @@
+import { lazy, Suspense } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
-import LoginPage from "../features/auth/ui/pages/LoginPage";
+
 import StudentProtected from "./protected/StudentProtected";
 import PublicProtected from "./protected/PublicProtected";
 import AdminProtected from "./protected/AdminProtected";
+
 import StudentLayout from "../app/layouts/StudentLayout";
 import AuthLayout from "../app/layouts/AuthLayout";
 import AdminLayout from "../app/layouts/AdminLayout";
-import DashboardPage from "../features/dashboard/ui/pages/DashboardPage";
-import QuestionsPage from "../features/questions/ui/pages/QuestionsPage";
-import HomePage from "../shared/ui/pages/HomePage";
-import QuestionDetailsPage from "../features/questions/ui/pages/QuestionDetailsPage";
-import PythonEditorPage from "../features/python/ui/pages/PythonEditorPage";
-import SqlEditorPage from "../features/sql/ui/pages/SqlEditorPage";
-import SQLQuestionEditor from "../features/sql/ui/pages/SQLQuestionEditor";
-import SubmissionsPage from "../features/submissions/ui/pages/SubmissionsPage";
-import RegisterPage from "../features/auth/ui/pages/RegisterPage";
-import HeroPage from "../shared/ui/pages/HeroPage";
-import PythonEditorPageSecond from "../features/python/ui/pages/PythonEditorPageSecond";
-import AdminDashboardPage from "../features/admin/dashboard/pages/AdminDashboardPage";
-import AdminQuestionsPage from "../features/admin/question-management/pages/AdminQuestionsPage";
-import CreateQuestionPage from "../features/admin/question-management/pages/CreateQuestionPage";
-import EditQuestionPage from "../features/admin/question-management/pages/EditQuestionPage";
-import AdminQuestionDetailsPage from "../features/admin/question-management/pages/AdminQuestionDetailsPage";
-import AdminUsersPage from "../features/admin/users/pages/AdminUsersPage";
-import AdminSubmissionsPage from "../features/admin/submissions/pages/AdminSubmissionsPage";
 import CodeEditorLayout from "../app/layouts/CodeEditorLayout";
-import LeaderboardPage from "../features/leaderboard/ui/pages/LeaderboardPage";
-import StudentProfilePage from "../features/profile/ui/pages/StudentProfilePage";
-import DocumentationPage from "../features/auth/ui/pages/DocumentationPage";
+
+// Auth pages
+const LoginPage = lazy(() =>
+  import("../features/auth/ui/pages/LoginPage")
+);
+const RegisterPage = lazy(() =>
+  import("../features/auth/ui/pages/RegisterPage")
+);
+const DocumentationPage = lazy(() =>
+  import("../features/auth/ui/pages/DocumentationPage")
+);
+
+// Shared pages
+const HomePage = lazy(() =>
+  import("../shared/ui/pages/HomePage")
+);
+const HeroPage = lazy(() =>
+  import("../shared/ui/pages/HeroPage")
+);
+
+// Student pages
+const DashboardPage = lazy(() =>
+  import("../features/dashboard/ui/pages/DashboardPage")
+);
+const QuestionsPage = lazy(() =>
+  import("../features/questions/ui/pages/QuestionsPage")
+);
+const QuestionDetailsPage = lazy(() =>
+  import("../features/questions/ui/pages/QuestionDetailsPage")
+);
+const SubmissionsPage = lazy(() =>
+  import("../features/submissions/ui/pages/SubmissionsPage")
+);
+const LeaderboardPage = lazy(() =>
+  import("../features/leaderboard/ui/pages/LeaderboardPage")
+);
+const StudentProfilePage = lazy(() =>
+  import("../features/profile/ui/pages/StudentProfilePage")
+);
+
+// Code editor pages
+const PythonEditorPage = lazy(() =>
+  import("../features/python/ui/pages/PythonEditorPage")
+);
+const SqlEditorPage = lazy(() =>
+  import("../features/sql/ui/pages/SqlEditorPage")
+);
+const SQLQuestionEditor = lazy(() =>
+  import("../features/sql/ui/pages/SQLQuestionEditor")
+);
+
+// Admin pages
+const AdminDashboardPage = lazy(() =>
+  import("../features/admin/dashboard/pages/AdminDashboardPage")
+);
+const AdminQuestionsPage = lazy(() =>
+  import("../features/admin/question-management/pages/AdminQuestionsPage")
+);
+const CreateQuestionPage = lazy(() =>
+  import("../features/admin/question-management/pages/CreateQuestionPage")
+);
+const EditQuestionPage = lazy(() =>
+  import("../features/admin/question-management/pages/EditQuestionPage")
+);
+const AdminQuestionDetailsPage = lazy(() =>
+  import("../features/admin/question-management/pages/AdminQuestionDetailsPage")
+);
+const AdminUsersPage = lazy(() =>
+  import("../features/admin/users/pages/AdminUsersPage")
+);
+const AdminSubmissionsPage = lazy(() =>
+  import("../features/admin/submissions/pages/AdminSubmissionsPage")
+);
 
 const router = createBrowserRouter([
-    {
-      path: "/",
-      element: <PublicProtected />,
-      children: [
-        {
-          path: "",
-          element: <AuthLayout />,
-          children: [
-            {
-              path: "",
-              element: <LoginPage />,
-            },
-            {
-              path: "register",
-              element: <RegisterPage />,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      path: "/guide",
-      element: <DocumentationPage />,
-    },
-    {
-      path: "/student",
-      element: <StudentProtected />,
-      children: [
-        {
-          path: "",
-          element: <StudentLayout />,
-          children: [
-            {
-              path: "",
-              element: <DashboardPage />,
-            },
-            {
-              path: "home",
-              element: <HomePage />,
-            },
-            {
-              path: "questions",
-              element: <QuestionsPage />,
-            },
-            {
-              path: "question/:id",
-              element: <QuestionDetailsPage />,
-            },
-            {
-              path: "submissions",
-              element: <SubmissionsPage />,
-            },
-            {
-              path: "leaderboard",
-              element: <LeaderboardPage />,
-            },
-            {
-              path: "profile",
-              element: <StudentProfilePage />,
-            },
-          ],
-        },
-        {
-          path: "codeEditor",
-          element: <CodeEditorLayout />,
-          children: [
-            {
-              index: true,
-              element: <div>Welcome to Code Editor</div>,
-            },
-            {
-              path: "python",
-              element: <PythonEditorPage />,
-            },
-            {
-              path: "sql",
-              element: <SqlEditorPage />,
-            },
-            {
-              path: "sql/question",
-              element: <SQLQuestionEditor />,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      path: "/admin",
-      element: <AdminProtected />,
-      children: [
-        {
-          path: "",
-          element: <AdminLayout />,
-          children: [
-            {
-              path: "",
-              element: <AdminDashboardPage />,
-            },
-            {
-              path: "questions",
-              element: <AdminQuestionsPage />,
-            },
-            {
-              path: "questions/new",
-              element: <CreateQuestionPage />,
-            },
-            {
-              path: "questions/:id",
-              element: <AdminQuestionDetailsPage />,
-            },
-            {
-              path: "questions/:id/edit",
-              element: <EditQuestionPage />,
-            },
-            {
-              path: "users",
-              element: <AdminUsersPage />,
-            },
-            {
-              path: "submissions",
-              element: <AdminSubmissionsPage />,
-            },
-            {
-              path: "leaderboard",
-              element: <LeaderboardPage />,
-            },
-          ],
-        },
-      ],
-    },
-    {
-      path: "*",
-      element: <Navigate to="/" replace />,
-    },
-    {
-      path: "/HeroPage",
-      element: <HeroPage />,
-    },
+  {
+    path: "/",
+    element: <PublicProtected />,
+    children: [
+      {
+        path: "",
+        element: <AuthLayout />,
+        children: [
+          {
+            path: "",
+            element: <LoginPage />,
+          },
+          {
+            path: "register",
+            element: <RegisterPage />,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    path: "/guide",
+    element: <DocumentationPage />,
+  },
+  {
+    path: "/student",
+    element: <StudentProtected />,
+    children: [
+      {
+        path: "",
+        element: <StudentLayout />,
+        children: [
+          {
+            path: "",
+            element: <DashboardPage />,
+          },
+          {
+            path: "home",
+            element: <HomePage />,
+          },
+          {
+            path: "questions",
+            element: <QuestionsPage />,
+          },
+          {
+            path: "question/:id",
+            element: <QuestionDetailsPage />,
+          },
+          {
+            path: "submissions",
+            element: <SubmissionsPage />,
+          },
+          {
+            path: "leaderboard",
+            element: <LeaderboardPage />,
+          },
+          {
+            path: "profile",
+            element: <StudentProfilePage />,
+          },
+        ],
+      },
+      {
+        path: "codeEditor",
+        element: <CodeEditorLayout />,
+        children: [
+          {
+            index: true,
+            element: <div>Welcome to Code Editor</div>,
+          },
+          {
+            path: "python",
+            element: <PythonEditorPage />,
+          },
+          {
+            path: "sql",
+            element: <SqlEditorPage />,
+          },
+          {
+            path: "sql/question",
+            element: <SQLQuestionEditor />,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    path: "/admin",
+    element: <AdminProtected />,
+    children: [
+      {
+        path: "",
+        element: <AdminLayout />,
+        children: [
+          {
+            path: "",
+            element: <AdminDashboardPage />,
+          },
+          {
+            path: "questions",
+            element: <AdminQuestionsPage />,
+          },
+          {
+            path: "questions/new",
+            element: <CreateQuestionPage />,
+          },
+          {
+            path: "questions/:id",
+            element: <AdminQuestionDetailsPage />,
+          },
+          {
+            path: "questions/:id/edit",
+            element: <EditQuestionPage />,
+          },
+          {
+            path: "users",
+            element: <AdminUsersPage />,
+          },
+          {
+            path: "submissions",
+            element: <AdminSubmissionsPage />,
+          },
+          {
+            path: "leaderboard",
+            element: <LeaderboardPage />,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    path: "*",
+    element: <Navigate to="/" replace />,
+  },
+  {
+    path: "/HeroPage",
+    element: <HeroPage />,
+  },
 ]);
 
 const AppRoutes = () => {
-  return <RouterProvider router={router} />;
+  return (
+    <Suspense fallback={<div>Loading page...</div>}>
+      <RouterProvider router={router} />
+    </Suspense>
+  );
 };
 
 export default AppRoutes;
