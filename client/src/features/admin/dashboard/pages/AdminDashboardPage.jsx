@@ -60,6 +60,7 @@ export default function AdminDashboardPage() {
         <div className="space-y-5">
           <RecentSubmissions
             submissions={dashboardData?.recentSubmissions || []}
+            loading={loading}
           />
 
           <DashboardPanel
@@ -84,7 +85,10 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="space-y-5">
-          <QuestionOverview data={dashboardData?.questionOverview} />
+          <QuestionOverview
+            data={dashboardData?.questionOverview}
+            loading={loading}
+          />
           <ExecutionServices />
           <ActivityFeed />
         </div>

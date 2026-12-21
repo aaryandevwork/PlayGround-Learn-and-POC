@@ -5,6 +5,21 @@ import {
   GraduationCap,
   TerminalSquare,
 } from "lucide-react";
+import Skeleton from "../../../../shared/ui/components/Skeleton";
+
+const StatCardSkeleton = () => (
+  <div
+    aria-hidden="true"
+    className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-4 shadow-sm"
+  >
+    <div className="flex items-center justify-between">
+      <Skeleton className="h-3 w-24" />
+      <Skeleton className="h-9 w-9 rounded-lg" />
+    </div>
+    <Skeleton className="mt-4 h-9 w-16" />
+    <Skeleton className="mt-2 h-3 w-28" />
+  </div>
+);
 
 const getStats = (data) => [
   {
@@ -68,9 +83,15 @@ const StatCard = ({ item }) => {
 };
 
 const DashboardStats = ({ data, loading, error }) => (
-  <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+  <section
+    className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5"
+    aria-busy={loading}
+    aria-label={loading ? "Loading dashboard statistics" : undefined}
+  >
     {loading ? (
-      <p>Loading statistics...</p>
+      Array.from({ length: 5 }).map((_, index) => (
+        <StatCardSkeleton key={index} />
+      ))
     ) : error ? (
       <p className="text-red-500">{error}</p>
     ) : (

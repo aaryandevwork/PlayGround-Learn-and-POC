@@ -2,6 +2,108 @@ import { useNavigate } from "react-router";
 import { BookOpen, Check, CheckCircle2, Gauge } from "lucide-react";
 
 import useStudentDashboard from "../../hooks/useStudentDashboard";
+import Skeleton from "../../../../shared/ui/components/Skeleton";
+
+function TotalProblemsBentoSkeleton() {
+  return (
+    <div
+      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"
+      aria-busy="true"
+      aria-label="Loading dashboard statistics"
+    >
+      {/* Card 1 */}
+      <div className="bg-[var(--bg-surface)] rounded-xl p-4 shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col justify-between">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="w-8 h-8 rounded-lg" />
+        </div>
+        <div className="mt-4">
+          <div className="flex items-baseline gap-2">
+            <Skeleton className="h-9 w-16" />
+            <Skeleton className="h-3 w-14" />
+          </div>
+          <div className="mt-2 flex items-center gap-2">
+            <Skeleton className="h-5 w-20" />
+            <Skeleton className="h-5 w-16" />
+          </div>
+        </div>
+        <div className="mt-4 pt-3 border-t border-[var(--border-default)] flex items-center justify-between">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-3 w-14" />
+        </div>
+      </div>
+
+      {/* Card 2 */}
+      <div className="bg-[var(--bg-surface)] rounded-xl p-4 shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col justify-between">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-3.5 w-28" />
+          <Skeleton className="h-5 w-16" />
+        </div>
+        <div className="mt-4">
+          <div className="flex items-baseline justify-between">
+            <div className="flex items-baseline gap-2">
+              <Skeleton className="h-9 w-12" />
+              <Skeleton className="h-3 w-16" />
+            </div>
+            <Skeleton className="h-4 w-10" />
+          </div>
+          <Skeleton className="w-full h-2 rounded-full mt-2" />
+        </div>
+        <div className="mt-4 pt-3 border-t border-[var(--border-default)] flex items-center justify-between">
+          <Skeleton className="h-3 w-28" />
+          <Skeleton className="h-3 w-20" />
+        </div>
+      </div>
+
+      {/* Card 3 */}
+      <div className="bg-[var(--bg-surface)] rounded-xl p-4 shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col justify-between">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-3.5 w-36" />
+          <Skeleton className="w-8 h-8 rounded-lg" />
+        </div>
+        <div className="mt-4">
+          <div className="flex items-baseline gap-2">
+            <Skeleton className="h-9 w-14" />
+            <Skeleton className="h-3 w-20" />
+          </div>
+          <Skeleton className="mt-2 h-4 w-36" />
+        </div>
+        <div className="mt-4 pt-3 border-t border-[var(--border-default)] flex items-center justify-between">
+          <Skeleton className="h-3 w-20" />
+          <Skeleton className="h-3 w-24" />
+        </div>
+      </div>
+
+      {/* Card 4 */}
+      <div className="bg-[var(--bg-surface)] rounded-xl p-4 shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col justify-between">
+        <div className="flex items-center justify-between">
+          <Skeleton className="h-3.5 w-32" />
+          <Skeleton className="h-4 w-16" />
+        </div>
+        <div className="mt-4 space-y-3">
+          <div>
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-7 w-10" />
+            </div>
+            <Skeleton className="mt-2 h-2 w-full rounded-full" />
+          </div>
+          <div>
+            <div className="flex items-center justify-between">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-7 w-10" />
+            </div>
+            <Skeleton className="mt-2 h-2 w-full rounded-full" />
+          </div>
+        </div>
+        <div className="mt-4 pt-3 border-t border-[var(--border-default)] flex items-center justify-between">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="h-3 w-16" />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function TotalProblemsBento() {
   const navigate = useNavigate();
@@ -17,6 +119,10 @@ export default function TotalProblemsBento() {
     stats.totalSubmissions - stats.acceptedSubmissions,
     0,
   );
+
+  if (loading) {
+    return <TotalProblemsBentoSkeleton />;
+  }
 
   if (error) {
     return (

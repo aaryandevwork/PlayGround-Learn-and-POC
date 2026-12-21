@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ArrowUpRight, ClipboardCheck } from "lucide-react";
 import DashboardPanel from "./DashboardPanel";
+import Skeleton from "../../../../shared/ui/components/Skeleton";
 
 const statusStyles = {
   Accepted: "bg-emerald-100 text-emerald-700",
@@ -42,7 +43,7 @@ const StatusBadge = ({ status }) => (
   </span>
 );
 
-const RecentSubmissions = ({ submissions = [] }) => {
+const RecentSubmissions = ({ submissions = [], loading = false }) => {
   const [activeFilter, setActiveFilter] = useState("All Submissions");
 
   const filteredSubmissions = submissions.filter((submission) => {
@@ -102,7 +103,38 @@ const RecentSubmissions = ({ submissions = [] }) => {
             </tr>
           </thead>
           <tbody>
-            {filteredSubmissions.length === 0 ? (
+            {loading ? (
+              Array.from({ length: 5 }).map((_, index) => (
+                <tr
+                  key={index}
+                  aria-hidden="true"
+                  className="border-b border-[var(--border-default)] last:border-0"
+                >
+                  <td className="px-3 py-4">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="mt-1.5 h-3 w-40" />
+                  </td>
+                  <td className="px-3 py-4">
+                    <Skeleton className="h-4 w-44" />
+                  </td>
+                  <td className="px-3 py-4">
+                    <Skeleton className="h-4 w-14" />
+                  </td>
+                  <td className="px-3 py-4">
+                    <Skeleton className="h-4 w-16" />
+                  </td>
+                  <td className="px-3 py-4">
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                  </td>
+                  <td className="px-3 py-4">
+                    <Skeleton className="h-4 w-12" />
+                  </td>
+                  <td className="px-3 py-4">
+                    <Skeleton className="h-4 w-28" />
+                  </td>
+                </tr>
+              ))
+            ) : filteredSubmissions.length === 0 ? (
               <tr>
                 <td colSpan={7} className="px-3 py-12 text-center">
                   <div className="flex flex-col items-center">

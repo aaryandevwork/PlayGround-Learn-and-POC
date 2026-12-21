@@ -22,6 +22,44 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import useContinuePracticing from "../../hooks/useContinuePracticing";
+import Skeleton from "../../../../shared/ui/components/Skeleton";
+
+function ContinuePracticingSkeleton() {
+  return (
+    <div
+      className="flex flex-col gap-3"
+      aria-busy="true"
+      aria-label="Loading practice challenges"
+    >
+      {Array.from({ length: 4 }).map((_, index) => (
+        <div
+          key={index}
+          className="bg-[var(--bg-surface)] rounded-xl p-4 shadow-[var(--shadow-card)] border border-[var(--border-default)] flex flex-col md:flex-row md:items-center justify-between gap-4"
+        >
+          <div className="flex items-start gap-4 min-w-0 flex-1">
+            <Skeleton className="w-10 h-10 rounded-lg shrink-0" />
+            <div className="flex flex-col gap-2 min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <Skeleton className="h-5 w-48 max-w-full" />
+                <Skeleton className="h-5 w-14 rounded-full" />
+                <Skeleton className="h-5 w-20" />
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <Skeleton className="h-3.5 w-44" />
+                <Skeleton className="h-3.5 w-20" />
+                <Skeleton className="h-3.5 w-20" />
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 shrink-0 self-end md:self-center">
+            <Skeleton className="h-9 w-24 rounded" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 // ── Mapping helpers ─────────────────────────────────────────────────────────
 
@@ -157,13 +195,7 @@ export default function ContinuePracticing() {
       {/* ── Problem Cards ─────────────────────────────────────────────── */}
       <div className="flex flex-col gap-3">
         {/* Loading */}
-        {loading && (
-          <div className="flex justify-center items-center py-10">
-            <span className="text-sm text-[var(--text-muted)] font-mono animate-pulse">
-              Loading challenges...
-            </span>
-          </div>
-        )}
+        {loading && <ContinuePracticingSkeleton />}
 
         {/* Error */}
         {!loading && error && (

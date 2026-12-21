@@ -9,6 +9,7 @@ import StudentLayout from "../app/layouts/StudentLayout";
 import AuthLayout from "../app/layouts/AuthLayout";
 import AdminLayout from "../app/layouts/AdminLayout";
 import CodeEditorLayout from "../app/layouts/CodeEditorLayout";
+import PageLoader from "../shared/ui/components/PageLoader";
 
 // Auth pages
 const LoginPage = lazy(() =>
@@ -226,7 +227,7 @@ const router = createBrowserRouter([
 
 const AppRoutes = () => {
   return (
-    <Suspense fallback={<div>Loading page...</div>}>
+    <Suspense fallback={<PageLoader message="Loading workspace..." />}>
       <RouterProvider router={router} />
     </Suspense>
   );

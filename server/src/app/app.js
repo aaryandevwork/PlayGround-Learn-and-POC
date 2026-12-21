@@ -19,7 +19,7 @@ app.use(express.json({ limit: "2mb" }));
 app.use(morgan("dev"));
 app.use(cookieParser());
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: 'http://localhost:4173',
     credentials: true,
 }));
 
