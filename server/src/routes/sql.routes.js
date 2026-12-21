@@ -4,7 +4,7 @@ import { authenticate } from '../middlewares/auth.middleware.js';
 
 const router = Router();
 
-// SQL Playground: execute query
+// SQL Playground: execute a free-form query
 router.post("/sql", authenticate ,executeSQL)
 
 // SQL Question: submit query for evaluation

@@ -16,9 +16,7 @@ const CreateQuestionPage = () => {
       setLoading(true);
       setError("");
 
-      const response = await createQuestion(formData);
-
-      console.log("Question created:", response);
+      await createQuestion(formData);
 
       navigate("/admin/questions");
     } catch (err) {

@@ -6,8 +6,6 @@ const QuestionDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  console.log(id);
-
   const [question, setQuestion] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -18,12 +16,10 @@ const QuestionDetailsPage = () => {
         setLoading(true);
         setError("");
 
-        console.log("first ");
         const response = await axiosInstance.get(`/questions/${id}`);
 
         setQuestion(response.data.data);
       } catch (err) {
-        console.log(err);
         setError(
           err.response?.data?.message ||
           "Unable to load question. Please try again.",

@@ -45,7 +45,6 @@ const readCursor = (cursor, count) => {
     });
   });
 };
-
 // Close cursor safely.
 const closeCursor = (cursor) => {
   return new Promise((resolve) => {
@@ -58,7 +57,6 @@ const closeCursor = (cursor) => {
     });
   });
 };
-
 export const executeSQL = async (req, res) => {
   let client;
   let cursor;
@@ -95,14 +93,6 @@ export const executeSQL = async (req, res) => {
     const workspace = await Workspace.findOne({
       user: userId,
     }).lean();
-
-    console.log("Authenticated User ID:", userId);
-
-    console.log("Workspace User ID:", workspace?.user?.toString());
-
-    console.log("Workspace Schema:", workspace?.schemaName);
-
-    console.log("Workspace DB Username:", workspace?.dbUsername);
 
     if (!workspace) {
       return res.status(404).json({

@@ -1,6 +1,5 @@
 
 import { lazy, Suspense, useState } from "react";
-import axios from "axios";
 import {
   Play,
   Clock,
@@ -10,6 +9,7 @@ import {
   AlertCircle,
   Loader2,
 } from "lucide-react";
+import { executePlaygroundSql } from "../../api/sql.api";
 
 const Editor = lazy(() =>
   import("@monaco-editor/react").then((module) => ({
@@ -37,20 +37,8 @@ const SqlEditorPage = () => {
       setError("");
       setResult(null);
 
-      const token = localStorage.getItem("accessToken");
-
-      const response = await axios.post(
-        "http://localhost:3000/api/code/sql",
-        { query },
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
-
-      // Backend response: { success: true, data: {...} }
-      setResult(response.data.data);
+      const response = await executePlaygroundSql(query);
+      setResult(response.data);
     } catch (err) {
       console.error("SQL Error:", err.response?.data || err);
 
