@@ -299,7 +299,7 @@ export default function AdminSubmissionsPage() {
                   </p>
                 )}
 
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
                   <div className="rounded bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)]">
                     <p className="text-[11px] text-[var(--text-secondary)]">
                       Language
@@ -334,6 +334,18 @@ export default function AdminSubmissionsPage() {
                     </p>
                     <p className="mt-0.5 text-[10px] text-[var(--color-success)]">
                       {testCasePercentage}% passed
+                    </p>
+                  </div>
+
+                  <div className="rounded bg-[var(--bg-surface)] p-3 shadow-[var(--shadow-card)]">
+                    <p className="text-[11px] text-[var(--text-secondary)]">
+                      Points Awarded
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-[var(--text-primary)]">
+                      {selectedCode.pointsAwarded ?? 0}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-[var(--text-muted)]">
+                      For this submission
                     </p>
                   </div>
 

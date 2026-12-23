@@ -56,6 +56,9 @@ export default function SubmissionsTable({
                 <th className="w-[85px] whitespace-nowrap px-2 py-3 font-semibold">
                   Test Cases
                 </th>
+                <th className="w-[100px] whitespace-nowrap px-2 py-3 font-semibold">
+                  Points
+                </th>
                 <th className="whitespace-nowrap px-2 py-3 font-semibold">
                   Submitted
                 </th>
@@ -131,6 +134,10 @@ export default function SubmissionsTable({
                     <td className=" w-[85px] whitespace-nowrap px-2 py-3.5 font-mono text-xs font-medium text-[var(--text-secondary)]">
                       {submission.passedTestCases}/
                       {submission.totalTestCases}
+                    </td>
+
+                    <td className="whitespace-nowrap px-2 py-3.5 font-medium text-[var(--text-primary)]">
+                      {submission.pointsAwarded ?? 0}
                     </td>
 
                     <td className="whitespace-nowrap px-2 py-3.5 text-xs text-[var(--text-secondary)]">

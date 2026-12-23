@@ -197,6 +197,12 @@ const QuestionDetailsPage = () => {
                   {question.difficulty}
                 </span>
               </div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[var(--text-secondary)]">Points</span>
+                <span className="font-semibold text-[var(--text-primary)]">
+                  {question.points ?? 0}
+                </span>
+              </div>
             </div>
 
             <button
