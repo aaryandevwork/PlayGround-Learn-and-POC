@@ -6,7 +6,7 @@ import LeaderboardLoading from "../components/LeaderboardLoading";
 import LeaderboardError from "../components/LeaderboardError";
 import LeaderboardStanding from "../components/LeaderboardStanding";
 import { useAuth } from "../../../auth/hooks/useAuth";
-import { ShieldCheck } from "lucide-react";
+import { ChevronLeft, ChevronRight, ShieldCheck } from "lucide-react";
 
 
 const LeaderboardPage = () => {
@@ -19,6 +19,8 @@ const LeaderboardPage = () => {
     page,
     loading,
     error,
+    paginationItems,
+    goToPage,
     nextPage,
     previousPage,
   } = useLeaderboard();
@@ -28,6 +30,9 @@ const LeaderboardPage = () => {
 
   const topStudents = page === 1 ? leaderboard.slice(0, 3) : [];
   const topStudent = page === 1 ? leaderboard[0] : null;
+  const pageLimit = pagination?.limit ?? 10;
+  const totalStudents = pagination?.totalStudents ?? 0;
+  const totalPages = pagination?.totalPages ?? 0;
 
   return (
     <main className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 px-4 py-6 md:px-8">
@@ -110,27 +115,69 @@ const LeaderboardPage = () => {
           />
 
           {/* Pagination */}
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-sm text-[var(--text-secondary)]">
-              Page {pagination?.currentPage ?? 0} of{" "}
-              {pagination?.totalPages ?? 0}
-            </p>
-
-            <div className="flex gap-2">
-              <button
-                onClick={previousPage}
-                disabled={!pagination?.hasPrevPage || loading}
-                className="rounded-lg border border-[var(--border-default)] px-4 py-2 text-sm font-medium text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+          <div className="flex flex-col items-center justify-between gap-3 border-t border-[var(--border-default)] bg-[var(--bg-surface)] p-4 text-sm text-[var(--text-secondary)] sm:flex-row">
+            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
+              <span>Rows per page:</span>
+              <select
+                aria-label="Rows per page"
+                value={pageLimit}
+                disabled
+                className="rounded bg-[var(--bg-muted)] px-2 py-1 text-xs text-[var(--text-secondary)] outline-none disabled:cursor-default disabled:opacity-100"
               >
-                Previous
+                <option value={pageLimit}>{pageLimit}</option>
+              </select>
+              <span className="text-[var(--border-strong)]">|</span>
+              <span>
+                Showing{" "}
+                {totalStudents === 0 ? 0 : (page - 1) * pageLimit + 1}–
+                {Math.min(page * pageLimit, totalStudents)} of {totalStudents}{" "}
+                students
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={previousPage}
+                disabled={page <= 1 || loading}
+                aria-label="Previous page"
+                className="flex h-8 w-8 items-center justify-center rounded bg-[var(--bg-muted)] text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <ChevronLeft aria-hidden="true" className="h-4 w-4" />
               </button>
 
+              {paginationItems.map((item) =>
+                typeof item === "number" ? (
+                  <button
+                    key={item}
+                    type="button"
+                    disabled={page === item || loading}
+                    onClick={() => goToPage(item)}
+                    aria-label={`Page ${item}`}
+                    aria-current={page === item ? "page" : undefined}
+                    className={`flex h-8 min-w-8 items-center justify-center rounded px-2 text-sm transition ${
+                      page === item
+                        ? "bg-[var(--color-primary)] font-semibold text-[var(--button-primary-text)] shadow-[var(--shadow-card)]"
+                        : "bg-[var(--bg-muted)] text-[var(--text-primary)] hover:bg-[var(--bg-hover)]"
+                    }`}
+                  >
+                    {item}
+                  </button>
+                ) : (
+                  <span key={item} className="px-1 text-[var(--text-muted)]">
+                    ...
+                  </span>
+                ),
+              )}
+
               <button
+                type="button"
                 onClick={nextPage}
-                disabled={!pagination?.hasNextPage || loading}
-                className="rounded bg-[var(--color-primary)] px-4 py-2 text-sm font-medium text-[var(--button-primary-text)] disabled:cursor-not-allowed disabled:opacity-40"
+                disabled={page >= totalPages || loading}
+                aria-label="Next page"
+                className="flex h-8 w-8 items-center justify-center rounded bg-[var(--bg-muted)] text-[var(--text-secondary)] transition hover:bg-[var(--bg-hover)] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Next
+                <ChevronRight aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
           </div>

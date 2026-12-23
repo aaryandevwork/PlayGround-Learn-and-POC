@@ -53,6 +53,35 @@ const [currentUserStats, setCurrentUserStats] = useState(null);
     }
   };
 
+  const totalPages = pagination?.totalPages ?? 0;
+  const firstVisiblePage = Math.max(
+    1,
+    Math.min(page - 1, totalPages - 2),
+  );
+  const visiblePageNumbers = Array.from(
+    { length: Math.min(3, totalPages) },
+    (_, index) => firstVisiblePage + index,
+  );
+  const lastVisiblePage =
+    visiblePageNumbers[visiblePageNumbers.length - 1] || 0;
+  const paginationItems = [];
+
+  if (firstVisiblePage > 1) {
+    paginationItems.push(1);
+    if (firstVisiblePage > 2) {
+      paginationItems.push("start-ellipsis");
+    }
+  }
+
+  paginationItems.push(...visiblePageNumbers);
+
+  if (lastVisiblePage < totalPages - 1) {
+    paginationItems.push("end-ellipsis");
+  }
+  if (lastVisiblePage < totalPages) {
+    paginationItems.push(totalPages);
+  }
+
   return {
     leaderboard,
     currentUserStats,
@@ -60,6 +89,8 @@ const [currentUserStats, setCurrentUserStats] = useState(null);
     page,
     loading,
     error,
+    paginationItems,
+    goToPage: setPage,
     nextPage,
     previousPage,
   };
