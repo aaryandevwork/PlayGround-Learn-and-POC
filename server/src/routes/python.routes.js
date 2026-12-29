@@ -13,7 +13,7 @@ router.get("/", (req, res) => {
 
 
 // Run code with user-provided input
-router.post("/python",executePythonController);
+router.post("/python",authenticate, executePythonController);
 
 // Submit solution against hidden test cases
 router.post("/python/submit", authenticate ,submitPythonController);

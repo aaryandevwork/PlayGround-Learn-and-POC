@@ -5,8 +5,42 @@ import Submission from "../models/submission.model.js";
 import { calculateSubmissionScore } from "../utils/submissionScoring.js";
 import { getNextSubmissionNumber } from "../utils/numberGenerator.js";
 
+const capacityFailureTypes = new Set([
+  "QUEUE_FULL",
+  "QUEUE_TIMEOUT",
+  "SERVICE_UNAVAILABLE",
+]);
+
+const createClientAbortSignal = (req, res) => {
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  const abortIfResponseClosed = () => {
+    if (!res.writableEnded) abort();
+  };
+
+  req.once("aborted", abort);
+  res.once("close", abortIfResponseClosed);
+
+  if (req.aborted || res.destroyed) abort();
+
+  return {
+    signal: controller.signal,
+    cleanup: () => {
+      req.removeListener("aborted", abort);
+      res.removeListener("close", abortIfResponseClosed);
+    },
+  };
+};
+
+const getExecutionStatusCode = (result) => {
+  if (capacityFailureTypes.has(result.type)) return 503;
+  return result.success ? 200 : 400;
+};
+
 // Existing: Run Code
 export const executePythonController = async (req, res) => {
+  const client = createClientAbortSignal(req, res);
+
   try {
     const { code, input = "" } = req.body;
 
@@ -17,25 +51,29 @@ export const executePythonController = async (req, res) => {
       });
     }
 
-    const result = await executePython(code, input);
+    const result = await executePython(code, input, { signal: client.signal });
 
-    if (!result.success) {
-      return res.status(400).json(result);
-    }
+    if (client.signal.aborted || res.destroyed) return;
 
-    return res.status(200).json(result);
+    return res.status(getExecutionStatusCode(result)).json(result);
   } catch (error) {
     console.error("Python execution error:", error);
+
+    if (client.signal.aborted || res.destroyed) return;
 
     return res.status(500).json({
       success: false,
       message: "Failed to execute Python code",
     });
+  } finally {
+    client.cleanup();
   }
 };
 
 // New: Submit Solution
 export const submitPythonController = async (req, res) => {
+  const client = createClientAbortSignal(req, res);
+
   try {
     const { questionId, code } = req.body;
 
@@ -94,7 +132,15 @@ export const submitPythonController = async (req, res) => {
 
     // 3. Evaluate code against hidden test cases
     for (const testCase of testCases) {
-      const result = await executePython(code, testCase.input ?? "");
+      const result = await executePython(code, testCase.input ?? "", {
+        signal: client.signal,
+      });
+
+      if (client.signal.aborted || res.destroyed) return;
+
+      if (capacityFailureTypes.has(result.type)) {
+        return res.status(503).json(result);
+      }
 
       // Infrastructure failure is not a student verdict.
       if (result.type === "SYSTEM_ERROR") {
@@ -124,6 +170,8 @@ export const submitPythonController = async (req, res) => {
 
       passedTestCases++;
     }
+
+    if (client.signal.aborted || res.destroyed) return;
 
     const { attemptNumber, pointsAwarded } = await calculateSubmissionScore({
       userId,
@@ -163,9 +211,13 @@ export const submitPythonController = async (req, res) => {
   } catch (error) {
     console.error("Python submission error:", error);
 
+    if (client.signal.aborted || res.destroyed) return;
+
     return res.status(500).json({
       success: false,
       message: "Failed to evaluate or save submission",
     });
+  } finally {
+    client.cleanup();
   }
 };
