@@ -11,11 +11,15 @@ import leaderboardRoutes from "../routes/leaderboard.routes.js"
 import cors from 'cors';
 import cookieParser from "cookie-parser";
 import morgan from "morgan";
+import getLocalIP from "../utils/getLocalIP.js"
+
+
 
 const app = express();
 
+const localIP = getLocalIP();
 
-const defaultOrigins = ["http://localhost:5173", "http://localhost:4173"];
+const defaultOrigins = ["http://localhost:5173", "http://localhost:4173", `http://${localIP}:4173`,`http://${localIP}:5173`,];
 const envOrigins = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(",").map((origin) => origin.trim()).filter(Boolean)
   : [];
