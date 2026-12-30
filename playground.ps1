@@ -988,16 +988,9 @@ function Start-Playground {
             -Port 3000 `
             -LogFile $backendLog
 
-        Push-Location -LiteralPath $clientDirectory
-        try {
-            Write-Log "Building the frontend with npm run build."
-            & $script:NpmPath run build
-            if ($LASTEXITCODE -ne 0) {
-                throw "Frontend build failed with exit code $LASTEXITCODE."
-            }
-        }
-        finally {
-            Pop-Location
+        $frontendBuildDirectory = Join-Path $clientDirectory "dist"
+        if (-not (Test-Path -LiteralPath $frontendBuildDirectory -PathType Container)) {
+            throw "Frontend build not found. Please run 'npm run build' inside the client folder first."
         }
 
         Start-ManagedApplication `
