@@ -1,4 +1,4 @@
-# PlayGround - Learn & POC
+# PlayGround - Learn & Practice
 
 PlayGround is a full-stack coding practice platform where students can solve Python and SQL problems, review submissions, track progress, and participate in a leaderboard. Administrators can manage questions, users, submissions, and dashboard statistics.
 
