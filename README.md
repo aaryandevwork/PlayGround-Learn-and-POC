@@ -1,19 +1,21 @@
 # PlayGround - Learn & POC
 
-PlayGround ek full-stack coding practice platform hai jahan students Python aur SQL problems solve kar sakte hain, submissions track kar sakte hain, leaderboard dekh sakte hain aur admins questions, users aur submissions manage kar sakte hain.
+PlayGround is a full-stack coding practice platform where students can solve Python and SQL problems, review submissions, track progress, and participate in a leaderboard. Administrators can manage questions, users, submissions, and dashboard statistics.
 
-Python code Docker mein isolated containers ke andar execute hota hai aur SQL submissions PostgreSQL ke temporary, restricted workspaces mein evaluate hoti hain.
+Python code is executed inside isolated Docker containers. SQL submissions are evaluated in temporary, restricted PostgreSQL workspaces.
 
 ## Highlights
 
-- JWT based authentication with access/refresh token rotation
-- Student dashboard, question library, submissions aur leaderboard
-- Python editor with Monaco and isolated Docker execution
-- SQL editor with temporary PostgreSQL evaluation schemas
-- Admin dashboard for questions, users aur submissions
-- Dark/light theme support
-- MongoDB se application data aur PostgreSQL se coding workspaces
-- Windows lifecycle scripts for backend, frontend, MongoDB aur PostgreSQL
+- JWT authentication with access and refresh token rotation
+- Student dashboard, question library, submission history, profile, and leaderboard
+- Python editor powered by Monaco Editor
+- SQL editor with PostgreSQL-backed evaluation
+- Docker-isolated Python execution
+- Admin dashboard, question management, user management, and submission management
+- MongoDB for application data
+- PostgreSQL for coding workspaces
+- Dark and light theme support
+- Windows lifecycle scripts for backend, frontend, MongoDB, and PostgreSQL
 
 ## Tech Stack
 
@@ -35,7 +37,7 @@ Browser / Monaco Editor
         |
         | HTTP + Cookies
         v
-React Frontend :5173 (dev) / :4173 (preview)
+React Frontend :5173 (development) / :4173 (preview)
         |
         v
 Express Backend :3000
@@ -58,52 +60,50 @@ PlayGround-Learn-and-POC/
 |-- client/
 |   |-- public/
 |   `-- src/
-|       |-- app/             # Application shell and store
-|       |-- features/        # Auth, dashboard, questions, editor, admin, etc.
-|       |-- routes/          # Public, student and admin routes
+|       |-- app/             # Application shell and Redux store
+|       |-- features/        # Auth, dashboard, questions, editors, admin, etc.
+|       |-- routes/          # Public, student, and admin routes
 |       |-- config/          # Axios configuration
 |       `-- shared/          # Shared components and constants
 |-- server/
 |   |-- src/
 |   |   |-- controllers/     # HTTP request handlers
-|   |   |-- routes/          # Express routes
-|   |   |-- services/        # Python, SQL and workspace services
+|   |   |-- routes/          # Express route definitions
+|   |   |-- services/        # Python, SQL, and workspace services
 |   |   |-- models/          # MongoDB models
 |   |   |-- middlewares/     # Authentication middleware
-|   |   |-- config/          # MongoDB, PostgreSQL and environment config
+|   |   |-- config/          # MongoDB, PostgreSQL, and environment config
 |   |   |-- scripts/         # Database migrations
 |   |   `-- tests/           # Vitest test suites
 |   `-- .env.example
-|-- playground.ps1            # Windows app lifecycle manager
-|-- playground.bat            # Convenient Windows start/stop wrapper
+|-- playground.ps1            # Windows lifecycle manager
+|-- playground.bat           # Windows start/stop wrapper
 `-- README.md
 ```
 
 ## Prerequisites
 
-Install these tools before starting the project:
-
-- Node.js 20 LTS ya newer
+- Node.js 20 LTS or newer
 - npm
 - MongoDB Community Server
 - Docker Desktop
-- PostgreSQL with a container named `coding-postgres`
+- PostgreSQL container named `coding-postgres`
 - Git
 
-MongoDB ko Windows par `MongoDB` service name ke saath register hona chahiye because lifecycle scripts usi service ko use karti hain.
+On Windows, MongoDB must be registered as a Windows service named `MongoDB`. The lifecycle manager uses this service name.
 
-PostgreSQL container `coding-postgres` must already exist. Lifecycle manager container create nahi karta.
+The PostgreSQL container must already exist. The lifecycle manager starts an existing `coding-postgres` container but does not create it.
 
 ## Environment Setup
 
-Server ke andar environment file copy karein:
+Copy the server environment template:
 
 ```powershell
 cd server
 Copy-Item .env.example .env
 ```
 
-`server/.env` ko apni local setup ke according fill karein:
+Update `server/.env` with local configuration:
 
 ```env
 NODE_ENV=development
@@ -123,8 +123,6 @@ PG_HOST=127.0.0.1
 PG_PORT=5432
 PG_DATABASE=your-coding-database
 
-WORKSPACE_ENCRYPTION_KEY=64_character_hexadecimal_key
-
 PYTHON_EXECUTION_CONCURRENCY=5
 PYTHON_EXECUTION_QUEUE_LIMIT=20
 PYTHON_EXECUTION_QUEUE_TIMEOUT_MS=30000
@@ -132,30 +130,19 @@ CODE_RATE_LIMIT_MAX=60
 CODE_RATE_LIMIT_WINDOW_MS=60000
 ```
 
-`WORKSPACE_ENCRYPTION_KEY` exactly 32 bytes ka hexadecimal key hona chahiye, yani 64 hex characters.
+Use long, unpredictable values for the JWT secrets.
 
-Development environment mein key generate karne ke liye:
-
-```powershell
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
-
-JWT secrets ke liye:
-
-```powershell
-node -e "console.log(require('node:crypto').randomBytes(64).toString('base64'))"
-node -e "console.log(require('node:crypto').randomBytes(64).toString('base64'))"
-```
-
-LAN access ke liye `CLIENT_URL` mein allowed frontend origins comma-separated de sakte hain:
+For LAN access, add allowed frontend origins to `CLIENT_URL` as a comma-separated list:
 
 ```env
 CLIENT_URL=http://localhost:5173,http://192.168.1.10:5173
 ```
 
+The server listens on port `3000` even though `PORT` is included in the environment template.
+
 ## Install Dependencies
 
-Root se frontend aur backend dependencies install karein:
+Install frontend and backend dependencies:
 
 ```powershell
 cd client
@@ -169,9 +156,7 @@ cd ..
 
 ## PostgreSQL Setup
 
-Application ko PostgreSQL admin credentials aur database access chahiye. Docker container ko host se accessible port `5432` par run karein.
-
-Example setup:
+The application requires PostgreSQL admin credentials and access to a PostgreSQL database. Run the container with host port `5432`:
 
 ```powershell
 docker run -d `
@@ -183,7 +168,7 @@ docker run -d `
   postgres:latest
 ```
 
-Container ko stop/start lifecycle script bhi manage karta hai, jab woh script start command ke through start kiya ho:
+The container can be started or stopped manually:
 
 ```powershell
 docker start coding-postgres
@@ -192,7 +177,7 @@ docker stop coding-postgres
 
 ## Development
 
-MongoDB aur Docker Desktop start rakhein, phir separate terminals mein frontend aur backend run karein.
+Start Docker Desktop and MongoDB, then run the backend and frontend in separate terminals.
 
 Backend:
 
@@ -216,39 +201,37 @@ Development URLs:
 
 ## Windows Lifecycle Manager
 
-Project ka easiest Windows startup flow lifecycle scripts se available hai.
+Build the frontend before starting the lifecycle-managed preview:
 
 ```powershell
-# Frontend build generate karein
 cd client
 npm run build
 cd ..
 
-# Backend aur built frontend preview start karein
 .\playground.bat start
-
-# Saare managed processes aur PostgreSQL container stop karein
 .\playground.bat stop
 ```
 
-PowerShell se directly bhi run kiya ja sakta hai:
+PowerShell can invoke the lifecycle script directly:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\playground.ps1 -Action start
 powershell -ExecutionPolicy Bypass -File .\playground.ps1 -Action stop
 ```
 
-Lifecycle manager:
+The lifecycle manager:
 
-- Docker Engine aur `coding-postgres` verify karta hai
-- MongoDB Windows service start karta hai agar stopped ho
-- Backend ko port `3000` par start karta hai
-- Frontend `dist` build ko port `4173` par preview karta hai
-- Local aur LAN URLs display karta hai
-- Stop par backend/frontend process trees aur manager-started PostgreSQL container stop karta hai
-- MongoDB ko stop nahi karta
+- Verifies that Docker Engine is running
+- Starts an existing `coding-postgres` container when required
+- Starts the MongoDB Windows service when stopped
+- Starts the backend on port `3000`
+- Serves the frontend build on port `4173`
+- Displays local and LAN URLs
+- Stops managed backend and frontend processes
+- Stops PostgreSQL only when the manager started it
+- Leaves MongoDB running
 
-## Production-style Frontend Preview
+## Frontend Preview
 
 ```powershell
 cd client
@@ -256,125 +239,188 @@ npm run build
 npm run preview -- --host 0.0.0.0 --port 4173 --strictPort
 ```
 
-Frontend preview ko backend ke saath same machine ya LAN par access kiya ja sakta hai. Client API requests automatically current browser hostname aur port `3000` par send karti hain.
+The frontend sends API requests to the current browser hostname on port `3000`.
 
 ## Testing
 
-Server tests:
+Run server tests:
 
 ```powershell
 cd server
 npm test
 ```
 
-Watch mode:
+Run server tests in watch mode:
 
 ```powershell
 npm run test:watch
 ```
 
-Frontend lint:
+Run frontend lint:
 
 ```powershell
 cd client
 npm run lint
 ```
 
-Frontend production build:
+Create a frontend production build:
 
 ```powershell
 npm run build
 ```
 
-## API Overview
+## API Routes
 
-| Base route | Purpose |
-| --- | --- |
-| `/api/auth` | Register, login, refresh aur logout |
-| `/api/users` | User management |
-| `/api/dashboard` | Student dashboard data |
-| `/api/questions` | Question listing aur details |
-| `/api/code/python` | Python code execution |
-| `/api/code/sql` | SQL query execution and judging |
-| `/api/submission` | Submission history and result handling |
-| `/api/leaderboard` | Leaderboard data |
+All routes below are prefixed by the mount points configured in `server/src/app/app.js`.
 
-Main backend route definitions:
+### Authentication - `/api/auth`
 
-- `server/src/routes/auth.routes.js`
-- `server/src/routes/questions.routes.js`
-- `server/src/routes/python.routes.js`
-- `server/src/routes/sql.routes.js`
-- `server/src/routes/submission.routes.js`
-- `server/src/routes/users.routes.js`
-- `server/src/routes/dashboard.routes.js`
-- `server/src/routes/leaderboard.routes.js`
-- `server/src/routes/admin.routes.js`
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/auth` | No | Health-style authentication check |
+| POST | `/api/auth/register` | No | Register a student |
+| POST | `/api/auth/login` | No | Log in and create tokens |
+| GET | `/api/auth/me` | Required | Get the authenticated user |
+| POST | `/api/auth/refresh` | Refresh cookie | Rotate the access token |
+| POST | `/api/auth/logout` | No | Clear authentication cookies |
+
+### Python Code - `/api/code`
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/code/python` | Required | Run Python code with optional user input |
+| POST | `/api/code/python/submit` | Required | Submit Python code for hidden test-case evaluation |
+
+### SQL Code - `/api/code`
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/code/sql` | Required | Execute a free-form SQL query |
+| POST | `/api/code/sql/submit` | Required | Submit SQL for question evaluation |
+| POST | `/api/code/sql/run` | Required | Run SQL against an evaluation workspace |
+| GET | `/api/code/sql/:questionId/schema` | Required | Get a SQL question's database schema |
+
+### Questions - `/api/questions`
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| POST | `/api/questions` | Admin | Create a question |
+| GET | `/api/questions` | Required | Get published questions |
+| GET | `/api/questions/stats` | Required | Get question statistics |
+| POST | `/api/questions/import` | Admin | Import questions in bulk |
+| GET | `/api/questions/export` | Admin | Export questions |
+| PATCH | `/api/questions/:id/publish-status` | Admin | Publish or unpublish a question |
+| GET | `/api/questions/:id` | Required | Get a published question |
+| GET | `/api/questions/admin/:id` | Admin | Get complete question data for an administrator |
+| PATCH | `/api/questions/:id` | Admin | Update a question |
+| DELETE | `/api/questions/:id` | Admin | Delete a question |
+
+### Submissions - `/api/submission`
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/submission/me` | Required | Get submissions for the authenticated student |
+| GET | `/api/submission/:id` | Required | Get a specific submission |
+| GET | `/api/submission/admin` | Admin | Get all submissions |
+| DELETE | `/api/submission/admin` | Admin | Delete selected submissions |
+| GET | `/api/submission/admin/:id` | Admin | Get a submission by ID for an administrator |
+
+### Users - `/api/users`
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/users` | Admin | Get all users |
+| PATCH | `/api/users/:id/password` | Admin | Change a user's password |
+| PATCH | `/api/users/:id` | Admin | Update a user's profile |
+| DELETE | `/api/users/:id` | Admin | Delete a user |
+
+### Dashboard - `/api/dashboard`
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/dashboard/student` | Required | Get student dashboard data |
+| GET | `/api/dashboard/admin` | Admin | Get admin dashboard data |
+
+### Leaderboard - `/api/leaderboard`
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/api/leaderboard` | Required | Get leaderboard standings |
+
+### Admin Route Module
+
+`server/src/routes/admin.routes.js` defines:
+
+| Method | Route | Authentication | Purpose |
+| --- | --- | --- | --- |
+| GET | `/dashboard` | Admin | Get admin dashboard data |
+
+This module is not currently mounted in `server/src/app/app.js`. The active dashboard route is `/api/dashboard/admin`.
 
 ## Execution Security
 
 Python execution:
 
-- Docker image `python:3.12`
-- Network disabled
-- Memory, CPU aur process limits applied
-- Container runs with dropped capabilities
-- Read-only filesystem
-- Container `--rm` ke saath cleanup hota hai
+- Uses the `python:3.12` Docker image
+- Disables container networking
+- Applies memory, CPU, and process limits
+- Runs with dropped capabilities
+- Uses a read-only filesystem
+- Removes containers after execution
 
 SQL execution:
 
-- Har evaluation ke liye temporary PostgreSQL role aur schema
-- Student role ko limited `SELECT`, `INSERT`, `UPDATE` aur `DELETE` privileges
-- Evaluation ke baad temporary role/schema cleanup
-- AES-256-GCM se workspace credentials encrypt kiye jaate hain
+- Creates a temporary PostgreSQL role and schema for each evaluation
+- Grants only required table and sequence operations
+- Uses restricted temporary workspaces
+- Cleans up temporary roles and schemas after evaluation
 
 ## Troubleshooting
 
-### Backend MongoDB se connect nahi ho raha
+### MongoDB does not connect
 
-- MongoDB Windows service running hai ya nahi check karein:
+Check the MongoDB Windows service:
 
 ```powershell
 Get-Service MongoDB
 Start-Service MongoDB
 ```
 
-- `MONGO_URI` aur database name verify karein.
+Also verify `MONGO_URI` in `server/.env`.
 
-### PostgreSQL container missing hai
+### PostgreSQL container is missing
 
 ```powershell
 docker ps -a --filter "name=coding-postgres"
 docker start coding-postgres
 ```
 
-Agar container missing hai, PostgreSQL setup section ke example se recreate karein.
+If it does not exist, recreate it using the PostgreSQL setup example.
 
-### Docker Engine unavailable hai
+### Docker Engine is unavailable
 
-- Docker Desktop manually start karein
-- `docker info` run karke engine status verify karein
-- Restart ke baad `.\playground.bat start` dobara run karein
+- Start Docker Desktop manually
+- Run `docker info` to verify the engine
+- Start the project again after Docker is ready
 
-### Port already in use
+### A port is already in use
 
-Check karein port `3000` ya `4173` pe koi aur process running to nahi:
+Check ports `3000` and `4173`:
 
 ```powershell
 Get-NetTCPConnection -LocalPort 3000,4173 -State Listen
 ```
 
-Lifecycle manager ki stale state ho to:
+Stop the managed application before starting again:
 
 ```powershell
 .\playground.bat stop
 .\playground.bat start
 ```
 
-### Frontend build missing
+### The frontend build is missing
 
-Lifecycle start se pehle build banana zaroori hai:
+Build the frontend before using lifecycle start:
 
 ```powershell
 cd client
@@ -383,44 +429,34 @@ cd ..
 .\playground.bat start
 ```
 
-### CORS ya LAN issue
+### CORS or LAN access fails
 
-- Backend `server/.env` mein `CLIENT_URL` check karein
-- LAN IP origin ko comma-separated CORS list mein add karein
-- Frontend aur backend machine par firewall ports `3000` aur `5173/4173` allow karein
+- Check `CLIENT_URL` in `server/.env`
+- Add the LAN frontend origin as a comma-separated CORS entry
+- Allow ports `3000`, `5173`, and `4173` through the local firewall
 
-### Environment key error
-
-`WORKSPACE_ENCRYPTION_KEY` exactly 64-character hexadecimal string honi chahiye:
-
-```powershell
-node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
-```
-
-## Scripts
-
-### Client
+## Client Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Vite development server |
-| `npm run build` | Production build in `client/dist` |
-| `npm run preview` | Built frontend preview |
-| `npm run lint` | ESLint validation |
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Create a production build in `client/dist` |
+| `npm run preview` | Preview the built frontend |
+| `npm run lint` | Run ESLint |
 
-### Server
+## Server Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Nodemon ke saath development server |
-| `npm start` | Production-style Node server |
-| `npm test` | Vitest test suite |
-| `npm run test:watch` | Interactive Vitest watch mode |
+| `npm run dev` | Start the server with Nodemon |
+| `npm start` | Start the Node.js server |
+| `npm test` | Run the Vitest test suite |
+| `npm run test:watch` | Run Vitest in watch mode |
 
 ## Contributing
 
-1. Feature ke liye separate branch banayein
-2. Existing folder/feature structure follow karein
-3. Small, focused commits rakhein
-4. Change se related tests aur lint run karein
-5. Pull request mein setup ya behavior changes clearly document karein
+1. Create a separate branch for each feature or fix
+2. Follow the existing feature-based frontend structure
+3. Keep commits small and focused
+4. Run relevant tests and lint checks
+5. Document setup or behavior changes in the pull request
